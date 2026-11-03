@@ -117,6 +117,7 @@ def evaluate(workdir: Path, include_outputs=False):
     ]
 
     tag_ids = [t.get("tag_id") for t in tags]
+    normalized_tags = [t for t in tags if t.get("normalization_status") != "raw_unmerged"]
     mapping_counter = Counter((m.get("event_id"), m.get("field_path"), _norm(m.get("raw_value"))) for m in mappings)
     mapping_keys = set(mapping_counter)
     expected = {(e.get("event_id"), path, _norm(raw)) for e in events for path, raw, _ in iter_values(e)}
@@ -132,7 +133,13 @@ def evaluate(workdir: Path, include_outputs=False):
     mapped_raw_tag_ids = {mapping.get("tag_id") for mapping in raw_mappings}
     dictionary_checks = [
         {"name": "tag ids unique", "pass": bool(tag_ids) and len(tag_ids) == len(set(tag_ids)) and all(tag_ids)},
-        {"name": "tag fields complete", "pass": all(t.get("namespace") in NAMESPACES and t.get("canonical_name") and t.get("definition") and t.get("support_event_ids") for t in tags)},
+        {"name": "at least one normalized tag when values exist", "pass": not expected or bool(normalized_tags),
+         "detail": {"expected_values": len(expected), "normalized_tags": len(normalized_tags)}},
+        {"name": "tag fields complete", "pass": all(
+            t.get("namespace") in NAMESPACES and t.get("canonical_name") and t.get("definition") and
+            t.get("support_event_ids") and
+            (t.get("normalization_status") == "raw_unmerged" or
+             (t.get("canonical_name_en") and t.get("definition_en"))) for t in tags)},
         {"name": "all values mapped", "pass": expected <= mapping_keys, "missing_count": len(expected - mapping_keys)},
         {"name": "one mapping per value", "pass": all(mapping_counter[key] == 1 for key in expected),
          "duplicate_count": sum(max(0, mapping_counter[key] - 1) for key in expected)},
@@ -162,6 +169,25 @@ def evaluate(workdir: Path, include_outputs=False):
         {"name": "one journey stage per event", "pass": stage_member_counts == expected_event_counts,
          "detail": stage_assignment_details},
         {"name": "segment key is four-dimensional", "pass": all(set(s.get("segment_key") or {}) == {"audience", "scenario", "motivation", "task"} for s in segments)},
+        {"name": "segment names and dimensions are bilingual", "pass": all(
+            bool(s.get("name")) and bool(s.get("name_en")) and
+            all(bool(s.get(cn)) == bool(s.get(en)) for cn, en in (
+                ("persona_summary", "persona_summary_en"), ("jtbd_statement", "jtbd_statement_en"),
+                ("merge_reason", "merge_reason_en"), ("split_reason", "split_reason_en"))) and
+            set(s.get("segment_key_en") or {}) == {"audience", "scenario", "motivation", "task"} and
+            all(bool((s.get("segment_key") or {}).get(key)) == bool((s.get("segment_key_en") or {}).get(key))
+                for key in ("audience", "scenario", "motivation", "task")) for s in segments)},
+        {"name": "segment profile is synthesized bilingually", "pass": all(
+            set(s.get("profile_synthesis") or {}) == {
+                "users", "buyers", "relationships", "physical_constraints", "skill_levels", "role_needs",
+                "scenario", "motivation", "task", "pains", "itches", "desired_outcomes",
+                "product_experience", "workarounds"} and
+            all(isinstance(value, dict) and set(value) == {"zh", "en"} and
+                bool(value.get("zh")) == bool(value.get("en"))
+                for value in (s.get("profile_synthesis") or {}).values()) for s in segments)},
+        {"name": "journey stages are bilingual", "pass": all(
+            stage.get("name") and stage.get("name_en") and stage.get("definition") and stage.get("definition_en")
+            for stage in journey.get("stages") or [])},
     ]
 
     output_checks = [{"name": "output consistency deferred", "pass": True, "detail": "编译完成后复核"}]
@@ -204,6 +230,11 @@ def evaluate(workdir: Path, include_outputs=False):
             {"name": "twelve Excel sheets", "pass": excel_sheets == expected_sheets, "detail": excel_sheets},
             {"name": "no external/advice output", "pass": not forbidden and not present_legacy_files,
              "detail": {"html_terms": forbidden, "legacy_cache_files": present_legacy_files}},
+            {"name": "HTML non-overview modules use content cards", "pass": all(
+                token in html_text for token in ('class="overview-grid"', 'class="comparison-grid"',
+                                                 'class="journey-stage-grid"'))},
+            {"name": "HTML displays bilingual synthesis contract", "pass": all(
+                token in html_text for token in ("lang=\"en\"", "用户综合洞察", "User synthesis"))},
         ]
 
     gates = [

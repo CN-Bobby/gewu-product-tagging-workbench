@@ -1,48 +1,43 @@
 # 格物工作台项目总进度
 
-快照时间：2026-10-04（Asia/Shanghai）
+快照时间：2026-10-09（Asia/Shanghai）
+
+> 当前运行治理状态更新于 2026-10-13：新功能日常人工测试统一在 DEV，独立 TEST 服务已停止并保留数据。此前的 TEST 候选流程记录为历史方案，详见 [DEV 唯一日常人工测试环境](DEV_ONLY_DAILY_TESTING.md)。
+
+> 当前发布规则：功能汇总到 DEV 并完成人工测试，经用户确认后冻结；将同一冻结版本提升到 PROD 并核验；再发布匹配 PROD 的 GitHub Release 和绿色便携包。下方较早日期的进度条目是历史快照，不作为当前分支、候选版本、仓库配置或发布状态的依据。权威规则见根目录 `AGENTS.md` 与 `docs/RELEASE_GOVERNANCE.md`。
+
+## 2026-10-12 便携分发与在线更新流程（历史实施快照，现行规则见上方）
+
+- **当前状态：** DEV → 便携候选 → TEST 人工验收 → PROD 提升与 GitHub Release 流程正在接入；没有新的候选 ZIP、人工验收或 PROD 提升记录，本节不代表已完成交付。
+- **真实 DEV：** Run Center 指向 `C:\Users\Administrator\.codex\worktrees\voc-project-file-link\数据打标项目`，分支 `codex/voc-project-file-link`，基线 HEAD `267a3dff360cfd67724f8e920ad8091a4ad076b6`；本次复核时有 68 个 tracked 文件修改和 13 个未跟踪文件，须分类保留后才能形成干净候选提交。聊天当前打开的 `1b41` worktree 是干净 detached 基线，不是 DEV。
+- **版本口径：** beta.8 清单实际标记 `build_mode=dev`、`release=false`、不可分发，且没有对应人工验收报告；现将其登记为被 beta.9 取代的开发构建。`VERSION.json` 与 RELEASE_LEDGER 已推进 beta.9 / `pending_acceptance`，候选 commit 尚未确定。
+- **已接入本地改动：** `build_windows.py --portable` 输出版本化候选目录、便携 ZIP 和 SHA-256 侧车；人工验收清单绑定候选报告、app manifest、ZIP 和侧车哈希；TEST/PROD Run Center 门槛与提升凭证脚本正在完善。PowerShell 静态解析及 `git diff --check` 通过；本轮尚未构建候选或执行完整测试。
+- **在线更新口径：** 客户端读取 GitHub Releases，不同步源码分支。接受提交进入源码仓库 `main` 后，将人工验收的同一 ZIP/侧车上传至二进制 Release 仓库，并在说明中记录源码 commit。默认配置 `CN-Bobby/gewu-workbench-releases` 当前不存在，需要在候选完成后确认/建立可公开下载的二进制仓库。
+- **尚需完成：** 对 68 项 dirty 变更分类及重复 Woot 补丁对照；完成分支本地提交和固定候选工作树同步；完善 TEST/PROD 提升脚本和按原 ZIP 发布脚本；离线测试、构建、浏览器回归；人工验收并产生可追溯报告；按授权提升 PROD；配置 Release 仓库并验证客户端检查更新与资产哈希。
+
+## 本地开发与测试环境治理
+
+- **状态：环境治理实现完成，人工业务验收仍待用户执行。** 日常开发入口、冻结 TEST 构建、数据重置、回退、离线自动门禁、项目文件树浏览器回归和独立人工清单已形成固定流程，说明见 [`LOCAL_RUN_CENTER.md`](LOCAL_RUN_CENTER.md) 与 [`LOCAL_TEST_ACCEPTANCE.md`](LOCAL_TEST_ACCEPTANCE.md)。DEV 与 TEST 每次桌面启动都显式选择 offline（默认）或单进程 `live_validation`，取消/关闭对话框会中止启动。两种模式都使用隔离业务数据，且不恢复旧任务；自动回归与候选 `StartAfter` 始终 offline。TEST 夹具位于 `K:\GeWuFixtures\project-library-v1`，TEST 报告位于 `K:\GeWuTest\Reports`。
+- 实现位于隔离 worktree `C:\Users\Administrator\.codex\worktrees\local-test-governance\数据打标项目`，分支 `codex/local-testing-governance`。主工作目录 `D:\数据打标项目` 的既有未提交修改不属于本任务，未覆盖、清理或纳入提交。
+- 实现工作树提交前的离线全量门禁报告：`K:\GeWuTest\Reports\offline-20261008-235316-2964ba1929ac.json`。后端 **822 passed / 8 skipped**，前端 **141 passed**，Vite 构建通过，外部请求数为 0。TEST 冻结脚本会从指定的干净提交重新运行这套门禁并另外记录候选身份。
+- 从 `K:\Bobbytagging\Data-Test` 一次性导入模型与 SellerSprite 凭证至当前 Windows 用户 DPAPI vault，来源文件保留且未做密钥验证；DEV/TEST 状态为模型已配置、SellerSprite 已配置、Sorftime 未配置。提供方非秘密设置分别保存于每个环境的 Run Center 目录。旧目录和历史备份中的凭证只盘点、不自动删除。
+- 正式数据快照 `K:\Bobbytagging\Backups\pre-run-center-20261008` 已核验，553 个文件、19 个 SQLite 数据库快照、8 个凭证/日志副本排除；manifest SHA-256 `f2ddae84a0ba2618b57c3b3a4f086012c1eef5c32baf98fbed0fcdc4bf09e4f6`。生产数据源未迁移或重置。
+- 正式数据入口继续识别现有 beta.8 候选，状态 `pending_acceptance`；`VERSION.json`、`RELEASE_LEDGER.json` 未改变。TEST 候选和自动化报告均不代表用户的人工验收或客户发布。
 
 仓库：`D:\数据打标项目`
 用途：项目内新对话的接力入口。无需用户转发旧对话；先读本文件，再按 `AGENTS.md` 对需要继续的部分做实时复核。
+
+> **事实口径：**“当前核实”来自本次 Git、健康接口和仓库文档检查；“历史记录”是旧交接或旧验收报告里的事实；“待验收”表示代码或设计已有记录，但没有当前验收证据。版本、部署、验收、分支和运行进程是不同事实，不能互相代替。
 
 ## 2026-10-08 项目文件树与预览
 
 - **状态：功能实现，离线回归与隔离数据副本浏览器检查通过；仍是本地开发增量，不是客户候选。** 版本 `0.5.0-beta.7` 未递增，开发构建 ID `0.5.0-beta.7+38821dde910d`，分支 `feature/0.5.0-delivery`，HEAD `38821dde910d0082ed9af8ceedc818ee7461c0e1`，运行状态 `dirty=true`。
 - 主导航保留，左侧加入可折叠项目树和新建项目；固定四类成品文件夹提供项目内搜索、时间排序、历史文件版本、Excel 预览与下载。新增 `GET /api/projects/{wid}/library` 和项目/文件 ID 绑定的预览接口。过程文件不进入文件树；旧 `/files` 入口和物理目录保留。
 - Excel 预览支持工作表切换、当前表搜索、50 行分页、公式缓存值、浮动图片/WPS 图片；HTML 报告在无脚本权限的 `srcDoc` iframe 中展示。损坏/缺失/哈希失败时给出预览错误，下载仍按项目归属和 SHA-256 校验。历史补齐脚本默认只读核对，只有显式 `--apply` 才复制并登记，要求写出外置核验报告；不移动或删除来源文件。
-- 自动验证：`tests/test_project_library.py tests/test_project_library_backfill.py` 为 **11 passed**；前端 **148 passed**；`npm run build` 成功（Vite 提示主 JS chunk 513.30 kB，属于体积警告）。`git diff --check` 在提交前复核。
+- 自动验证：`tests/test_project_library.py tests/test_project_library_backfill.py` 为 **11 passed**；前端 **148 passed**；`npm run build` 成功（Vite 提示主 JS chunk 513.29 kB，属于体积警告）。`git diff --check` 通过。
 - 浏览器检查绑定到新建的隔离数据副本 `builds/dev-project-library-20261008/storage`，未改源副本或生产数据。狗狗项目页显示 5 个成品（原始数据 1、Data X 2、评论 1、VOC 1）；Data-X V1/V2 均显示，V2 表格首屏 50 行并加载图片，可切换 `AI_Detail`、按 ASIN 搜索到 1 行，文件搜索与最新/最早排序可见。DOG VOC HTML 在 `about:srcdoc` 中渲染。泳衣项目显示原始数据 1、Data X 0、评论 2、VOC 1；空的 Data X 文件夹未产生虚构结果。旧评论表（6,410 字节、仅表头）显示“工作簿中没有可预览的数据行”，下载入口保留；修复版工作簿仍可预览。网页创建的 `项目树验收 2026-10-08` 仅写入此隔离副本，四类文件夹均为空。档案样本页验证所属狗狗项目高亮。
 - 本轮文件 SHA-256、项目/页面证据、隔离路径和构建信息见 [`builds/dev-project-library-20261008/evidence.md`](../builds/dev-project-library-20261008/evidence.md)。狗狗 Data-X V1：`3ac024e9a8144e2dc6d8623da977ef04cfb8dd7d6336fc1c220cd6ffd2ab7854`；V2：`3c284aee2d181d1602f4ae92ac9bbc833f08268c36c6430b11b471792b662d6d`。泳衣 Data X 当前为空。
 - 未启动付费采集或模型任务。源数据目录未补齐；只用单元测试验证历史脚本默认只读、显式补齐可重复执行且不产生重复副本。隔离测试服务在验证后停止；隔离数据副本保留以便复核。
-
-## 2026-10-04 选品档案评论与 VOC 分页
-
-- 选品档案增加四个分页：首页沿用当前档案创建/选择页，综合分析承载现有 01–03 模块；评论原文展示项目关联评论任务的 Excel；VOC 结果展示对应的分析报告。
-- 评论页按档案、项目和 Dataset 来源筛选评论任务；可切换工作表、搜索、分页只读查看，并下载任务原始 Excel。VOC 页按来源 Reviews 任务关联报告，嵌入 HTML，并提供 Excel 与质量报告入口。
-- 这一轮只改源码和交接记录；没有重新构建目标版，也没有运行测试或触发评论/VOC任务。因此当前已运行的旧构建不会显示这次新增页面。
-
-## 2026-10-04 商品打标推送入口与项目文件管理
-
-- 将关键词/评论推送放回商品打标页，沿用工作表已有行勾选。选择站点、子 ASIN 处理方式和评论完成后的 VOC 策略；每次最多 100 行。数据集首次推送时建立/复用对应站点档案，未确认字段映射会先进入样本页，映射确认前不创建关键词或评论任务；返回打标页时保留行选择。
-- 新增主导航“项目管理”（`#/projects`），提供项目切换/创建、原始数据、Data X、选品档案、关键词、评论、VOC、图片、报告和历史登记分类，以及文件搜索和下载。仅可下载已归档文件；历史外部文件显示登记项，不呈现绝对磁盘路径。当前版本不提供文件删除或重命名。
-- 离线 Phase 1 回归：后端 62 passed，前端 146 passed，Vite build 成功。目标版 `0.5.0-beta.7+38821dde910d`，开发模式 `dirty=true`，worktree 摘要 `0082a161341d6a42b55270ecd4e0a114fa34bdcbc087fa18f7c170237842a1f2`，隔离端口 49729；当前隔离数据仅为合成四行表格。
-- 浏览器合成流程通过：映射门禁、保留选择、项目文件分类/下载、关键词与评论请求字段均通过。两个下游 POST 由浏览器路由拦截并返回合成结果，外部请求 0 次。报告：`builds/0.5.0-beta.7+38821dde910d-dirty.0082a161/smoke/ui-flow.json`，SHA-256 `255AADF661C5D23AAF110943F264B0B2AEACF33D6422F800E3E6E5699935093A`。
-- 未调用 SellerSprite、VOC 模型或评论采集；未改正式数据、未递增客户版本、未提交或推送。隔离测试版当前在 49729 运行；先前 49728 临时实例已停止。
-
-> **事实口径：**“当前核实”来自本次 Git、健康接口和仓库文档检查；“历史记录”是旧交接或旧验收报告里的事实；“待验收”表示代码或设计已有记录，但没有当前验收证据。版本、部署、验收、分支和运行进程是不同事实，不能互相代替。
-
-## 2026-10-03 选品档案闭环续验与自动工作流状态
-
-- **当前判断：核心功能和两个业务样例的主要链路已跑通，整体仍为“部分验收”，不等于完整自动化验收或客户候选。** 本轮未重抓 SellerSprite 榜单/关键词、未重抓评论、未调用模型；只运行离线回归和本机打包版界面检查。
-- 最新打包版 `0.5.0-beta.7+38821dde910d` 来自提交 `38821dde910d0082ed9af8ceedc818ee7461c0e1`，`dirty=true`，工作树摘要 `a53fb3ef597c7e7fd0cfab4d4c065163c860e52072fee97c0536f95aea9aea33`。构建清单 SHA-256 `3d7d6e3905e829e94e640955fa94f71f073e42f760aa3c0c2f3edd55b43778be`。开发构建仍在隔离 `K:\Bobbytagging\Data-Test` 的 49726 响应；UI review 实例 49721 保持原状；新建的合成流程实例 49727 已停止。未递增客户版本、未提交或推送。
-- 最新离线 Phase 1 回归：后端 `61 passed`，前端 `142 passed`，Vite build 成功。输出 `builds/product-archive-phase1/20261003T215239/offline-tests.log`，SHA-256 `3AD642B91833355824318A9183011A0B02D24696B8BC10CAC511270D7A50888E`。
-- 打包 UI smoke 对泳衣和狗狗档案均通过；档案结构、样本页往返、价格图、图片查看、关键词/VOC来源和项目文件展示均通过。狗狗 Data X 切片器通过；泳衣因为当前无 Data X 标签列而显示 N/A。报告 `builds/product-archive-phase1/20261003T214710/ui-smoke.json`，SHA-256 `61BBB876D148514C8BD267A845610F9ADB56DEF7FFA450AD6F526AE1D2DD6`。
-- 新增合成浏览器流程通过：临时隔离存储中上传 4 行合成表、确认字段映射、查看档案/项目文件、点选关键词和评论任务；测试仅核验所选两行子 ASIN 与 `child_only` 项目字段，两个 POST 都被浏览器拦截并返回合成响应，没有到达工作台业务后端或外部服务。报告 `builds/product-archive-phase1/20261003T215239/ui-flow.json`，SHA-256 `503779B14E9BE7776E1E9673A63A484F06FA57B16D8E1173863332570201AD16`。
-- **泳衣：**352 行样本档案、关键词、10 个被选产品行的评论采集和后续 VOC 报告均已存在；最新 VOC run `run_52c0e1bc9128` 纳入 172 条评论、169 个事件、4 个正式细分，质量 7/7。调用账本 64 条中 57 条成功、7 条失败；旧 VOC 输入没有原评论任务覆盖元数据，档案用唯一项目工作区归属，ASIN 覆盖值保持未知。当前泳衣 Dataset 没有 Data X 标签，标签切片实际业务验证待补。
-- **狗狗发声玩具：**冻结美国站 Top 50；单个“产品硬区分”标签 Data X V2 为 50 行、45 个已标、5 个留空，V1 未覆盖。3 组关键词调用 38 次 MCP；评论覆盖 49/50，清洗后 1,567 条；VOC run `run_39e58869a260` 已完成，1,567 条评论、2,767 个事件、61 个细分，质量 7/7、交付 16/16。VOC 调用账本 204 条含 17 条失败、1 条无效；其中存在 HTTP 402/400、状态缺失及约 4.1 MB 词典输入超过 192 KB 限制后回退的记录。最终报告虽完成，故标为有异常的成功，模型阶段语义结果仍应人工复核；自动归档的具体 ASIN 覆盖范围为未知。
-- 两份新的脱敏项目验收补记已保存并登记到相应项目的 `reports/`：`swimwear-closure-addendum.md` 和 `dog-top50-closure-addendum.md`。完整上下文、哈希及未决项见补记；此前失败状态的报告保留为历史，不覆盖。
-- **剩余工作：**泳衣需要产生并保存带标签的 Data X 后验证筛选重算；Dog VOC 应基于现有评论工作簿分析失败阶段和词典输入尺寸，再决定是否显式启动修订；项目内历史 VOC 任务宜补充来源任务/ASIN覆盖元数据，不能猜填。真实任务按钮链路仅用合成 payload 证明 UI 与请求契约，未在浏览器中再次创建付费下游任务；实际业务任务已由既有真实运行记录覆盖。
-- 未清理或覆盖工作区已有改动；未触及正式数据、旧验收报告或密钥。
 
 ## 2026-10-02 Amazon VOC 评论闭环与 Reviews 一键转入
 
@@ -66,7 +61,7 @@
 
 - **状态：功能实现及记录内的自动化、美国站真实接口验证已完成；临时页面服务当前离线。** 评论模块已接入工作台主导航。代码、接口和数据契约见 [`docs/AMAZON_REVIEWS.md`](AMAZON_REVIEWS.md)；本记录与模块代码包含在本地检查点提交 `feat(amazon-reviews): add review collection workbench module` 中。当前分支 HEAD 已包含该提交及后续开发提交；不推送、不变更 `0.5.0-beta.7`。
 - 自动化既有结果：评论模块 9 项通过；全后端 782 项通过、2 项跳过；前端 128 项通过、构建通过。本次保存进度时没有重跑测试。
-- 美国站真实验证：Node `17269957011`，ASIN `B0D5TQJXRN`、`B0CRGV3D93`；4 次评论调用返回 256 条原始记录，去重后 128 条，标题和正文译文覆盖 128/128；工作簿含 3 张表、128 条评论行和 14 个源字段。恢复验证额外评论调用为 0。隔离报告位于 `builds/sorftime-reviews-live/20260929T115704Z-86ac57ef/`。
+- 美国站真实验证：Node 与商品标识已从公开文档中移除；4 次评论调用返回 256 条原始记录，去重后 128 条，标题和正文译文覆盖 128/128；工作簿含 3 张表、128 条评论行和 14 个源字段。恢复验证额外评论调用为 0。隔离报告位于 `builds/sorftime-reviews-live/20260929T115704Z-86ac57ef/`。
 - 临时试用页地址仍是 `http://127.0.0.1:8899/#/amazon-reviews`。**9 月 30 日本次探测该端口连接被拒绝，后端没有运行**；浏览器保留的 URL 不代表页面服务在线。隔离数据目录 `builds/amazon-reviews-temp/run-76416cb5/workbench_data` 仍存在，需要重新启动对应临时实例后才能继续试用。`builds` 下测试数据被忽略，不纳入 Git。源码与进度记录不包含 API 凭据。
 - 寻龙诀及其它并行工作区改动仍保留在本地，没有纳入评论模块提交。接手时重新检查 `git status -sb`，不要假定工作区干净。
 

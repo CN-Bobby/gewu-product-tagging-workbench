@@ -42,9 +42,10 @@ def export(did,selected,version=None,*,unknown_as_blank=False):
         for cid in selected:
             cell=row['cells'].get(cid,{})
             status=cell.get('status','pending');value=cell.get('value')
-            if cols[cid]['definition'].get('attribute'):
+            if unknown_as_blank and status=='unknown':
+                output=None
+            elif cols[cid]['definition'].get('attribute'):
                 output='✓' if value is True and status=='ready' else '❌' if value is False and status=='ready' else None
-            elif status=='unknown' and unknown_as_blank:output=None
             else:output=safe(value) if status in ('ready','review') else f'【{STATUS.get(status,status)}】'+(str(value) if value is not None else '')
             source_header=cols[cid]['definition'].get('source_header') if cid in adopted.values() else None
             if source_header:values[headers.index(source_header)]=output

@@ -8,27 +8,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-import {DEFAULT_PANEL,PANEL} from '../src/agentState.js';
-
 const source=name=>readFileSync(new URL(`../src/${name}`,import.meta.url),'utf8');
 const main=source('main.jsx');
 const panel=source('agentPanel.jsx');
+const navigation=source('workbenchNavigation.jsx');
 
-test('the workbench opens on the new agent panel',()=>{
-  assert.equal(DEFAULT_PANEL,PANEL.AGENT);
-  assert.equal(PANEL.AGENT,'agent');
+test('main navigation follows the approved workflow without duplicate project or usage buttons',()=>{
+  const itemList=navigation.split('export const MAIN_NAV_ITEMS = [')[1].split('];')[0];
+  const labels=[...itemList.matchAll(/label: '([^']+)'/g)].map(match=>match[1]);
+  assert.deepEqual(labels,['总览','商品打标','选品档案','关键词调研','Amazon 评论 + VOC','Amazon 图片采集','寻龙诀','总设置']);
+  assert.ok(!itemList.includes('项目资料')&&!itemList.includes('用量统计'));
+  assert.ok(navigation.includes('{MAIN_NAV_ITEMS.map(navButton)}'));
+  assert.ok(!navigation.includes('navButton(PROJECT_ITEM)'),'project library stays in the project sidebar');
+  assert.ok(navigation.includes("window.matchMedia('(max-width: 900px)')"));
+  assert.ok(navigation.includes('if (!event.matches) setOpen(false)'));
+  assert.ok(main.includes('<div className="topbar-context">'));
+  assert.ok(main.includes('<div className="topbar-actions">'));
 });
 
-test('the panel mode is initialised from that default rather than a literal',()=>{
-  assert.match(main,/useState\(DEFAULT_PANEL===PANEL\.AGENT\)/);
-  assert.ok(main.includes('import {DEFAULT_PANEL,PANEL} from'),'the default must come from the module');
-});
-
-test('the legacy chat is still reachable as an explicit fallback',()=>{
-  // both titles and the toggle exist, and the legacy subtree is still rendered in the else branch
-  assert.ok(main.includes('Agent 会话'),'the agent panel label');
-  assert.ok(main.includes('标签对话'),'the fallback label');
-  assert.match(main,/\{agentMode\?<AgentPanel did=\{did\}\/>:<>/,'the fallback subtree is intact');
+test('the tagging page opens Agent by default and routes approval into that panel',()=>{
+  assert.ok(main.includes('useState(DEFAULT_PANEL===PANEL.AGENT)'));
+  assert.ok(main.includes('<AgentPanel did={did} proposalInbox={proposalInbox}/>'));
+  assert.ok(main.includes('旧版标签对话仅用于查看历史记录。'));
 });
 
 test('the new panel cannot reach the legacy chat commands',()=>{
@@ -62,8 +63,8 @@ test('the workbench has home, tagging, keyword, Xunlongjue, and settings routes'
 });
 
 test('the topbar carries the entry to the keyword page',()=>{
-  assert.ok(main.includes('关键词调研'),'the entry label is in the topbar');
-  assert.match(main,/<button className=\{page===PAGE\.KEYWORD\?'active':''\} onClick=\{\(\)=>navigate\('keyword'\)\}>关键词调研<\/button>/,'the entry switches the page');
+  assert.ok(main.includes('<WorkbenchNavigation page={page}'),'the navigation is rendered in the topbar');
+  assert.ok(navigation.includes("{id: PAGE.KEYWORD, label: '关键词调研', path: 'keyword'}"));
 });
 
 test('Product Archive has a separate dossier route and read-only sample page',()=>{
@@ -71,7 +72,7 @@ test('Product Archive has a separate dossier route and read-only sample page',()
   assert.ok(main.includes("import {ProductArchive} from './productArchive'"));
   assert.ok(main.includes("parts[0]==='product-archive'"));
   assert.ok(main.includes("page==='product-archive'?<ProductArchive"));
-  assert.ok(main.includes("navigate('product-archive')"));
+  assert.ok(navigation.includes("{id: 'product-archive', label: '选品档案', path: 'product-archive'}"));
   assert.ok(page.includes('PRODUCT / MARKET OVERVIEW'));
   assert.ok(page.includes('MARKET SIZE'));
   assert.ok(page.includes('COMPETITIVE STRUCTURE'));
@@ -80,14 +81,14 @@ test('Product Archive has a separate dossier route and read-only sample page',()
 });
 
 test('the topbar carries the entry to the Xunlongjue module',()=>{
-  assert.ok(main.includes('寻龙诀'),'the entry label is in the topbar');
-  assert.match(main,/<button className=\{page===PAGE\.XUNLONGJUE\?'active':''\} onClick=\{\(\)=>navigate\('xunlongjue'\)\}>寻龙诀<\/button>/,'the entry switches to the module');
+  assert.ok(navigation.includes("{id: PAGE.XUNLONGJUE, label: '寻龙诀', path: 'xunlongjue'}"));
 });
 
-test('the topbar opens the standalone Amazon VOC page',()=>{
-  assert.ok(main.includes("import {AmazonVOC} from './amazonVoc'"));
-  assert.match(main,/<button className=\{page===PAGE\.AMAZON_VOC\?'active':''\} onClick=\{\(\)=>navigate\('amazon-voc'\)\}>Amazon VOC<\/button>/);
-  assert.ok(main.includes('page===PAGE.AMAZON_VOC?<AmazonVOC api={api} initialRunId={route.runId} initialNotice={vocHandoffNotice} onNoticeConsumed={setVocHandoffNotice}/>'));
+test('the topbar opens one Amazon Reviews and VOC workspace',()=>{
+  assert.ok(main.includes("import {AmazonReviewsVoc} from './amazonReviewsVoc'"));
+  assert.ok(navigation.includes("{id: 'amazon-reviews-voc', label: 'Amazon 评论 + VOC', path: 'amazon-reviews-voc'}"));
+  assert.ok(navigation.includes("['amazon-reviews', 'amazon-reviews-voc', PAGE.AMAZON_VOC]"));
+  assert.ok(main.includes("['amazon-reviews','amazon-reviews-voc',PAGE.AMAZON_VOC].includes(page)?<AmazonReviewsVoc"));
 });
 
 test('VOC deep links parse an exact run and pass it into the VOC page',()=>{
@@ -96,7 +97,7 @@ test('VOC deep links parse an exact run and pass it into the VOC page',()=>{
   assert.ok(main.includes('onNavigate={(path,message)=>{setVocHandoffNotice(message);navigate(path)}}'));
   assert.ok(main.includes('initialNotice={vocHandoffNotice} onNoticeConsumed={setVocHandoffNotice}'));
   const voc=source('amazonVoc.jsx');
-  assert.match(voc,/export function AmazonVOC\(\{api,initialRunId='',initialNotice='',onNoticeConsumed\}\)/);
+  assert.match(voc,/export function AmazonVOC\(\{api,initialRunId='',initialNotice='',onNoticeConsumed,workspaceId='',forceRefresh=false\}\)/);
   assert.ok(voc.includes('ENDPOINTS.run(initialRunId)'));
   assert.ok(voc.includes('runRef.current=linkedRun.id;setRunId(linkedRun.id)'));
   assert.ok(voc.includes("setNotice(initialNotice);onNoticeConsumed?.('')"));

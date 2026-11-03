@@ -19,6 +19,34 @@ from .db import (
 DEFAULT_TIMEZONE = "Asia/Shanghai"
 _CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 _LATIN_WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
+_SENSITIVE_META_KEY = re.compile(
+    r"(?:api.?key|secret|password|credential|authorization|cookie|prompt|payload|request|response|body|content|token)",
+    re.IGNORECASE,
+)
+
+
+def _safe_metadata(value: object, depth: int = 0):
+    """Keep report metadata small and prevent credentials or request contents leaking."""
+    if depth > 4:
+        return None
+    if isinstance(value, dict):
+        result = {}
+        for key, item in list(value.items())[:80]:
+            name = str(key)[:80]
+            if _SENSITIVE_META_KEY.search(name):
+                continue
+            safe = _safe_metadata(item, depth + 1)
+            if safe is not None:
+                result[name] = safe
+        return result
+    if isinstance(value, (list, tuple)):
+        return [safe for item in list(value)[:80]
+                if (safe := _safe_metadata(item, depth + 1)) is not None]
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value[:500]
+    return str(value)[:500]
 
 
 def configured_timezone() -> ZoneInfo:
@@ -84,6 +112,7 @@ def normalize_provider_usage(usage: object) -> dict:
         input_details = {}
     cache_hit = _first_number(
         usage.get("prompt_cache_hit_tokens"), usage.get("cached_tokens"),
+        usage.get("cache_read_input_tokens"),
         prompt_details.get("cached_tokens"), prompt_details.get("cache_read_input_tokens"),
         input_details.get("cached_tokens"), input_details.get("cache_read_input_tokens"),
     )
@@ -249,7 +278,7 @@ def start_usage_event(*, kind: str, module: str, task_id: str | None = None,
     """Commit an in-progress row at the outbound request boundary."""
     try:
         event_id = uid()
-        details = dict(metadata or {})
+        details = _safe_metadata(metadata or {})
         if kind == "model":
             details["estimated_request_text_tokens"] = estimate_text_tokens(request_text)
             details["image_tokens_unknown"] = _contains_image(request_text) if request_text is not None else False
@@ -301,10 +330,16 @@ def finish_usage_event(event_id: str | None, *, status: str,
             row.status = status[:32]
             row.duration_ms = max(0, int(duration_ms)) if duration_ms is not None else None
             row.usage_source = usage_source or row.usage_source
-            row.metadata_json = {**(row.metadata_json or {}), **(metadata or {})}
+            row.metadata_json = _safe_metadata({**(row.metadata_json or {}), **(metadata or {})})
             if row.kind == "agent_turn":
-                row.usage_quality = "unknown"
-                row.usage_source = usage_source or "agent_provider_usage_unavailable"
+                for field in ("input_tokens", "output_tokens", "cache_hit_tokens",
+                              "cache_miss_tokens", "cache_creation_tokens"):
+                    if field in normalized:
+                        setattr(row, field, normalized[field])
+                measured = "input_tokens" in normalized or "output_tokens" in normalized
+                row.usage_quality = "measured" if measured else "unknown"
+                row.usage_source = usage_source or (
+                    "agent_reported_aggregate" if measured else "agent_provider_usage_unavailable")
                 return
             if row.kind != "model":
                 row.usage_quality = "not_applicable"
@@ -315,7 +350,14 @@ def finish_usage_event(event_id: str | None, *, status: str,
             if "input_tokens" in normalized or "output_tokens" in normalized:
                 row.usage_quality = "measured"
                 row.usage_source = usage_source or "provider_response"
-            elif status in {"success", "completed", "invalid"} and response_text is not None:
+            elif status in {"success", "completed"} and request_text is not None:
+                row.estimated_input_tokens = estimate_text_tokens(request_text)
+                row.estimated_output_tokens = estimate_text_tokens(response_text)
+                if response_text is None:
+                    row.estimated_output_tokens = 0
+                row.usage_quality = "estimated"
+                row.usage_source = usage_source or "text_only_estimate"
+            elif status == "invalid" and response_text is not None:
                 row.estimated_input_tokens = estimate_text_tokens(request_text)
                 row.estimated_output_tokens = estimate_text_tokens(response_text)
                 row.usage_quality = "estimated"
@@ -433,7 +475,7 @@ def _period_key(value: str, bucket: str, timezone_name: str) -> str:
 
 
 def _empty_aggregate() -> dict:
-    return {"model_calls": 0, "mcp_calls": 0, "input_tokens": 0,
+    return {"model_calls": 0, "mcp_calls": 0, "pending_calls": 0, "input_tokens": 0,
             "output_tokens": 0, "estimated_input_tokens": 0,
             "estimated_output_tokens": 0, "cache_hit_tokens": 0,
             "cache_miss_tokens": 0, "cache_creation_tokens": 0,
@@ -444,6 +486,9 @@ def _empty_aggregate() -> dict:
 
 
 def _add_event(aggregate: dict, event: UsageEvent) -> None:
+    if event.status == "in_progress":
+        aggregate["pending_calls"] += 1
+        return
     if event.kind == "model":
         aggregate["model_calls"] += 1
         aggregate["input_tokens"] += event.input_tokens or 0
@@ -467,6 +512,11 @@ def _add_event(aggregate: dict, event: UsageEvent) -> None:
             aggregate["mcp_failures"] += 1
     elif event.kind == "agent_turn":
         aggregate["agent_turns"] += 1
+        aggregate["input_tokens"] += event.input_tokens or 0
+        aggregate["output_tokens"] += event.output_tokens or 0
+        aggregate["cache_hit_tokens"] += event.cache_hit_tokens or 0
+        aggregate["cache_miss_tokens"] += event.cache_miss_tokens or 0
+        aggregate["cache_creation_tokens"] += event.cache_creation_tokens or 0
     elif event.kind == "local_cache":
         if event.status == "hit":
             aggregate["local_result_cache_hits"] += 1
@@ -585,6 +635,9 @@ def summary(params: dict | None = None) -> dict:
 
 
 def _add_group_event(target: dict, event: UsageEvent) -> None:
+    if event.status == "in_progress":
+        target["pending_calls"] = target.get("pending_calls", 0) + 1
+        return
     target["model_calls"] = target.get("model_calls", 0) + int(event.kind == "model")
     target["mcp_calls"] = target.get("mcp_calls", 0) + int(event.kind == "mcp")
     target["input_tokens"] = target.get("input_tokens", 0) + (event.input_tokens or 0)
@@ -631,6 +684,7 @@ def set_task_project(module: str, task_id: str, workspace_id: str | None) -> dic
         raise ValueError("模块或任务标识过长")
     with Session.begin() as session:
         if not session.scalar(select(UsageEvent.id).where(
+            UsageEvent.instance_id == instance_identity(),
             UsageEvent.module == module, UsageEvent.task_id == task_id).limit(1)):
             raise ValueError("没有找到该任务的用量记录")
         workspace_id = _validate_workspace(session, workspace_id)

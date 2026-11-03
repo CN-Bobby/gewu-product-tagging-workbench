@@ -11,7 +11,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
+from ....local_result_cache import LocalResultCache, fingerprint
+from ....usage_ledger import record_usage
 from .db import utcnow
+from .full_voc_v2 import (PROMPT_VERSION, adapt_result, assemble_full_result, build_dictionary_candidates, build_payload,
+                          build_assignment_jobs, build_synthesis_payload, compact_synthesis_request,
+                          minimum_formal_segment_reviews, normalize_v2_result, repair_assignment_batch,
+                          repair_synthesis_contract, validate_assignment_batch, validate_dictionary_normalization,
+                          validate_result, validate_synthesis_result, validate_synthesis_semantics)
+from .full_voc_v2_extract import (assign_stable_event_ids, normalize_extract_response,
+                                  validate_extract_result)
 from .prompts import PromptRegistry
 from .provider import usage_scope
 from .quality import FIELD_NAMESPACES, NAMESPACES, evaluate, iter_values
@@ -22,14 +31,16 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = PACKAGE_ROOT / "scripts"
 TERMINAL = {"completed", "failed", "cancelled"}
 REVIEW_EVENTS_PER_CALL = 20
-MAPPING_EVENTS_PER_CALL = 50
-ASSIGNMENT_EVENTS_PER_CALL = 100
+ASSIGNMENT_EVENTS_PER_CALL = 50
 JOURNEY_EVENTS_PER_CALL = 100
 MAPPING_REPAIR_VALUES_PER_CALL = 400
+MAPPING_CANDIDATES_PER_CALL = 250
+MAX_MAPPING_CANDIDATE_INPUT_BYTES = 192_000
 MAX_DICTIONARY_MODEL_INPUT_BYTES = 192_000
 MAX_SEGMENT_PROPOSAL_INPUT_BYTES = 96_000
 MAX_JOURNEY_STAGE_PROPOSAL_INPUT_BYTES = 192_000
 JOURNEY_STAGE_SAMPLES_PER_SEGMENT = 2
+STAGE_RESULT_CACHE = LocalResultCache("voc-stage")
 
 
 def _write(path, value):
@@ -53,8 +64,70 @@ def _stable(prefix, *values):
     return "%s-%s" % (prefix, digest.upper())
 
 
+def _mapping_candidate_id(namespace, field_path, normalized_value):
+    identity = json.dumps([namespace, field_path, normalized_value], ensure_ascii=False,
+                          separators=(",", ":")).encode("utf-8")
+    return "MAP-" + hashlib.sha256(identity).hexdigest()[:24].upper()
+
+
 def _normal_text(value):
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+MODEL_EVENT_FIELDS = (
+    "event_id", "evidence_quote", "audience", "scenario", "motivation", "task",
+    "experience", "workaround", "confidence",
+)
+MAX_MODEL_EVIDENCE_QUOTE_CHARS = 160
+
+
+def _drop_full_source_echo(value, normalized_source):
+    if isinstance(value, dict):
+        return {key: _drop_full_source_echo(item, normalized_source)
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [_drop_full_source_echo(item, normalized_source) for item in value]
+    if (normalized_source and isinstance(value, str) and
+            normalized_source in _normal_text(value)):
+        return ""
+    return value
+
+
+def project_model_events(events):
+    """Keep event evidence and stable identifiers while withholding full source reviews."""
+    projected = []
+    for event in events:
+        normalized_source = _normal_text(event.get("review_text"))
+        if len(normalized_source) < 80:
+            normalized_source = ""
+        row = {key: _drop_full_source_echo(event[key], normalized_source)
+               for key in MODEL_EVENT_FIELDS if key in event}
+        if isinstance(row.get("evidence_quote"), str):
+            row["evidence_quote"] = row["evidence_quote"][:MAX_MODEL_EVIDENCE_QUOTE_CHARS]
+        projected.append(row)
+    return projected
+
+
+def build_mapping_candidates(events):
+    """Deduplicate repeated field values before asking the model for tag IDs."""
+    candidates = {}
+    seen_relations = set()
+    for event in events:
+        for field_path, raw_value, namespace in iter_values(event):
+            normalized = _normal_text(raw_value)
+            candidate_id = _mapping_candidate_id(namespace, field_path, normalized)
+            candidate = candidates.setdefault(candidate_id, {
+                "candidate_id": candidate_id, "field_path": field_path,
+                "raw_value": raw_value, "namespace": namespace, "event_rows": [],
+            })
+            relation = (event.get("event_id"), field_path, normalized)
+            if relation not in seen_relations:
+                candidate["event_rows"].append({
+                    "event_id": event.get("event_id"), "field_path": field_path,
+                    "raw_value": raw_value,
+                })
+                seen_relations.add(relation)
+    return [candidates[key] for key in sorted(candidates)]
 
 
 def _exact_quote_fragment(quote, source):
@@ -102,6 +175,146 @@ def _chunks(rows, size):
 
 def _json_size_bytes(value):
     return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def build_dictionary_batches(events, marketplace=None, category=None,
+                            max_bytes=MAX_DICTIONARY_MODEL_INPUT_BYTES):
+    """Split projected events into bounded vocabulary batches; isolate only individually oversized events."""
+    max_bytes = max(1024, int(max_bytes or 1024))
+    base = {"namespaces": NAMESPACES, "marketplace": marketplace, "category": category}
+
+    def make_payload(rows):
+        return {"events": rows, **base}
+
+    batches, oversized_event_ids, current = [], [], []
+    for event in project_model_events(events):
+        event_id = event.get("event_id")
+        if _json_size_bytes(make_payload([event])) > max_bytes:
+            if event_id:
+                oversized_event_ids.append(event_id)
+            continue
+        proposed = current + [event]
+        if current and _json_size_bytes(make_payload(proposed)) > max_bytes:
+            batches.append(current)
+            current = [event]
+        else:
+            current = proposed
+    if current:
+        batches.append(current)
+    return ([{"event_ids": [row.get("event_id") for row in rows],
+              "payload": make_payload(rows)} for rows in batches], oversized_event_ids)
+
+
+def merge_dictionary_batch_results(batches, results, event_by_id):
+    """Merge equivalent tags across batch-local vocabularies using stable local IDs."""
+    grouped = {}
+    aliases_by_batch = {}
+    for batch_index, (batch, result) in enumerate(zip(batches, results)):
+        allowed_event_ids = set(batch["event_ids"])
+        aliases = {}
+        for source_tag in result.get("tags") or []:
+            namespace = source_tag.get("namespace")
+            canonical_name = str(source_tag.get("canonical_name") or "").strip()
+            normalized_name = _normal_text(canonical_name)
+            if namespace not in NAMESPACES or not normalized_name:
+                continue
+            support_ids = sorted({event_id for event_id in source_tag.get("support_event_ids") or []
+                                  if event_id in allowed_event_ids and event_id in event_by_id})
+            if not support_ids:
+                continue
+            stable_id = _stable("TAG", namespace, normalized_name)
+            source_id = str(source_tag.get("tag_id") or "")
+            if source_id:
+                aliases[source_id] = stable_id
+            key = (namespace, normalized_name)
+            row = grouped.setdefault(key, {
+                "tag_id": stable_id, "namespace": namespace, "canonical_name": canonical_name,
+                "canonical_name_en": str(source_tag.get("canonical_name_en") or "").strip(),
+                "definition": str(source_tag.get("definition") or "").strip(),
+                "definition_en": str(source_tag.get("definition_en") or "").strip(),
+                "parent_tag_id": "", "raw_variants": set(), "include_examples": set(),
+                "exclude_examples": set(), "support_event_ids": set(), "confidence": "低",
+                "_confidence_rank": 0, "_parent_refs": [],
+            })
+            row["support_event_ids"].update(support_ids)
+            row["raw_variants"].update(str(value) for value in source_tag.get("raw_variants") or [] if str(value).strip())
+            row["include_examples"].update(str(value) for value in source_tag.get("include_examples") or [] if str(value).strip())
+            row["exclude_examples"].update(str(value) for value in source_tag.get("exclude_examples") or [] if str(value).strip())
+            if not row["definition"]:
+                row["definition"] = str(source_tag.get("definition") or "").strip()
+            if not row["canonical_name_en"]:
+                row["canonical_name_en"] = str(source_tag.get("canonical_name_en") or "").strip()
+            if not row["definition_en"]:
+                row["definition_en"] = str(source_tag.get("definition_en") or "").strip()
+            rank = {"高": 3, "中": 2, "低": 1}.get(source_tag.get("confidence"), 0)
+            if rank > row["_confidence_rank"]:
+                row["confidence"] = source_tag.get("confidence")
+                row["_confidence_rank"] = rank
+            parent_id = str(source_tag.get("parent_tag_id") or "")
+            if parent_id:
+                row["_parent_refs"].append((batch_index, parent_id))
+        aliases_by_batch[batch_index] = aliases
+
+    output = []
+    for row in grouped.values():
+        for batch_index, source_parent_id in row.pop("_parent_refs"):
+            resolved_parent_id = aliases_by_batch.get(batch_index, {}).get(source_parent_id)
+            if resolved_parent_id and resolved_parent_id != row["tag_id"]:
+                row["parent_tag_id"] = resolved_parent_id
+                break
+        row.pop("_confidence_rank", None)
+        row["raw_variants"] = sorted(row["raw_variants"])
+        row["include_examples"] = sorted(row["include_examples"])
+        row["exclude_examples"] = sorted(row["exclude_examples"])
+        row["support_event_ids"] = sorted(row["support_event_ids"])
+        review_ids = {event_by_id[event_id].get("review_id") or event_id
+                      for event_id in row["support_event_ids"]}
+        row["independent_review_count"] = len(review_ids)
+        row["status"] = "formal" if len(review_ids) >= 2 else "exploratory"
+        row["normalization_status"] = "normalized"
+        output.append(row)
+    return sorted(output, key=lambda row: (row["namespace"], _normal_text(row["canonical_name"])))
+
+
+def build_mapping_candidate_batches(candidates, tags,
+                                    max_candidates=MAPPING_CANDIDATES_PER_CALL,
+                                    max_bytes=MAX_MAPPING_CANDIDATE_INPUT_BYTES):
+    """Batch unique values under a byte bound and include only relevant tag namespaces."""
+    candidates = sorted(list(candidates or []), key=lambda row: (
+        str(row.get("namespace") or ""), str(row.get("field_path") or ""),
+        _normal_text(row.get("raw_value")), str(row.get("candidate_id") or "")))
+    tags = list(tags or [])
+    max_candidates = max(1, int(max_candidates or 1))
+    max_bytes = max(1024, int(max_bytes or 1024))
+    batches, current = [], []
+
+    def make_payload(rows):
+        namespaces = {row.get("namespace") for row in rows}
+        compact_tags = [{key: tag.get(key, "") for key in
+                         ("tag_id", "namespace", "canonical_name", "canonical_name_en",
+                          "definition", "definition_en")}
+                        for tag in tags if tag.get("namespace") in namespaces]
+        payload = {"candidates": [{key: row.get(key, "") for key in
+                                   ("candidate_id", "field_path", "raw_value", "namespace")}
+                                   for row in rows],
+                   "tag_dictionary": compact_tags, "field_namespace_map": FIELD_NAMESPACES}
+        return payload
+
+    for candidate in candidates:
+        proposed = current + [candidate]
+        if current and (candidate.get("namespace") != current[0].get("namespace") or
+                        len(proposed) > max_candidates or
+                        _json_size_bytes(make_payload(proposed)) > max_bytes):
+            batches.append(current)
+            current = [candidate]
+        else:
+            current = proposed
+        if _json_size_bytes(make_payload(current)) > max_bytes:
+            raise ValueError("单个词典映射候选超过安全输入上限")
+    if current:
+        batches.append(current)
+    return [{"candidates": rows, "payload": make_payload(rows),
+             "input_bytes": _json_size_bytes(make_payload(rows))} for rows in batches]
 
 
 def _bounded_signal_text(value, limit):
@@ -199,11 +412,14 @@ def build_segment_proposal_batches(proposal_input, max_bytes=MAX_SEGMENT_PROPOSA
         return []
     fixed = {key: value for key, value in proposal_input.items() if key not in ("profiles", "coverage")}
     full_coverage = proposal_input.get("coverage") or {}
+    profile_limit = max(1, max_bytes - 1024)
     profile_chunks = []
     current = []
     for profile in profiles:
+        if _json_size_bytes({**fixed, "profiles": [profile]}) > profile_limit:
+            raise ValueError("单个人群画像超过细分提案输入上限，已阻止超限请求")
         candidate = current + [profile]
-        if current and _json_size_bytes({**fixed, "profiles": candidate}) > max(1, max_bytes - 1024):
+        if current and _json_size_bytes({**fixed, "profiles": candidate}) > profile_limit:
             profile_chunks.append(current)
             current = []
         current.append(profile)
@@ -323,7 +539,8 @@ def build_segment_proposal_input(events, dictionary, minimum_formal_reviews):
     profiles.sort(key=lambda row: (-row["r"], -row["e"], json.dumps(row["d"], ensure_ascii=False)))
     namespaces = {"audience", "scenario", "motivation", "task", "desired_outcome", "object", "component",
                   "attribute", "result", "pain", "itch", "workaround_action"}
-    tag_catalog = [{key: tag.get(key, "") for key in ("namespace", "canonical_name", "definition")}
+    tag_catalog = [{key: tag.get(key, "") for key in
+                    ("namespace", "canonical_name", "canonical_name_en", "definition", "definition_en")}
                    for tag in dictionary.get("tags") or []
                    if tag.get("namespace") in namespaces and tag.get("normalization_status") != "raw_unmerged"]
     return {
@@ -353,7 +570,7 @@ def _schema_errors(value, schema, path="$", limit=20):
                  (kind == "boolean" and isinstance(item, bool)) or
                  (kind == "null" and item is None) or kind is None)
         if not valid:
-            errors.append("%s expected %s" % (current, kind)); return
+            errors.append("%s expected %s, received %s" % (current, kind, type(item).__name__)); return
         if "enum" in rule and item not in rule["enum"]:
             errors.append("%s invalid enum" % current)
         if isinstance(item, dict):
@@ -374,6 +591,67 @@ def _schema_errors(value, schema, path="$", limit=20):
     return errors
 
 
+def _is_schema_echo(value, schema):
+    """Return True when a model response is the JSON Schema document itself."""
+    if not isinstance(value, dict) or not isinstance(schema, dict):
+        return False
+    properties = schema.get("properties") or {}
+    expected_keys = set(properties) if isinstance(properties, dict) else set()
+    schema_keys = {"$schema", "$id", "title", "type", "properties", "required", "additionalProperties"}
+    return bool(set(value) & schema_keys) and not (set(value) & expected_keys)
+
+
+def _cacheable_stage_result(task, payload, result, schema=None):
+    """Cross-run reuse requires complete stage coverage, not schema validity alone."""
+    if not isinstance(result, dict):
+        return False
+    if task == "full_voc_v2":
+        return not validate_result(payload, result)
+    if task == "full_voc_v2_extract":
+        return not validate_extract_result(payload, result)
+    if task == "full_voc_v2_synthesis":
+        return not _schema_errors(result, schema or {}) and not validate_synthesis_semantics(payload, result)
+    if task == "full_voc_v2_dictionary":
+        return not _schema_errors(result, schema or {}) and not validate_dictionary_normalization(payload, result)
+    if task == "full_voc_v2_assign":
+        return (not _schema_errors(result, schema or {})
+                and not validate_assignment_batch(payload, result))
+    if task == "extract_events":
+        expected = {row.get("review_id") for row in payload.get("reviews", [])}
+        actual = {row.get("review_id") for row in result.get("reviews", [])}
+        return bool(expected) and actual == expected
+    if task == "review_events":
+        expected = {row.get("event_id") for row in payload.get("events", [])}
+        actual = {row.get("event_id") for row in result.get("decisions", [])}
+        return actual == expected
+    if task == "assign_segments":
+        expected = set(payload.get("required_event_ids") or
+                       [row.get("event_id") for row in payload.get("events", [])])
+        assignments = result.get("assignments", [])
+        actual = {row.get("event_id") for row in assignments}
+        allowed = {row.get("segment_id") for row in payload.get("segments", [])}
+        return actual == expected and all(row.get("segment_id") in allowed for row in assignments)
+    if task == "build_journey":
+        if not payload.get("events"):
+            return bool(result.get("stages"))
+        expected = set(payload.get("required_event_ids") or
+                       [row.get("event_id") for row in payload.get("events", [])])
+        assignments = result.get("assignments", [])
+        actual = {row.get("event_id") for row in assignments}
+        allowed = {row.get("stage_id") for row in payload.get("fixed_stages", [])}
+        return actual == expected and all(row.get("stage_id") in allowed for row in assignments)
+    if task == "map_dictionary":
+        expected = {row.get("candidate_id") for row in payload.get("candidates", [])}
+        rows = result.get("mappings", [])
+        actual = {row.get("candidate_id") for row in rows}
+        allowed = {row.get("tag_id") for row in payload.get("tag_dictionary", [])}
+        return (actual == expected and len(rows) == len(expected) and
+                all(row.get("tag_id") in allowed for row in rows))
+    if task == "propose_segments":
+        return bool(result.get("segments"))
+    return True
+
+
 def _batches(rows, max_reviews, max_chars):
     batch, chars = [], 0
     for row in rows:
@@ -387,6 +665,58 @@ def _batches(rows, max_reviews, max_chars):
         batch.append(row); chars += size
     if batch:
         yield batch
+
+
+def _full_voc_v2_batches(rows, max_reviews, max_chars):
+    """Chunk V2 reviews by both count and source-text size, retaining stable input order."""
+    batch, chars = [], 0
+    for row in rows:
+        size = len(" ".join(str(row.get(key) or "") for key in ("title", "text")))
+        if size > max_chars:
+            raise ValueError("单条评论超过 V2 批次字符上限：%s > %s (%s)" %
+                             (size, max_chars, row.get("sample_id")))
+        if batch and (len(batch) >= max_reviews or chars + size > max_chars):
+            yield batch
+            batch, chars = [], 0
+        batch.append(row)
+        chars += size
+    if batch:
+        yield batch
+
+
+def _full_voc_v2_extract_payload(rows, task_settings):
+    reviews = [{
+        "sample_id": row["sample_id"], "asin": row.get("asin", ""),
+        "rating": row.get("rating", ""), "review_date": row.get("review_date", ""),
+        "variant": row.get("variant", ""), "review_title": row.get("title", ""),
+        "review_text": row.get("text", ""),
+    } for row in rows]
+    return {"sample_count": len(reviews), "task_settings": dict(task_settings or {}), "reviews": reviews}
+
+
+def _empty_full_voc_v2_synthesis(sample_count):
+    return {
+        "overview": {"zh": "本样本未抽取到可由评论证据支持的 VOC 事件。",
+                     "en": "No VOC events supported by the review evidence were extracted."},
+        "method_note": {"zh": "评论已分块逐条处理并完成覆盖校验；本次没有事件可供需求综合。",
+                        "en": "Reviews were processed in validated chunks; no events were available for synthesis."},
+        "tag_dictionary": [], "value_tag_mappings": [], "segments": [],
+        "event_assignments": [], "segment_comparison": [],
+        "journey": {
+            "interpretation_type": "Cross-sectional synthesis of experience stages",
+            "summary": {"zh": "没有足够的事件证据形成体验阶段。", "en": "There is not enough event evidence to form experience stages."},
+            "limitations": {"zh": "无事件不代表用户不存在相关需求，只代表本次评论未提供可抽取证据。",
+                            "en": "No extracted events do not prove that needs are absent; this sample provided no extractable evidence."},
+            "stages": [],
+        },
+        "cross_cutting": [], "exploratory_signals": [],
+        "limitations": [
+            {"zh": "本次覆盖 %s 条评论；未观察到可抽取事件不等于相关需求不存在。" % sample_count,
+             "en": "This run covered %s reviews; no extracted events does not mean related needs do not exist." % sample_count},
+            {"zh": "结果只描述输入样本，不代表市场规模、份额或因果关系。",
+             "en": "Results describe only the input sample and do not represent market size, share, or causality."},
+        ],
+    }
 
 
 class Pipeline:
@@ -419,43 +749,178 @@ class Pipeline:
 
     def _call(self, run, revision, workdir, task, batch_id, payload, reviewer=False, schema_override=None):
         prompt_meta, instructions = self.prompts.load(task)
-        schema = schema_override or SCHEMAS[task]
-        digest = _hash({"prompt_version": prompt_meta["version"], "payload": payload})
+        is_full_voc_v2_task = task.startswith("full_voc_v2")
+        if is_full_voc_v2_task:
+            instructions = instructions.replace("{sample_count}", str(int(payload.get("sample_count") or 0)))
+            instructions = instructions.replace(
+                "{formal_threshold}", str(minimum_formal_segment_reviews(payload.get("sample_count") or 0))
+            )
+        schema = schema_override or prompt_meta.get("schema") or SCHEMAS[task]
+        base_digest = _hash({"prompt_version": prompt_meta["version"], "instructions": instructions,
+                             "schema": schema, "payload": payload,
+                             "model": self.settings.reviewer_model if reviewer else self.settings.extractor_model})
         existing = self.db.one("SELECT * FROM batches WHERE run_id=? AND revision=? AND stage=? AND batch_id=?",
                                (run["id"], revision, task, batch_id))
-        if existing and existing["status"] == "completed" and existing["input_hash"] == digest:
+        if existing and existing["input_hash"] == base_digest:
             cached = Path(existing["output_path"])
             if cached.exists():
-                return _read(cached)
+                checkpoint = _read(cached)
+                if task == "full_voc_v2_synthesis":
+                    checkpoint_valid = (isinstance(checkpoint, dict)
+                                         and not _schema_errors(checkpoint, schema)
+                                         and not validate_synthesis_semantics(payload, checkpoint))
+                elif task == "full_voc_v2_assign":
+                    checkpoint_valid = (isinstance(checkpoint, dict)
+                                         and not _schema_errors(checkpoint, schema)
+                                         and not validate_assignment_batch(payload, checkpoint))
+                elif task == "full_voc_v2_dictionary":
+                    checkpoint_valid = (isinstance(checkpoint, dict)
+                                         and not _schema_errors(checkpoint, schema)
+                                         and not validate_dictionary_normalization(payload, checkpoint))
+                else:
+                    checkpoint_valid = (isinstance(checkpoint, dict) if not is_full_voc_v2_task else
+                        isinstance(checkpoint, dict) and not _schema_errors(checkpoint, schema)
+                        and _cacheable_stage_result(task, payload, checkpoint, schema))
+                if checkpoint_valid:
+                    self.db.execute("UPDATE batches SET status='completed',updated_at=? "
+                                    "WHERE run_id=? AND revision=? AND stage=? AND batch_id=?",
+                                    (utcnow(), run["id"], revision, task, batch_id))
+                    record_usage("voc", run["id"], run.get("workspace_id"), {
+                        "stage": task, "model": self.settings.reviewer_model if reviewer else self.settings.extractor_model,
+                        "status": "run_checkpoint_hit",
+                        "local_cache_hit": True, "request": False, "retries": 0,
+                    })
+                    return checkpoint
         output_path = Path(workdir) / "cache" / "batches" / task / (batch_id + ".json")
         output_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_settings = {"model_protocol": self.settings.model_protocol,
+                          "model_base_url": self.settings.model_base_url,
+                          "max_repairs": self.settings.max_repairs,
+                          "batch_reviews": self.settings.batch_reviews,
+                          "batch_chars": self.settings.batch_chars,
+                          "full_voc_timeout_seconds": self.settings.full_voc_timeout_seconds}
+        source_options = run.get("sources") or {}
+        review_context = source_options.get("review_source_context") or {}
+        forced_revisions = {int(value) for value in source_options.get("force_refresh_revisions", [])
+                            if str(value).isdigit()}
+        force_refresh = bool(source_options.get("force_refresh") or review_context.get("force_refresh")
+                             or int(revision) in forced_revisions)
+        cache_models = ([self.settings.extractor_model] if is_full_voc_v2_task else
+                        [self.settings.reviewer_model] if reviewer else
+                        list(dict.fromkeys([self.settings.extractor_model, self.settings.reviewer_model])))
+        cache_keys = {model_name: fingerprint({"version": "voc-stage-cache-v2", "stage": task,
+            "prompt_version": prompt_meta["version"], "instructions": instructions, "schema": schema,
+            "payload": payload, "model": model_name, "settings": cache_settings})
+            for model_name in cache_models}
+        if not force_refresh:
+            for model_name, cache_key in cache_keys.items():
+                cache_hit, cached_result = STAGE_RESULT_CACHE.get(run.get("workspace_id"), cache_key)
+                cache_valid = (isinstance(cached_result, dict) and
+                    (_cacheable_stage_result(task, payload, cached_result, schema)
+                     if task in ("full_voc_v2_synthesis", "full_voc_v2_assign", "full_voc_v2_dictionary") else
+                     not _schema_errors(cached_result, schema)
+                     and _cacheable_stage_result(task, payload, cached_result, schema)))
+                if cache_hit and cache_valid:
+                    _write(output_path, cached_result)
+                    self.db.execute("INSERT INTO batches(run_id,revision,stage,batch_id,input_hash,status,output_path,attempts,updated_at) "
+                        "VALUES(?,?,?,?,?,'completed',?,0,?) ON CONFLICT(run_id,revision,stage,batch_id) DO UPDATE SET "
+                        "input_hash=excluded.input_hash,status='completed',output_path=excluded.output_path,attempts=0,updated_at=excluded.updated_at",
+                        (run["id"], revision, task, batch_id, base_digest, str(output_path), utcnow()))
+                    self.db.record_model_call(run["id"], revision, task, batch_id, cache_key, model_name,
+                        prompt_meta["version"], self.settings.model_protocol, 0, None, None, 0,
+                        "local_cache_hit")
+                    record_usage("voc", run["id"], run.get("workspace_id"), {
+                        "stage": task, "model": model_name, "status": "local_cache_hit",
+                        "local_cache_hit": True, "request": False, "retries": 0,
+                    })
+                    return cached_result
+        record_usage("voc", run["id"], run.get("workspace_id"), {
+            "stage": task, "model": cache_models[0] if cache_models else "", "status": "cache_miss",
+            "local_cache_miss": True, "request": False, "retries": 0,
+        })
         now = utcnow()
         self.db.execute("INSERT INTO batches(run_id,revision,stage,batch_id,input_hash,status,output_path,attempts,updated_at) "
                         "VALUES(?,?,?,?,?,'running',?,0,?) ON CONFLICT(run_id,revision,stage,batch_id) DO UPDATE SET "
                         "input_hash=excluded.input_hash,status='running',output_path=excluded.output_path,updated_at=excluded.updated_at",
-                        (run["id"], revision, task, batch_id, digest, str(output_path), now))
+                        (run["id"], revision, task, batch_id, base_digest, str(output_path), now))
         errors = []
-        attempts = self.settings.max_repairs + 2
+        attempts = 2 if task == "full_voc_v2_extract" else (
+            1 if is_full_voc_v2_task else self.settings.max_repairs + 2)
         attempts_made = 0
         retryable_error = True
+        schema_echo_retry = False
         for attempt in range(attempts):
             attempts_made = attempt + 1
-            model = self.settings.reviewer_model if reviewer or attempt == attempts - 1 else self.settings.extractor_model
-            request_payload = payload if not errors else {"original_input": payload, "validation_errors": errors,
-                                                           "repair_instruction": "修复结构并返回完整结果"}
+            model = (self.settings.extractor_model if is_full_voc_v2_task else
+                     self.settings.reviewer_model if reviewer or attempt == attempts - 1 else self.settings.extractor_model)
+            request_payload = payload
+            if errors and task != "full_voc_v2_extract":
+                request_payload = {"original_input": payload, "validation_errors": errors,
+                                   "repair_instruction": "修复结构并返回完整结果"}
+            request_instructions = instructions
+            if schema_echo_retry:
+                request_instructions += (
+                    "\n纠错重试：上一轮把 JSON Schema 定义本身当作结果返回了。"
+                    "本次请依据 reviews 抽取并返回一个数据实例，顶层只包含 review_processing 和 events；"
+                    "不要复述、复制或输出 JSON Schema。")
             allowed_segment_ids = (((schema.get("properties") or {}).get("assignments") or {}).get("items") or {}).get("properties", {}).get("segment_id", {}).get("enum")
             if errors and allowed_segment_ids:
                 request_payload["repair_instruction"] += "；segment_id 只能使用这些候选 ID：" + json.dumps(allowed_segment_ids, ensure_ascii=False)
             started = datetime.now(timezone.utc)
             try:
-                context = {"run_id": run["id"],
-                           "task_title": "Amazon VOC · " + str(run.get("project_name") or run.get("name") or "任务"),
-                           "stage": task, "batch_id": batch_id,
-                           "pipeline_attempt": attempt + 1}
-                with usage_scope(context):
-                    result, usage = self.provider.call(task, model, instructions, request_payload, schema)
-                errors = _schema_errors(result, schema)
+                try:
+                    provider_payload = (compact_synthesis_request(payload)
+                                        if task == "full_voc_v2_synthesis"
+                                        else request_payload)
+                    context = {"run_id": run["id"],
+                               "task_title": "Amazon VOC · " + str(run.get("project_name") or run.get("name") or "任务"),
+                               "stage": task, "batch_id": batch_id,
+                               "pipeline_attempt": attempt + 1}
+                    with usage_scope(context):
+                        result, usage = self.provider.call(task, model, request_instructions, provider_payload, schema)
+                    call_status = "completed"
+                    call_error = ""
+                except Exception as exc:
+                    result, usage = None, getattr(exc, "usage", {}) or {}
+                    call_status = "failed"
+                    call_error = str(exc)
+                    raise
+                finally:
+                    usage_row = usage if isinstance(usage, dict) else {}
+                    call_id = self.db.record_model_call(run["id"], revision, task, batch_id,
+                        cache_keys.get(model, fingerprint({"stage": task, "model": model, "payload": payload})),
+                        model, prompt_meta["version"], self.settings.model_protocol,
+                        int(usage_row.get("latency_ms") or 0), usage_row.get("input_tokens"),
+                        usage_row.get("output_tokens"), attempt, call_status, call_error[:2000],
+                        cache_hit_input_tokens=usage_row.get("cache_hit_input_tokens"),
+                        cache_miss_input_tokens=usage_row.get("cache_miss_input_tokens"))
+                    record_usage("voc", run["id"], run.get("workspace_id"), {
+                        "stage": task, "model": model, "status": call_status, "request": True,
+                        "input_tokens": usage_row.get("input_tokens"), "output_tokens": usage_row.get("output_tokens"),
+                        "cache_hit_input_tokens": usage_row.get("cache_hit_input_tokens"),
+                        "cache_miss_input_tokens": usage_row.get("cache_miss_input_tokens"),
+                        "retries": attempt,
+                    })
+                if task == "full_voc_v2_extract":
+                    result = normalize_extract_response(result)
+                schema_errors = _schema_errors(result, schema)
+                errors = schema_errors
+                schema_echo_retry = (task == "full_voc_v2_extract" and attempt == 0
+                                     and _is_schema_echo(result, schema))
+                if not schema_errors and task == "full_voc_v2_extract":
+                    errors.extend(validate_extract_result(payload, result))
+                elif not schema_errors and task == "full_voc_v2_synthesis":
+                    errors.extend(validate_synthesis_semantics(payload, result))
+                elif not schema_errors and task == "full_voc_v2_assign":
+                    result, assignment_repair_summary = repair_assignment_batch(payload, result)
+                    repair_path = output_path.with_suffix(".repairs.json")
+                    _write(repair_path, assignment_repair_summary)
+                    errors.extend(validate_assignment_batch(payload, result))
+                elif not schema_errors and task == "full_voc_v2_dictionary":
+                    errors.extend(validate_dictionary_normalization(payload, result))
                 status, error_text = ("completed", "") if not errors else ("invalid", "; ".join(errors[:8]))
+                if errors and call_id:
+                    self.db.update_model_call(call_id, status="invalid", error=error_text[:2000])
                 retryable_error = True
             except Exception as exc:
                 result, usage, errors, status, error_text = None, {}, [str(exc)], "failed", str(exc)
@@ -463,23 +928,23 @@ class Pipeline:
             latency = usage.get("latency_ms") if usage else None
             if latency is None:
                 latency = int((datetime.now(timezone.utc) - started).total_seconds() * 1000)
-            self.db.execute("INSERT INTO model_calls(run_id,revision,stage,batch_id,input_hash,model,prompt_version,protocol,"
-                            "latency_ms,input_tokens,output_tokens,retries,status,error,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                            (run["id"], revision, task, batch_id, digest, model, prompt_meta["version"],
-                             self.settings.model_protocol, latency, usage.get("input_tokens"), usage.get("output_tokens"),
-                             attempt, status, error_text[:2000], utcnow()))
             if result is not None and not errors:
                 _write(output_path, result)
+                cache_key = cache_keys.get(model)
+                if cache_key and _cacheable_stage_result(task, payload, result, schema):
+                    STAGE_RESULT_CACHE.put(run.get("workspace_id"), cache_key, result)
                 self.db.execute("UPDATE batches SET status='completed',attempts=?,updated_at=? WHERE run_id=? AND revision=? AND stage=? AND batch_id=?",
                                 (attempt + 1, utcnow(), run["id"], revision, task, batch_id))
                 return result
             if result is None and not retryable_error:
                 break
+            if errors and is_full_voc_v2_task and not schema_echo_retry:
+                break
         self.db.execute("UPDATE batches SET status='failed',attempts=?,updated_at=? WHERE run_id=? AND revision=? AND stage=? AND batch_id=?",
                         (attempts_made, utcnow(), run["id"], revision, task, batch_id))
         raise ValueError("%s/%s 连续结构校验失败: %s" % (task, batch_id, "; ".join(errors[:8])))
 
-    def _call_many(self, run, revision, workdir, task, jobs, reviewer=False):
+    def _call_many(self, run, revision, workdir, task, jobs, reviewer=False, fail_fast=False):
         """Run independent model batches using the worker's configured bounded concurrency."""
         jobs = list(jobs)
         if not jobs:
@@ -493,12 +958,20 @@ class Pipeline:
             futures = {pool.submit(self._call, run, revision, workdir, task, batch_id, payload, reviewer): index
                        for index, (batch_id, payload) in enumerate(jobs)}
             for future in as_completed(futures):
-                outputs[futures[future]] = future.result()
+                try:
+                    outputs[futures[future]] = future.result()
+                except Exception:
+                    if fail_fast:
+                        for pending in futures:
+                            if pending is not future:
+                                pending.cancel()
+                    raise
         return outputs
 
     def _export_calls(self, run, revision, workdir):
         rows = self.db.all("SELECT stage,batch_id,input_hash,model,prompt_version,protocol,latency_ms,input_tokens,"
-                           "output_tokens,retries,status,error,created_at FROM model_calls WHERE run_id=? AND revision=? ORDER BY id",
+                           "output_tokens,cache_hit_input_tokens,cache_miss_input_tokens,retries,status,error,created_at "
+                           "FROM model_calls WHERE run_id=? AND revision=? ORDER BY id",
                            (run["id"], revision))
         _write(Path(workdir) / "cache" / "model_calls.json", {"schema": "amazon-voc-model-calls/v1", "calls": rows})
 
@@ -895,124 +1368,104 @@ class Pipeline:
         master = _read(Path(workdir) / "cache" / "master.json")
         dictionary_path = Path(workdir) / "cache" / "tag_dictionary.json"
         prior_dictionary = _read(dictionary_path, {}) or {}
-        dictionary_payload = {"events": events, "namespaces": NAMESPACES,
+        dictionary_payload = {"events": project_model_events(events), "namespaces": NAMESPACES,
                               "marketplace": master.get("marketplace"), "category": master.get("category")}
         dictionary_input_bytes = _json_size_bytes(dictionary_payload)
-        raw_passthrough_only = dictionary_input_bytes > MAX_DICTIONARY_MODEL_INPUT_BYTES
-        result = ({"tags": []} if raw_passthrough_only else
-                  self._call(run, revision, workdir, "build_dictionary", "dictionary", dictionary_payload))
         event_by_id = {e["event_id"]: e for e in events}
-        tags = []
-        for tag in result.get("tags") or []:
-            tag = dict(tag)
-            tag["tag_id"] = tag.get("tag_id") or _stable("TAG", tag.get("namespace"), tag.get("canonical_name"))
-            tag["support_event_ids"] = sorted({eid for eid in tag.get("support_event_ids") or [] if eid in event_by_id})
-            if not tag["support_event_ids"]:
-                continue
-            tag["normalization_status"] = "normalized"
-            reviews = {event_by_id[eid]["review_id"] for eid in tag["support_event_ids"]}
-            tag["independent_review_count"] = len(reviews)
-            tag["status"] = "formal" if len(reviews) >= 2 else "exploratory"
-            tags.append(tag)
+        dictionary_batches, oversized_dictionary_event_ids = build_dictionary_batches(
+            events, marketplace=master.get("marketplace"), category=master.get("category"))
+        dictionary_results = self._call_many(
+            run, revision, workdir, "build_dictionary",
+            [("dictionary-r00-%05d" % batch_number, batch["payload"])
+             for batch_number, batch in enumerate(dictionary_batches, 1)])
+        tags = merge_dictionary_batch_results(dictionary_batches, dictionary_results, event_by_id)
         tag_by_id = {tag.get("tag_id"): tag for tag in tags}
         valid_mappings = {}
         repair_round = self._coverage_round(workdir, "mapping")
         prior_metadata = prior_dictionary.get("metadata") or {}
         prior_model_unmapped = int(prior_metadata.get(
             "mapping_model_unmapped_count", prior_metadata.get("mapping_missing_count", 0)) or 0)
-        expected_mapping_keys = set()
-        expected_mapping_rows = {}
+        mapping_candidates = build_mapping_candidates(events)
+        candidate_by_id = {row["candidate_id"]: row for row in mapping_candidates}
+        expected_candidate_ids = set(candidate_by_id)
+        mapping_candidate_digest = _hash(sorted(expected_candidate_ids))
+        previous_candidate_digest = prior_metadata.get("mapping_candidate_digest")
+        model_candidates, oversized_mapping_candidate_ids = [], set()
+        for candidate in mapping_candidates:
+            try:
+                build_mapping_candidate_batches([candidate], tags)
+            except ValueError:
+                oversized_mapping_candidate_ids.add(candidate["candidate_id"])
+            else:
+                model_candidates.append(candidate)
+        model_candidate_ids = {row["candidate_id"] for row in model_candidates}
+        mapping_batches = build_mapping_candidate_batches(model_candidates, tags)
         mapping_chunks = []
-        for batch_number, chunk in enumerate(_chunks(events, MAPPING_EVENTS_PER_CALL), 1):
-            compact_events = []
-            required_keys = set()
-            used_namespaces = set()
-            for event in chunk:
-                values = [{"field_path": path, "raw_value": raw, "namespace": namespace}
-                          for path, raw, namespace in iter_values(event)]
-                compact_events.append({"event_id": event["event_id"], "values": values})
-                required_keys.update((event["event_id"], row["field_path"], _normal_text(row["raw_value"]))
-                                     for row in values)
-                for row in values:
-                    key = (event["event_id"], row["field_path"], _normal_text(row["raw_value"]))
-                    expected_mapping_rows[key] = {"event_id": event["event_id"], **row}
-                used_namespaces.update(row["namespace"] for row in values)
-            compact_tags = [{key: tag.get(key, "") for key in ("tag_id", "namespace", "canonical_name", "definition")}
-                            for tag in tags if tag.get("namespace") in used_namespaces]
-            expected_mapping_keys.update(required_keys)
-            if not raw_passthrough_only:
-                payload = {"events": compact_events, "tag_dictionary": compact_tags,
-                           "field_namespace_map": FIELD_NAMESPACES}
-                batch_prefix = "mapping-r00-%05d" % batch_number
-                mapping_chunks.append((batch_prefix, compact_events, compact_tags, required_keys, payload))
+        for batch_number, batch in enumerate(mapping_batches, 1):
+            candidate_ids = {row["candidate_id"] for row in batch["candidates"]}
+            batch_id = "mapping-r00-%05d" % batch_number
+            mapping_chunks.append((batch_id, candidate_ids, batch["payload"]))
         base_results = (self._call_many(run, revision, workdir, "map_dictionary",
-                                        [(batch_id, payload) for batch_id, _, _, _, payload in mapping_chunks])
+                                        [(batch_id, payload) for batch_id, _, payload in mapping_chunks])
                         if mapping_chunks else [])
 
-        def accept_valid(rows, allowed_keys):
+        def accept_valid(rows, allowed_ids):
+            row_counts = {}
             for row in rows:
-                key = (row.get("event_id"), row.get("field_path"), _normal_text(row.get("raw_value")))
+                candidate_id = row.get("candidate_id")
+                row_counts[candidate_id] = row_counts.get(candidate_id, 0) + 1
+            for row in rows:
+                candidate_id = row.get("candidate_id")
+                candidate = candidate_by_id.get(candidate_id)
                 tag = tag_by_id.get(row.get("tag_id"))
-                expected_namespace = FIELD_NAMESPACES.get(row.get("field_path"))
-                if key in allowed_keys and tag and tag.get("namespace") == expected_namespace:
-                    valid_mappings.setdefault(key, {**row, "mapping_method": "model_normalized"})
+                if (row_counts.get(candidate_id) == 1 and candidate_id in allowed_ids and candidate and tag and
+                        tag.get("namespace") == candidate.get("namespace")):
+                    valid_mappings.setdefault(candidate_id, {
+                        "tag_id": row["tag_id"], "mapping_method": "model_normalized"})
 
-        for (batch_prefix, compact_events, compact_tags, required_keys, _), result in zip(mapping_chunks, base_results):
-            accept_valid(result.get("mappings") or [], required_keys)
+        for (_, allowed_ids, _), result in zip(mapping_chunks, base_results):
+            accept_valid(result.get("mappings") or [], allowed_ids)
 
-        missing_keys = expected_mapping_keys - set(valid_mappings)
-        # A previous run may already have exhausted both focused mapping repairs.
-        # Reusing its dictionary should not charge for the same unsuccessful requests;
-        # exact-value passthrough below preserves coverage transparently.
-        repair_attempts = 0 if prior_model_unmapped or raw_passthrough_only else 2
+        missing_ids = model_candidate_ids - set(valid_mappings)
+        # Retry only unresolved unique values, never every event occurrence.
+        same_prior_mapping_input = previous_candidate_digest == mapping_candidate_digest
+        repair_attempts = 0 if prior_model_unmapped and same_prior_mapping_input else 2
         for repair_number in range(1, repair_attempts + 1):
-            if not missing_keys:
+            if not missing_ids:
                 break
-            missing_rows = [expected_mapping_rows[key] for key in sorted(missing_keys)]
+            missing_candidates = [candidate_by_id[candidate_id] for candidate_id in sorted(missing_ids)]
+            repair_batches = build_mapping_candidate_batches(
+                missing_candidates, tags, max_candidates=MAPPING_REPAIR_VALUES_PER_CALL)
             repair_jobs = []
-            for batch_number, rows in enumerate(_chunks(missing_rows, MAPPING_REPAIR_VALUES_PER_CALL), 1):
-                rows_by_event = {}
-                used_namespaces = set()
-                for row in rows:
-                    rows_by_event.setdefault(row["event_id"], []).append(
-                        {key: row[key] for key in ("field_path", "raw_value", "namespace")})
-                    used_namespaces.add(row["namespace"])
-                retry_events = [{"event_id": event_id, "values": values}
-                                for event_id, values in sorted(rows_by_event.items())]
-                compact_tags = [{key: tag.get(key, "") for key in
-                                 ("tag_id", "namespace", "canonical_name", "definition", "raw_variants")}
-                                for tag in tags if tag.get("namespace") in used_namespaces]
-                repair_payload = {
-                    "events": retry_events,
-                    "tag_dictionary": compact_tags,
-                    "field_namespace_map": FIELD_NAMESPACES,
-                    "required_mappings": rows,
-                    "selection_reason": "仅修复缺少有效tag_id或标签命名空间与字段不匹配的映射；每项必须引用所给词典中同命名空间的tag_id。",
-                }
-                batch_id = "mapping-r%02d-validation-%02d-%05d" % (repair_round, repair_number, batch_number)
-                repair_jobs.append((batch_id, set((row["event_id"], row["field_path"],
-                                                   _normal_text(row["raw_value"])) for row in rows), repair_payload))
+            for batch_number, batch in enumerate(repair_batches, 1):
+                candidate_ids = {row["candidate_id"] for row in batch["candidates"]}
+                payload = {**batch["payload"], "required_candidates": sorted(candidate_ids),
+                           "selection_reason": "仅修复未获得有效标签的唯一字段值；每个 candidate_id 必须引用同命名空间的有效 tag_id。"}
+                batch_id = "mapping-r%02d-validation-%02d-%05d" % (
+                    repair_round, repair_number, batch_number)
+                repair_jobs.append((batch_id, candidate_ids, payload))
             repair_results = self._call_many(run, revision, workdir, "map_dictionary",
                                              [(batch_id, payload) for batch_id, _, payload in repair_jobs])
-            for (_, allowed_keys, _), result in zip(repair_jobs, repair_results):
-                accept_valid(result.get("mappings") or [], allowed_keys)
-            missing_keys = expected_mapping_keys - set(valid_mappings)
-        mappings = [valid_mappings[key] for key in sorted(valid_mappings)]
-        missing_mapping_count = len(expected_mapping_keys - set(valid_mappings))
+            for (_, allowed_ids, _), result in zip(repair_jobs, repair_results):
+                accept_valid(result.get("mappings") or [], allowed_ids)
+            missing_ids = model_candidate_ids - set(valid_mappings)
+
+        missing_mapping_count = len(model_candidate_ids - set(valid_mappings))
         raw_fallback_count = 0
-        if missing_mapping_count:
-            # Preserve uncategorized model output faithfully. Exact raw-value tags
-            # complete the evidence mapping but remain visibly distinct from
-            # model-normalized vocabulary and are excluded from segment proposals.
-            missing_rows = [expected_mapping_rows[key] for key in sorted(expected_mapping_keys - set(valid_mappings))]
+        raw_fallback_candidate_ids = expected_candidate_ids - set(valid_mappings)
+        if raw_fallback_candidate_ids:
+            # Preserve uncategorized values as raw tags; expand the stable ID back
+            # to every event-field occurrence locally after mapping.
             fallback_groups = {}
-            for row in missing_rows:
-                group_key = (row["namespace"], _normal_text(row["raw_value"]))
-                group = fallback_groups.setdefault(group_key, {"raw_values": [], "event_ids": set(), "rows": []})
-                if row["raw_value"] not in group["raw_values"]:
-                    group["raw_values"].append(row["raw_value"])
-                group["event_ids"].add(row["event_id"])
-                group["rows"].append(row)
+            for candidate_id in sorted(raw_fallback_candidate_ids):
+                candidate = candidate_by_id[candidate_id]
+                group_key = (candidate["namespace"], _normal_text(candidate["raw_value"]))
+                group = fallback_groups.setdefault(group_key, {
+                    "candidate_ids": [], "raw_values": [], "event_ids": set()})
+                group["candidate_ids"].append(candidate_id)
+                if candidate["raw_value"] not in group["raw_values"]:
+                    group["raw_values"].append(candidate["raw_value"])
+                group["event_ids"].update(row["event_id"] for row in candidate["event_rows"])
             used_tag_ids = {tag.get("tag_id") for tag in tags}
             for (namespace, normalized_raw), group in sorted(fallback_groups.items()):
                 raw_value = sorted(group["raw_values"], key=lambda value: (len(value), value))[0]
@@ -1029,14 +1482,19 @@ class Pipeline:
                              "support_event_ids": support_ids, "independent_review_count": review_count,
                              "confidence": "原始表达透传", "status": "exploratory",
                              "normalization_status": "raw_unmerged"})
-                for row in group["rows"]:
-                    key = (row["event_id"], row["field_path"], _normal_text(row["raw_value"]))
-                    valid_mappings[key] = {"event_id": row["event_id"], "field_path": row["field_path"],
-                                           "raw_value": row["raw_value"], "tag_id": tag_id,
-                                           "mapping_method": "raw_passthrough"}
+                for candidate_id in group["candidate_ids"]:
+                    valid_mappings[candidate_id] = {"tag_id": tag_id,
+                                                    "mapping_method": "raw_passthrough"}
+
+        mappings = []
+        for candidate_id, mapping in sorted(valid_mappings.items()):
+            candidate = candidate_by_id[candidate_id]
+            for row in candidate["event_rows"]:
+                mappings.append({**row, "tag_id": mapping["tag_id"],
+                                 "mapping_method": mapping["mapping_method"]})
+                if mapping["mapping_method"] == "raw_passthrough":
                     raw_fallback_count += 1
-            mappings = [valid_mappings[key] for key in sorted(valid_mappings)]
-        unresolved_mapping_count = len(expected_mapping_keys - set(valid_mappings))
+        unresolved_mapping_count = len(expected_candidate_ids - set(valid_mappings))
         if unresolved_mapping_count:
             self._advance_coverage_round(workdir, "mapping")
         _write(dictionary_path,
@@ -1047,9 +1505,15 @@ class Pipeline:
                   "normalized_tag_count": sum(tag.get("normalization_status") != "raw_unmerged" for tag in tags),
                   "raw_unmerged_tag_count": sum(tag.get("normalization_status") == "raw_unmerged" for tag in tags),
                   "raw_passthrough_mapping_count": raw_fallback_count,
-                  "dictionary_generation_mode": ("raw_passthrough_input_too_large" if raw_passthrough_only
-                                                 else "model_normalized"),
-                  "dictionary_input_bytes": dictionary_input_bytes}, "tags": tags,
+                  "dictionary_generation_mode": ("model_normalized" if len(dictionary_batches) == 1
+                                                 else "model_batched" if dictionary_batches
+                                                 else "no_model_input_oversized_event_fallback"),
+                  "dictionary_input_bytes": dictionary_input_bytes,
+                  "dictionary_batch_count": len(dictionary_batches),
+                  "dictionary_oversized_event_count": len(oversized_dictionary_event_ids),
+                  "mapping_oversized_candidate_count": len(oversized_mapping_candidate_ids),
+                  "mapping_candidate_count": len(mapping_candidates),
+                  "mapping_candidate_digest": mapping_candidate_digest}, "tags": tags,
                   "mappings": mappings})
 
     def _segment(self, run, revision, workdir):
@@ -1083,6 +1547,18 @@ class Pipeline:
             raise ValueError("细分建议没有返回可用的人群、场景、动机或任务候选")
         used = set()
         for segment in segments:
+            segment_key = segment.get("segment_key")
+            if not isinstance(segment_key, dict):
+                segment_key = {}
+            else:
+                segment_key = dict(segment_key)
+            for dimension in ("audience", "scenario", "motivation", "task"):
+                value = segment_key.get(dimension)
+                if not isinstance(value, str) or not value.strip():
+                    # An explicit unknown preserves the distinction between absent evidence
+                    # and an invented audience, scenario, motivation, or task.
+                    segment_key[dimension] = "未明确"
+            segment["segment_key"] = segment_key
             segment["segment_id"] = segment.get("segment_id") or _stable("SEG", *(segment.get("segment_key") or {}).values())
             if segment["segment_id"] in used:
                 segment["segment_id"] = _stable("SEG", segment["segment_id"], segment.get("name"))
@@ -1095,7 +1571,7 @@ class Pipeline:
             # hashes already invalidate changed payloads; bumping this ID after
             # a coverage failure would reissue every completed base assignment.
             batch_id = "assignment-r00-%05d" % batch_number
-            payload = {"events": chunk, "segments": segments,
+            payload = {"events": project_model_events(chunk), "segments": segments,
                        "required_event_ids": sorted(event["event_id"] for event in chunk)}
             assignment_chunks.append((batch_id, chunk, payload))
         base_results = self._call_many(run, revision, workdir, "assign_segments",
@@ -1114,7 +1590,7 @@ class Pipeline:
                     repair_schema = json.loads(json.dumps(SCHEMAS["assign_segments"]))
                     repair_schema["properties"]["assignments"]["items"]["properties"]["segment_id"]["enum"] = sorted(used)
                     assignment = self._call(run, revision, workdir, "assign_segments", batch_id,
-                                            {"events": pending, "segments": segments,
+                                            {"events": project_model_events(pending), "segments": segments,
                                              "required_event_ids": sorted(requested_ids)},
                                             schema_override=repair_schema)
                 for row in assignment.get("assignments") or []:
@@ -1181,7 +1657,7 @@ class Pipeline:
                                  for event_id, segment_id in segment_by_event.items()
                                  if event_id in chunk_ids]
             batch_id = "journey-map-r%02d-%05d" % (coverage_round, batch_number)
-            payload = {"events": chunk, "segments": chunk_segments,
+            payload = {"events": project_model_events(chunk), "segments": chunk_segments,
                        "event_assignments": chunk_memberships, "fixed_stages": stages,
                        "required_event_ids": sorted(chunk_ids)}
             journey_chunks.append((batch_id, chunk, chunk_ids, chunk_segment_ids, chunk_memberships,
@@ -1205,7 +1681,7 @@ class Pipeline:
                 batch_id = base_batch_id + "-coverage-%02d" % (attempt + 1)
                 result = self._call(
                     run, revision, workdir, "build_journey", batch_id,
-                    {"events": pending_events, "segments": chunk_segments,
+                    {"events": project_model_events(pending_events), "segments": chunk_segments,
                      "event_assignments": pending_memberships, "fixed_stages": stages,
                      "required_event_ids": sorted(pending_ids)})
                 for row in result.get("assignments") or []:
@@ -1253,6 +1729,178 @@ class Pipeline:
                                 "ON CONFLICT(run_id,revision,kind) DO UPDATE SET path=excluded.path,sha256=excluded.sha256,created_at=excluded.created_at",
                                 (run["id"], revision, kind, str(path), digest, utcnow()))
 
+    def _compile_full_voc_v2(self, run, revision, workdir):
+        self._run_script("build_html.py", "--workdir", workdir)
+        self._run_script("build_excel.py", "--workdir", workdir)
+        self._run_script("validate_full_voc_v2.py", "--workdir", workdir)
+        analysis_path = Path(workdir) / "cache" / "analysis.json"
+        analysis = _read(analysis_path, {})
+        quality = _read(Path(workdir) / "cache" / "quality_report.json", {})
+        analysis["quality"] = quality
+        analysis["validation"] = _read(Path(workdir) / "cache" / "voc_v2_delivery_report.json", {})
+        _write(analysis_path, analysis)
+        self._run_script("build_html.py", "--workdir", workdir)
+        self._run_script("build_excel.py", "--workdir", workdir)
+        self._run_script("validate_full_voc_v2.py", "--workdir", workdir)
+        report = _read(Path(workdir) / "cache" / "voc_v2_delivery_report.json", {})
+        if not report.get("all_green"):
+            raise ValueError("V2 报告输出一致性门禁未通过")
+        # The final deterministic check is reflected in both downloadable outputs.
+        quality = _read(Path(workdir) / "cache" / "quality_report.json", {})
+        analysis = _read(analysis_path, {})
+        analysis["quality"] = quality
+        analysis["validation"] = report
+        _write(analysis_path, analysis)
+        self._run_script("build_html.py", "--workdir", workdir)
+        self._run_script("build_excel.py", "--workdir", workdir)
+        final_report = self._run_script("validate_full_voc_v2.py", "--workdir", workdir)
+        final_report = _read(Path(workdir) / "cache" / "voc_v2_delivery_report.json", {})
+        if not final_report.get("all_green"):
+            raise ValueError("V2 最终报告一致性门禁未通过")
+        for kind in ("html", "excel", "analysis", "quality", "calls"):
+            path = self.storage.artifact(run["project_id"], run["id"], revision, kind)
+            if path:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                self.db.execute("INSERT INTO artifacts(run_id,revision,kind,path,sha256,created_at) VALUES(?,?,?,?,?,?) "
+                                "ON CONFLICT(run_id,revision,kind) DO UPDATE SET path=excluded.path,sha256=excluded.sha256,created_at=excluded.created_at",
+                                (run["id"], revision, kind, str(path), digest, utcnow()))
+
+    def _process_full_voc_v2(self, run, revision, workdir):
+        cache = Path(workdir) / "cache"
+        if not (cache / "cleaned_reviews.json").exists():
+            self._initialize(run, workdir)
+        cleaned_rows = (_read(cache / "cleaned_reviews.json", {"rows": []}) or {}).get("rows") or []
+        master = _read(cache / "master.json", {}) or {}
+        master["analysis_mode"] = "full_voc_v2"
+        payload = build_payload(master, cleaned_rows)
+        self._status(run["id"], "extracting")
+
+        chunks = list(_full_voc_v2_batches(payload["reviews"], self.settings.batch_reviews,
+                                            self.settings.batch_chars))
+        extraction_jobs = [
+            ("chunk-%04d" % index, _full_voc_v2_extract_payload(rows, payload["task_settings"]))
+            for index, rows in enumerate(chunks, 1)
+        ]
+        chunk_results = self._call_many(run, revision, workdir, "full_voc_v2_extract", extraction_jobs,
+                                        fail_fast=True)
+        extraction = {
+            "review_processing": [row for result in chunk_results
+                                  for row in result.get("review_processing", [])],
+            "events": [row for result in chunk_results for row in result.get("events", [])],
+        }
+        extraction_errors = validate_extract_result(
+            _full_voc_v2_extract_payload(payload["reviews"], payload["task_settings"]), extraction)
+        if extraction_errors:
+            raise ValueError("V2 分块抽取覆盖门禁未通过：" + "；".join(extraction_errors[:12]))
+        extraction = assign_stable_event_ids(extraction)
+        _write(cache / "full_voc_v2_extraction.json", extraction)
+
+        synthesis_payload = build_synthesis_payload(payload, extraction["events"])
+        review_context = (run.get("sources") or {}).get("review_source_context") or {}
+        if review_context:
+            synthesis_payload["task_settings"]["review_collection_scope"] = {
+                "requested_asin_count": int(review_context.get("requested_asin_count") or 0),
+                "completed_asin_count": int(review_context.get("completed_asin_count") or 0),
+                "failed_asins": list(review_context.get("failed_asins") or []),
+                "exported_review_count": int(review_context.get("review_count") or 0),
+            }
+        if extraction["events"]:
+            semantic_result = self._call(run, revision, workdir, "full_voc_v2_synthesis", "global", synthesis_payload)
+            dictionary_candidates = build_dictionary_candidates(synthesis_payload["events"])
+            dictionary_result = {"groups": []}
+            dictionary_status = ("not_needed" if dictionary_candidates["mergeable_candidate_count"] < 2
+                                else "completed")
+            dictionary_payload = {"candidates": dictionary_candidates["candidates"]}
+            if dictionary_status == "completed":
+                try:
+                    dictionary_result = self._call(
+                        run, revision, workdir, "full_voc_v2_dictionary", "high-frequency",
+                        dictionary_payload,
+                    )
+                except Exception as exc:
+                    # Dictionary enrichment is optional; preserve exact raw mappings if it fails.
+                    dictionary_result = {"groups": []}
+                    dictionary_status = "failed"
+                    _write(cache / "v2_dictionary_normalization_error.json", {
+                        "error_type": type(exc).__name__,
+                    })
+            dictionary_normalization = {
+                "candidates": dictionary_candidates["candidates"],
+                "candidate_coverage": dictionary_candidates["candidate_coverage"],
+                "result": dictionary_result,
+            }
+            _write(cache / "v2_dictionary_candidates.json", dictionary_candidates)
+            _write(cache / "v2_dictionary_normalization.json", {
+                "status": dictionary_status, **dictionary_result,
+            })
+            assignment_jobs = build_assignment_jobs(synthesis_payload, semantic_result,
+                                                    ASSIGNMENT_EVENTS_PER_CALL)
+            assignment_results = self._call_many(run, revision, workdir, "full_voc_v2_assign",
+                                                  assignment_jobs, fail_fast=True)
+            combined_synthesis = dict(semantic_result)
+            combined_synthesis["event_assignments"] = [
+                row for assignment_result in assignment_results
+                for row in assignment_result.get("event_assignments", [])
+            ]
+            synthesis, repair_summary = repair_synthesis_contract(
+                synthesis_payload, combined_synthesis,
+                dictionary_normalization=dictionary_normalization,
+                dictionary_status=dictionary_status,
+            )
+            repair_summary.update({
+                "dictionary_candidate_coverage": dictionary_candidates["candidate_coverage"],
+                "dictionary_unique_values": dictionary_candidates["total_unique_values"],
+                "dictionary_candidate_review_value_occurrences": dictionary_candidates[
+                    "candidate_review_value_occurrences"],
+            })
+            assignment_repairs = {"missing": 0, "duplicate": 0, "invalid_path": 0, "unknown": 0}
+            for batch_id, _ in assignment_jobs:
+                repair_path = cache / "batches" / "full_voc_v2_assign" / (batch_id + ".repairs.json")
+                batch_summary = _read(repair_path, {}) or {}
+                for key in assignment_repairs:
+                    assignment_repairs[key] += int(batch_summary.get(key) or 0)
+            repair_summary.update({"assignment_batch_" + key: value
+                                   for key, value in assignment_repairs.items()})
+            if any(repair_summary.values()):
+                _write(cache / "v2_synthesis_repairs.json", repair_summary)
+        else:
+            semantic_result = _empty_full_voc_v2_synthesis(payload["sample_count"])
+            synthesis = semantic_result
+        result = assemble_full_result(payload, extraction, synthesis)
+        collection_scope = payload.get("task_settings", {}).get("review_collection_scope") or {}
+        failed_asins = list(collection_scope.get("failed_asins") or [])
+        if failed_asins:
+            requested = collection_scope.get("requested_asin_count") or "未知数量"
+            completed = collection_scope.get("completed_asin_count") or 0
+            exported_reviews = collection_scope.get("exported_review_count") or 0
+            cleaned_reviews = payload.get("sample_count") or 0
+            asin_list = ", ".join(failed_asins)
+            result.setdefault("limitations", []).append({
+                "zh": "评论采集范围：请求 %s 个 ASIN，本次 %s 个 ASIN 完成并导出 %s 条评论；清洗后分析 %s 条。失败 ASIN：%s。本报告不覆盖失败商品。" % (
+                    requested, completed, exported_reviews, cleaned_reviews, asin_list),
+                "en": "Review collection scope: %s ASINs were requested; %s completed and exported %s review rows, of which %s remained after cleaning. Failed ASINs: %s. This report does not cover the failed products." % (
+                    requested, completed, exported_reviews, cleaned_reviews, asin_list),
+            })
+        result_errors = validate_result(payload, result)
+        if result_errors:
+            raise ValueError("V2 全局综合与事件合并门禁未通过：" + "；".join(result_errors[:12]))
+
+        prompt_meta, _ = self.prompts.load("full_voc_v2_synthesis")
+        adapted = adapt_result(master, cleaned_rows, result,
+                               self.settings.extractor_model, prompt_meta.get("version", PROMPT_VERSION))
+        _write(cache / "full_voc_v2_synthesis_result.json", semantic_result)
+        _write(cache / "full_voc_v2_result.json", result)
+        _write(cache / "events.json", adapted["events_doc"])
+        _write(cache / "review_processing.json", adapted["processing_doc"])
+        _write(cache / "tag_dictionary.json", adapted["dictionary_doc"])
+        _write(cache / "segment_model.json", adapted["segment_model"])
+        _write(cache / "evidence_index.json", adapted["evidence_index"])
+        _write(cache / "quality_report.json", adapted["quality_report"])
+        _write(cache / "analysis.json", adapted["analysis"])
+        self._export_calls(run, revision, workdir)
+        self._status(run["id"], "compiling")
+        self._compile_full_voc_v2(run, revision, workdir)
+
     def process(self, run_id):
         run = self.db.get_run(run_id)
         if not run or run["status"] in TERMINAL:
@@ -1266,6 +1914,11 @@ class Pipeline:
                 legacy_path = cache / legacy_name
                 if legacy_path.exists():
                     legacy_path.unlink()
+            analysis_mode = str((run.get("sources") or {}).get("analysis_mode") or "multi_stage_v4")
+            if analysis_mode == "full_voc_v2":
+                self._process_full_voc_v2(run, revision, workdir)
+                self.db.update_run(run_id, status="completed", completed_at=utcnow(), error="")
+                return
             if not (workdir / "cache" / "cleaned_reviews.json").exists():
                 self._initialize(run, workdir); self._status(run_id, "cleaned")
             if not (workdir / "cache" / "events.json").exists():
