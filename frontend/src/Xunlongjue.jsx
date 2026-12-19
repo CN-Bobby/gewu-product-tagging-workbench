@@ -16,8 +16,6 @@ import { RefreshCw, Activity } from 'lucide-react';
 import { ScanForm } from './scan/ScanForm';
 import { ScanHistory } from './scan/ScanHistory';
 import { ScanReport } from './scan/ScanReport';
-import './xunlongjueRecovery.css';
-import './xunlongjueLayout.css';
 const RUNS = '/api/xunlongjue/runs',
   PRESETS = '/api/xunlongjue/presets';
 const runStatus = normalizeRunStatus;

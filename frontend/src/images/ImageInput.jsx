@@ -1,4 +1,4 @@
-import { SITES } from '../images/presentation';
+import { SITES } from './presentation';
 import { CheckCircle2, CircleAlert, RefreshCw, Play } from 'lucide-react';
 import React from 'react';
 export function ImageInput({

@@ -1,3 +1,4 @@
+import { formPost } from './api';
 import React, { useEffect, useState } from 'react';
 
 function Dialog({ title, onClose, children }) {
@@ -29,9 +30,7 @@ export function UploadDialog({ file, api, onClose, onImported }) {
       const form = new FormData();
       form.append('file', file);
       if (selectedSheet) form.append('sheet', selectedSheet);
-      const r = await fetch('/api/import/inspect', { method: 'POST', body: form }),
-        p = await r.json();
-      if (!r.ok) throw Error(p.detail);
+      const p = await formPost('/api/import/inspect', form);
       setPreview(p);
       setMapping(p.mapping || {});
       if (p.sheet) setSheet(p.sheet);
@@ -44,14 +43,7 @@ export function UploadDialog({ file, api, onClose, onImported }) {
     let cancel = false;
     const form = new FormData();
     form.append('file', file);
-    Promise.all([
-      fetch('/api/import/inspect', { method: 'POST', body: form }).then(async (r) => {
-        let d = await r.json();
-        if (!r.ok) throw Error(d.detail);
-        return d;
-      }),
-      api('/api/projects'),
-    ])
+    Promise.all([formPost('/api/import/inspect', form), api('/api/projects')])
       .then(([p, ws]) => {
         if (!cancel) {
           setPreview(p);
@@ -96,9 +88,7 @@ export function UploadDialog({ file, api, onClose, onImported }) {
       form.append('sheet', sheet);
       form.append('workspace_id', projectId);
       form.append('mapping', JSON.stringify(mapping));
-      const r = await fetch('/api/import', { method: 'POST', body: form }),
-        d = await r.json();
-      if (!r.ok) throw Error(d.detail);
+      const d = await formPost('/api/import', form);
       await onImported(d);
     } catch (e) {
       setError(e.message);

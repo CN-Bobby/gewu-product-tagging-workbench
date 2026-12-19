@@ -7,7 +7,7 @@ import {
   LoaderCircle,
   BookOpenCheck,
 } from 'lucide-react';
-import { STATUS, dateText, MODE_LABEL, API } from '../reviews/presentation';
+import { STATUS, dateText, MODE_LABEL, API } from './presentation';
 import {
   amazonVocRunHash,
   isAmazonReviewsVocEligible,

@@ -1,4 +1,4 @@
-import { LABEL } from '../keyword/presentation';
+import { LABEL } from './presentation';
 import { isTerminalStatus, isActiveStatus, summarizeActivity } from '../keywordState';
 import { Download } from 'lucide-react';
 import React from 'react';

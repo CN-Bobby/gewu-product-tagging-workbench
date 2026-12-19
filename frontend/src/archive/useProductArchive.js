@@ -3,7 +3,7 @@ import { useTaskDraft } from '../workbenchDraft';
 import { formPost } from '../api.js';
 import { useArchiveSamples } from './useArchiveSamples.js';
 import { useArchiveResearch } from './useArchiveResearch.js';
-import { createRequestGate } from './archiveRequests.js';
+import { createRequestGate } from '../taskRequests.js';
 export function useProductArchive({
   api,
   archiveId = '',

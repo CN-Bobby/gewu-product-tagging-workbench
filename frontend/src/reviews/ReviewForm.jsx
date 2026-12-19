@@ -1,4 +1,4 @@
-import { MODE_LABEL } from '../reviews/presentation';
+import { MODE_LABEL } from './presentation';
 import { BookOpenCheck, LoaderCircle, Play } from 'lucide-react';
 import React from 'react';
 const SITES = [

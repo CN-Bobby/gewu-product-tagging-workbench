@@ -1,8 +1,4 @@
 import React from 'react';
-import './productArchive.css';
-import './productArchiveCompetition.css';
-import './marketAnalysis.css';
-import './productArchiveReading.css';
 import { ReviewOriginalsPage, VocResultsPage } from './productArchiveLinkedPages';
 import { useProductArchive } from './archive/useProductArchive';
 import { ArchiveList } from './archive/ArchiveList';

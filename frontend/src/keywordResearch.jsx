@@ -24,7 +24,6 @@ import { KeywordForm } from './keyword/KeywordForm';
 import { BudgetConfirmation } from './keyword/BudgetConfirmation';
 import { KeywordQueue } from './keyword/KeywordQueue';
 import { KeywordResults } from './keyword/KeywordResults';
-import './keywordResearch.css';
 function BudgetCard({ plan }) {
   if (!plan) return null;
   const budget = plan.budget || {};

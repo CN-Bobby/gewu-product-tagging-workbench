@@ -5,7 +5,7 @@ import {load,render} from './renderComponent.js';
 
 test('old conversations remain accessible as read-only history',async()=>{
  const {Conversation}=await load('tagging/Conversation');
- const html=render(Conversation,{did:'d',agentMode:false,data:{},conversations:[{id:'a',name:'旧会话'}],activeMessages:[],modelOptions:[]});
+ const html=render(Conversation,{did:'d',agentMode:false,data:{},initialThreads:[{id:'a',name:'旧会话'}],modelOptions:[]});
  assert.match(html,/旧版标签对话仅用于查看历史记录/);
  assert.match(html,/旧会话/);
  assert.doesNotMatch(html,/textarea|发送消息|agent-panel/);

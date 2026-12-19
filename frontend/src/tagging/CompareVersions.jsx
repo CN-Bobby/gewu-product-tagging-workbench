@@ -1,5 +1,5 @@
 import { api } from '../api';
-import { pretty } from '../tagging/worksheetValues';
+import { pretty } from './worksheetValues';
 import React from 'react';
 export function CompareVersions({ left, setLeft, data, right, setRight, handle, setDiff, did, diff }) {
   return (

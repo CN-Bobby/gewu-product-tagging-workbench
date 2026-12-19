@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { formatFileSize } from './projectFilesState';
-import './projectPreview.css';
 
 async function readResponse(response) {
   if (response.ok) return response;

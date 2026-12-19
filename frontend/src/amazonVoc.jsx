@@ -18,7 +18,6 @@ import { CircleAlert, CheckCircle2 } from 'lucide-react';
 import { VocInput } from './voc/VocInput';
 import { VocHistory } from './voc/VocHistory';
 import { VocProgress } from './voc/VocProgress';
-import './amazonVoc.css';
 const providersOf = (settings) => settings?.providers || [];
 const modelsOf = (settings) =>
   providersOf(settings).flatMap((provider) =>
@@ -60,6 +59,8 @@ export function AmazonVOC({
   const requestRef = useRef(0),
     eventRequestRef = useRef(0);
   const runId = route?.view === 'run' ? route.runId : '';
+  const activeRun = useRef(runId);
+  activeRun.current = runId;
   const modelOptions = useMemo(() => modelsOf(settings), [settings]);
   const scopedProjects = useMemo(() => scopedAmazonItems(projects, workspaceId), [projects, workspaceId]);
   useEffect(() => {
@@ -75,24 +76,35 @@ export function AmazonVOC({
     setProjects(list);
     return list;
   }, [api]);
-  const refreshRuns = useCallback(async () => {
-    const generation = ++requestRef.current;
-    const [value, projectList] = await Promise.all([
-      api(ENDPOINTS.runs(), undefined, 'GET'),
-      api(ENDPOINTS.projects(), undefined, 'GET'),
-    ]);
-    const list = amazonHistoryItems(attachAmazonRunWorkspace(value, projectList), workspaceId);
-    if (generation === requestRef.current) setRuns(list);
-    return list;
-  }, [api, workspaceId]);
+  const refreshRuns = useCallback(
+    async (knownProjects) => {
+      const generation = ++requestRef.current;
+      const [value, projectList] = await Promise.all([
+        api(ENDPOINTS.runs(), undefined, 'GET'),
+        knownProjects ?? api(ENDPOINTS.projects(), undefined, 'GET'),
+      ]);
+      const list = amazonHistoryItems(attachAmazonRunWorkspace(value, projectList), workspaceId);
+      if (generation === requestRef.current)
+        setRuns((current) => {
+          const detail = current.find((item) => item.id === activeRun.current);
+          return detail ? [detail, ...list.filter((item) => item.id !== detail.id)] : list;
+        });
+      return list;
+    },
+    [api, workspaceId]
+  );
   useEffect(() => {
     let alive = true;
+    const projectsRequest = api(ENDPOINTS.projects(), undefined, 'GET');
+    refreshRuns(projectsRequest).catch((e) => {
+      if (alive) setError(e.message);
+    });
     (async () => {
       setLoading(true);
       try {
         const [config, projectList] = await Promise.all([
           api(ENDPOINTS.settings(), undefined, 'GET'),
-          api(ENDPOINTS.projects(), undefined, 'GET'),
+          projectsRequest,
         ]);
         if (!alive) return;
         const list = Array.isArray(projectList) ? projectList : [];
@@ -115,18 +127,9 @@ export function AmazonVOC({
     })();
     return () => {
       alive = false;
-    };
-  }, [api]);
-  useEffect(() => {
-    let alive = true;
-    refreshRuns().catch((e) => {
-      if (alive) setError(e.message);
-    });
-    return () => {
-      alive = false;
       requestRef.current++;
     };
-  }, [refreshRuns]);
+  }, [api, refreshRuns]);
   useEffect(() => {
     setEvents([]);
     setEventJson('');
@@ -140,6 +143,7 @@ export function AmazonVOC({
   }, [initialNotice, onNoticeConsumed]);
   useEffect(() => {
     if (!runId) return;
+    if (busy) return;
     return pollOwnedTask({
       load: () => api(ENDPOINTS.run(runId)),
       id: runId,
@@ -149,7 +153,7 @@ export function AmazonVOC({
       setError,
       delay: 2200,
     });
-  }, [api, runId, workspaceId, onWorkspaceChange]);
+  }, [api, runId, workspaceId, onWorkspaceChange, busy]);
 
   const createProject = async () => {
     if (!workspaceId || !projectName.trim() || !category.trim()) return;

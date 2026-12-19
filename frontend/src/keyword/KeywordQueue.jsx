@@ -1,4 +1,4 @@
-import { LABEL, canQueueStatus } from '../keyword/presentation';
+import { LABEL, canQueueStatus } from './presentation';
 import { isActiveStatus } from '../keywordState';
 import React from 'react';
 export function KeywordQueue({

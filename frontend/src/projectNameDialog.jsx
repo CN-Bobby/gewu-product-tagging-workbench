@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import './projectNameDialog.css';
 
 export function ProjectNameDialog({ api, project = null, onClose, onSaved }) {
   const [name, setName] = useState(project?.name || '');

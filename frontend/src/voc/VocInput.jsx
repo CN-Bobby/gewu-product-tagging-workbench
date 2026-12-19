@@ -1,4 +1,4 @@
-import { defaultCredential } from '../voc/presentation';
+import { defaultCredential } from './presentation';
 import { LoaderCircle, Upload } from 'lucide-react';
 import React from 'react';
 export function VocInput({

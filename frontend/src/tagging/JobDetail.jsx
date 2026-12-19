@@ -1,4 +1,4 @@
-import { LABEL, pretty } from '../tagging/worksheetValues';
+import { LABEL, pretty } from './worksheetValues';
 import React from 'react';
 export function JobDetail({ modal }) {
   return (

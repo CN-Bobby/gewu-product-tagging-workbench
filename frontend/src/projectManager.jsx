@@ -26,7 +26,6 @@ import {
 } from './projectFilesState';
 import { ProjectPreview } from './projectPreview';
 import { ProjectNameDialog } from './projectNameDialog';
-import './projectManager.css';
 
 const kinds = [
   ['source', '来源文件'],

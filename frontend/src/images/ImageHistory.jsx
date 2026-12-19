@@ -1,12 +1,12 @@
 import { amazonJobInWorkspace } from '../amazonScraperState.js';
-import { STATUS } from '../images/presentation';
+import { STATUS } from './presentation';
 import React from 'react';
-export function ImageHistory({ loadJobs, setError, error, jobs, workspaceId, selectJob }) {
+export function ImageHistory({ loadJobs, error, jobs, workspaceId, selectJob }) {
   return (
     <section className="amazon-scraper-card amazon-history-card">
       <div className="card-title">
         <h2>采集任务记录</h2>
-        <button onClick={() => void loadJobs().catch((e) => setError(e.message))}>刷新</button>
+        <button onClick={loadJobs}>刷新</button>
       </div>
       {error && <p role="alert">{error}</p>}
       {jobs.filter((j) => amazonJobInWorkspace(j, workspaceId)).length ? (

@@ -1,5 +1,5 @@
 import { Search, ChevronDown, CircleAlert, Archive, Trash2, RotateCcw } from 'lucide-react';
-import { statusNames, runIdOf, detailOf, formatDate } from '../scan/presentation';
+import { statusNames, runIdOf, detailOf, formatDate } from './presentation';
 import { runPresentation } from '../xunlongjueState';
 import React from 'react';
 export function ScanHistory({

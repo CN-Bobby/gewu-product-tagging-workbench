@@ -96,6 +96,7 @@ export function useArchiveResearch({
   useEffect(() => {
     if (view !== 'overview' || !archiveId || !overviewRunId) return;
     let active = true;
+    let timer;
     const poll = async () => {
       try {
         const value = await api(
@@ -116,17 +117,18 @@ export function useArchiveResearch({
         if (value.status === 'failed') {
           return;
         }
-        window.setTimeout(poll, 1200);
+        timer = window.setTimeout(poll, 1200);
       } catch (err) {
         if (active) {
           setError(`读取建议任务状态失败：${err.message}。刷新页面后可恢复查询。`);
-          window.setTimeout(poll, 2500);
+          timer = window.setTimeout(poll, 2500);
         }
       }
     };
     poll();
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, [api, archiveId, view, overviewRunId]);
   useEffect(() => {

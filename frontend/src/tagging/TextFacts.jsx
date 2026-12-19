@@ -1,4 +1,4 @@
-import { LABEL, pretty } from '../tagging/worksheetValues';
+import { LABEL, pretty } from './worksheetValues';
 import { api } from '../api';
 import React from 'react';
 export function TextFacts({ importTask, imageDownload, version, handle, did, setNotice, table }) {

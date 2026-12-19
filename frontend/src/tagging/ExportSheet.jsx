@@ -1,4 +1,4 @@
-import { toggle } from '../tagging/worksheetValues';
+import { toggle } from './worksheetValues';
 import { Download } from 'lucide-react';
 import React from 'react';
 export function ExportSheet({ data, shownColumns, exports, setExports, table, handle, download, version }) {

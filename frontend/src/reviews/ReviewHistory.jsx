@@ -1,5 +1,5 @@
 import { reviewsVocPath, linkedAmazonWorkspace } from '../amazonReviewsVocState';
-import { STATUS, dateText } from '../reviews/presentation';
+import { STATUS, dateText } from './presentation';
 import React from 'react';
 export function ReviewHistory({ historyJobs, onNavigate, workflowMode }) {
   return (

@@ -10,7 +10,7 @@ import {
   Archive,
   Trash2,
 } from 'lucide-react';
-import { statusNames, formatDate, detailOf } from '../scan/presentation';
+import { statusNames, formatDate, detailOf } from './presentation';
 import { activeStatuses } from '../xunlongjueState';
 import React from 'react';
 function retryErrorText(value) {

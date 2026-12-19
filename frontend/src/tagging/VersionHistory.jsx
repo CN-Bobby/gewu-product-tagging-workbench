@@ -1,5 +1,5 @@
 import { api } from '../api';
-import { LABEL } from '../tagging/worksheetValues';
+import { LABEL } from './worksheetValues';
 import React from 'react';
 export function VersionHistory({ setShowHistory, repairJobIds, handle, did, setToolsPanel, data }) {
   return (

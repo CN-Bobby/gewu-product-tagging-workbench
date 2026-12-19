@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
-import './usageStatistics.css';
 
 const PAGE_SIZE = 30;
 const localDate = (date) =>

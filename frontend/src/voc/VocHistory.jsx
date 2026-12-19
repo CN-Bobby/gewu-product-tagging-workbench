@@ -1,5 +1,5 @@
 import { reviewsVocPath, linkedAmazonWorkspace } from '../amazonReviewsVocState';
-import { STATUS, dateText } from '../voc/presentation';
+import { STATUS, dateText } from './presentation';
 import React from 'react';
 export function VocHistory({ runs, onNavigate, loading }) {
   return (

@@ -1,5 +1,5 @@
 import { api } from '../api';
-import { toggle, LABEL } from '../tagging/worksheetValues';
+import { toggle, LABEL } from './worksheetValues';
 import React from 'react';
 export function WorksheetGrid({
   edit,

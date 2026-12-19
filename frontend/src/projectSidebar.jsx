@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { artifactDownloadUrl, latestProjectArtifacts, normalizeProjectLibrary } from './projectFilesState';
 import { ProjectNameDialog } from './projectNameDialog';
-import './projectSidebar.css';
 
 const fileKinds = [
   ['source', '来源文件'],

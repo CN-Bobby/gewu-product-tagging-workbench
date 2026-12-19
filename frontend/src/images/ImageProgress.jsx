@@ -1,4 +1,4 @@
-import { STATUS, SITES } from '../images/presentation';
+import { STATUS, SITES } from './presentation';
 import { CircleAlert, Pause, RefreshCw, ArrowDownToLine } from 'lucide-react';
 import React from 'react';
 export function ImageProgress({ current, error, action, busy, downloading, download }) {

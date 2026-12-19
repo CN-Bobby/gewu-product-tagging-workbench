@@ -1,3 +1,4 @@
+import { latestRequest, pollTask } from './taskRequests';
 import {
   amazonRouteSelection,
   amazonPollIsCurrent,
@@ -15,8 +16,6 @@ import { RefreshCw } from 'lucide-react';
 import { ImageInput } from './images/ImageInput';
 import { ImageHistory } from './images/ImageHistory';
 import { ImageProgress } from './images/ImageProgress';
-import './amazonScraper.css';
-import './amazonScraperLayout.css';
 export function AmazonScraper({
   api,
   workspaceId = '',
@@ -44,8 +43,7 @@ export function AmazonScraper({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pollCycle, setPollCycle] = useState(0);
-  const jobsRef = useRef(jobs);
-  jobsRef.current = jobs;
+  const historyRequest = useRef(latestRequest());
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const pollEpochRef = useRef(new Map());
@@ -58,10 +56,16 @@ export function AmazonScraper({
       throw e;
     }
   }, [api]);
-  const loadJobs = useCallback(async () => {
+  const loadJobs = useCallback(() => {
     const query = workspaceId ? '?workspace_id=' + encodeURIComponent(workspaceId) : '';
-    const values = await api('/api/amazon-scraper/jobs' + query, undefined, 'GET');
-    setJobs(values);
+    return historyRequest.current.run(
+      () => api('/api/amazon-scraper/jobs' + query),
+      (rows) => {
+        setJobs(rows);
+        setError('');
+      },
+      (error) => setError(error.message)
+    );
   }, [api, workspaceId]);
   const selectJob = (id) => onNavigate?.('amazon-scraper/run/' + encodeURIComponent(id));
   const advancePollEpoch = (id) => {
@@ -75,20 +79,10 @@ export function AmazonScraper({
   }, [loadRuntime]);
   useEffect(() => {
     if (view !== 'history') return;
-    let live = true;
     setJobs([]);
-    const query = workspaceId ? '?workspace_id=' + encodeURIComponent(workspaceId) : '';
-    api('/api/amazon-scraper/jobs' + query, undefined, 'GET')
-      .then((values) => {
-        if (live) setJobs(values);
-      })
-      .catch((e) => {
-        if (live) setError(e.message);
-      });
-    return () => {
-      live = false;
-    };
-  }, [view, workspaceId, api]);
+    void loadJobs();
+    return historyRequest.current.cancel;
+  }, [view, loadJobs]);
   useEffect(() => {
     setPreview(null);
     setError('');
@@ -98,35 +92,23 @@ export function AmazonScraper({
     previewRequestRef.current++;
   }, [workspaceId, view]);
   useEffect(() => {
-    if (!selected) return;
-    let alive = true;
+    if (!selected || busy) return;
     const ticket = { jobId: selected, generation: pollEpochRef.current.get(selected) || 0 };
-    const refresh = async () => {
-      try {
-        const job = await api('/api/amazon-scraper/jobs/' + selected, undefined, 'GET');
-        if (
-          alive &&
-          amazonPollIsCurrent(ticket, selectedRef.current, pollEpochRef.current.get(selected) || 0)
-        )
-          setJobs((xs) => mergeAmazonJobList(xs, [job]));
-      } catch (e) {
-        if (
-          alive &&
-          amazonPollIsCurrent(ticket, selectedRef.current, pollEpochRef.current.get(selected) || 0)
-        )
-          setError(e.message);
-      }
-    };
-    refresh();
-    const timer = setInterval(() => {
-      const job = jobsRef.current.find((j) => j.id === selected);
-      if (!job || ['queued', 'running', 'cancelling'].includes(job.status)) refresh();
-    }, 2500);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [selected, pollCycle, api, workspaceId]);
+    const current = () =>
+      amazonPollIsCurrent(ticket, selectedRef.current, pollEpochRef.current.get(selected) || 0);
+    return pollTask(
+      () => api('/api/amazon-scraper/jobs/' + encodeURIComponent(selected)),
+      (job) => {
+        if (!current() || job.id !== selected) return false;
+        setJobs((xs) => mergeAmazonJobList(xs, [job]));
+        return ['queued', 'running', 'cancelling'].includes(job.status);
+      },
+      (error) => {
+        if (current()) setError(error.message);
+      },
+      2500
+    );
+  }, [selected, pollCycle, api, workspaceId, busy]);
   useEffect(() => {
     const job = jobs.find((j) => j.id === selected);
     if (job) onWorkspaceChange?.(job.workspace_id);
@@ -157,13 +139,15 @@ export function AmazonScraper({
     }
   };
   const start = async () => {
-    if (!workspaceId || !validPreview?.result?.items?.length) return;
+    if (busy || !workspaceId || !validPreview?.result?.items?.length) return;
     const frozen = validPreview.snapshot;
+    const ticket = previewRequestRef.current;
     setBusy(true);
     setError('');
     setNotice('');
     try {
       const job = await api('/api/amazon-scraper/jobs', { ...frozen, workspace_id: workspaceId });
+      if (ticket !== previewRequestRef.current) return;
       setJobs((xs) => mergeAmazonJobList(xs, [job]));
       selectJob(job.id);
       setPreview(null);
@@ -273,7 +257,6 @@ export function AmazonScraper({
       {view === 'history' && (
         <ImageHistory
           loadJobs={loadJobs}
-          setError={setError}
           error={error}
           jobs={jobs}
           workspaceId={workspaceId}

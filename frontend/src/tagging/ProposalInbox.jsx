@@ -1,4 +1,4 @@
-import { pretty } from '../tagging/worksheetValues';
+import { pretty } from './worksheetValues';
 import { Check } from 'lucide-react';
 import { api } from '../api';
 import React from 'react';

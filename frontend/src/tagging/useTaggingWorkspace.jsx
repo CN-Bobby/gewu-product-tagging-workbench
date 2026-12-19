@@ -3,33 +3,33 @@ import { DEFAULT_PANEL, PANEL } from '../agentState';
 import { PAGE } from '../workbenchFlow';
 import { api } from '../api';
 import { latestRequest } from '../taskRequests';
-import { applyDraftEvent } from '../workbenchEvents';
-import { columnName, pretty, LABEL } from '../tagging/worksheetValues';
+import { watchDraft } from './draftStream';
+import { columnName, pretty, LABEL } from './worksheetValues';
 import { imageDownloadSummary } from '../imageDownloadState';
 import { matches, valueText, FilterEditor, ImageViewer } from '../sheetTools';
 import { downloadTaskFile } from '../downloadTaskFile';
 import { selectPending } from '../proposalState';
-import { ProposalInbox } from '../tagging/ProposalInbox';
+import { ProposalInbox } from './ProposalInbox';
 import { Plus, X, Table2 } from 'lucide-react';
 import { StorageDialog } from '../settingsTools';
 import { UploadDialog, TemplateDialog } from '../projectTools';
-import { Conversation } from '../tagging/Conversation';
-import { SheetHeading } from '../tagging/SheetHeading';
-import { WorksheetToolbar } from '../tagging/WorksheetToolbar';
-import { ProjectDispatch } from '../tagging/ProjectDispatch';
-import { WorksheetGrid } from '../tagging/WorksheetGrid';
-import { TaggingJobs } from '../tagging/TaggingJobs';
-import { VersionHistory } from '../tagging/VersionHistory';
+import { Conversation } from './Conversation';
+import { SheetHeading } from './SheetHeading';
+import { WorksheetToolbar } from './WorksheetToolbar';
+import { ProjectDispatch } from './ProjectDispatch';
+import { WorksheetGrid } from './WorksheetGrid';
+import { TaggingJobs } from './TaggingJobs';
+import { VersionHistory } from './VersionHistory';
 import { WorkbenchTools } from '../workbenchTools';
-import { TextFacts } from '../tagging/TextFacts';
-import { ColumnActions } from '../tagging/ColumnActions';
-import { VisibleColumns } from '../tagging/VisibleColumns';
+import { TextFacts } from './TextFacts';
+import { ColumnActions } from './ColumnActions';
+import { VisibleColumns } from './VisibleColumns';
 import { SourceLabelDialog } from '../sourceLabelTools';
-import { NewLabel } from '../tagging/NewLabel';
-import { RunLabels } from '../tagging/RunLabels';
-import { ExportSheet } from '../tagging/ExportSheet';
-import { CompareVersions } from '../tagging/CompareVersions';
-import { JobDetail } from '../tagging/JobDetail';
+import { NewLabel } from './NewLabel';
+import { RunLabels } from './RunLabels';
+import { ExportSheet } from './ExportSheet';
+import { CompareVersions } from './CompareVersions';
+import { JobDetail } from './JobDetail';
 export function useTaggingWorkspace({
   route,
   navigate,
@@ -55,8 +55,7 @@ export function useTaggingWorkspace({
   const [did, setDid] = useState(''),
     [data, setData] = useState(null),
     [error, setError] = useState(''),
-    [notice, setNotice] = useState(''),
-    [text, setText] = useState('');
+    [notice, setNotice] = useState('');
   const [visible, setVisible] = useState([]),
     [raw, setRaw] = useState([]),
     [selected, setSelected] = useState([]),
@@ -94,8 +93,7 @@ export function useTaggingWorkspace({
     [rowHeight, setRowHeight] = useState(80),
     [executeColumns, setExecuteColumns] = useState([]),
     [prefsLoaded, setPrefsLoaded] = useState('');
-  const chatEnd = useRef(),
-    file = useRef(),
+  const file = useRef(),
     drag = useRef(false),
     editing = useRef(false),
     versionRequest = useRef(0),
@@ -129,9 +127,7 @@ export function useTaggingWorkspace({
       live = false;
     };
   }, [route.jobId, did, data?.dataset?.id]);
-  const [conversations, setConversations] = useState([]),
-    [currentConversation, setCurrentConversation] = useState(''),
-    [recycleConversation, setRecycleConversation] = useState('');
+  const [threads, setThreads] = useState([]);
   const confirmKeys = useRef(new Map());
   const handle = async (fn) => {
     try {
@@ -168,7 +164,7 @@ export function useTaggingWorkspace({
         (e) => setError(e.message)
       );
     let cancel = false,
-      events;
+      closeStream;
     versionRequest.current++;
     draftView.current = null;
     clearTimeout(detailClick.current);
@@ -188,7 +184,6 @@ export function useTaggingWorkspace({
     setToolsPanel(null);
     setShowHistory(false);
     setScope('all');
-    setText('');
     setNotice('');
     setError('');
     setPrefsLoaded('');
@@ -200,10 +195,8 @@ export function useTaggingWorkspace({
       ]);
       if (cancel) return;
       setData(d);
-      setConversations(threads);
+      setThreads(threads);
       const first = threads.find((x) => !x.deleted);
-      setCurrentConversation(first?.id || '');
-      setText(first?.draft || '');
       if (first?.model) setTextModel(first.model);
       if (first?.vision_model) setVisionModel(first.vision_model);
       let pref = {};
@@ -223,46 +216,23 @@ export function useTaggingWorkspace({
       setWidths(pref.widths || {});
       setPrefsLoaded(did);
       setExecuteColumns([]);
-      events = new EventSource(`/api/drafts/${did}/events?after=${d.cursor}`);
-      events.onopen = () => setConnection('实时连接');
-      events.onerror = () => setConnection('正在重连');
-      events.onmessage = (e) => {
-        let ev = JSON.parse(e.data),
-          p = ev.payload;
-        if (cancel) return;
-        if (ev.kind === 'reload') {
-          reload.current?.();
-          return;
-        }
-        if (ev.kind === 'column') setVisible((v) => (v.includes(p.id) ? v : [...v, p.id]));
-        setData((old) => applyDraftEvent(old, ev.kind, p));
-      };
+      closeStream = watchDraft({
+        did,
+        cursor: d.cursor,
+        setConnection,
+        setData,
+        setVisible,
+        reload: reload.current,
+        onError: setError,
+      });
     });
     return () => {
       cancel = true;
       snapshots.cancel();
       reload.current = null;
-      events?.close();
+      closeStream?.();
     };
   }, [did, page]);
-  useEffect(() => {
-    chatEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [data?.messages, data?.questions]);
-  useEffect(() => {
-    if (page !== PAGE.TAGGING || !did || !currentConversation) return;
-    const timer = setTimeout(() => {
-      api(`/api/datasets/${did}/conversations/${currentConversation}`, {
-        draft: text,
-        model: textModel,
-        vision_model: visionModel,
-        text_credential_id: textCredential || null,
-        vision_credential_id: visionCredential || null,
-      })
-        .then((updated) => setConversations((xs) => xs.map((x) => (x.id === updated.id ? updated : x))))
-        .catch((e) => setError(e.message));
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [page, did, currentConversation, text, textModel, visionModel, textCredential, visionCredential]);
   useEffect(() => {
     let up = () => (drag.current = false);
     window.addEventListener('mouseup', up);
@@ -483,12 +453,10 @@ export function useTaggingWorkspace({
               ['image', 'both'].includes(p.changes.find((c) => c.planned_id === id)?.definition?.source)
           ))
     );
-  const activeMessages = (data?.messages || []).filter((m) => m.conversation_id === currentConversation);
   const pending = selectPending(data?.proposals, did),
     currentProposal = pending.find((p) => p.id === bound) || pending[0],
     otherPending = pending.filter((p) => p.id !== currentProposal?.id),
     running = data?.jobs.some((j) => ['queued', 'running', 'pausing', 'cancelling'].includes(j.status)),
-    streaming = activeMessages.some((m) => m.status === 'running'),
     repairJobIds =
       data?.jobs
         .filter(
@@ -572,7 +540,6 @@ export function useTaggingWorkspace({
     ),
     content: (
       <>
-        {' '}
         {page === PAGE.TAGGING && storageOpen && (
           <StorageDialog api={api} onClose={() => setStorageOpen(false)} />
         )}
@@ -624,34 +591,26 @@ export function useTaggingWorkspace({
         ) : (
           <main className="workspace">
             <Conversation
-              text={text}
-              currentConversation={currentConversation}
+              key={did}
+              initialThreads={threads}
+              setError={setError}
               did={did}
               textModel={textModel}
               visionModel={visionModel}
               textCredential={textCredential}
               visionCredential={visionCredential}
-              conversations={conversations}
-              setCurrentConversation={setCurrentConversation}
-              setText={setText}
               setTextModel={setTextModel}
               setVisionModel={setVisionModel}
               setBound={setBound}
-              setConversations={setConversations}
               modelSettings={modelSettings}
-              recycleConversation={recycleConversation}
-              setRecycleConversation={setRecycleConversation}
               data={data}
               setNotice={setNotice}
               agentMode={agentMode}
               currentProposal={currentProposal}
               setAgentMode={setAgentMode}
               handle={handle}
-              streaming={streaming}
               proposalInbox={proposalInbox}
               visualAllowed={visualAllowed}
-              activeMessages={activeMessages}
-              chatEnd={chatEnd}
               modelOptions={modelOptions}
             />
 

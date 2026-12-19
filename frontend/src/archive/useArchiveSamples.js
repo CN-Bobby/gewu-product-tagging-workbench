@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formPost } from '../api.js';
 import { bindArchiveDataset, replaceArchiveSample } from './sampleRequests.js';
-import { createRequestGate } from './archiveRequests.js';
+import { createRequestGate } from '../taskRequests.js';
 
 export function useArchiveSamples({
   api,

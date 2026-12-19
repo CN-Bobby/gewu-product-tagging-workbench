@@ -3,7 +3,6 @@ import { AmazonReviews } from './amazonReviews';
 import { AmazonVOC } from './amazonVoc';
 import { reviewsVocPath } from './amazonReviewsVocState';
 import { useTaskDraft } from './workbenchDraft';
-import './amazonReviewsVoc.css';
 
 const GOALS = [
   ['combined', '采集并分析'],

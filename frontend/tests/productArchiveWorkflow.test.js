@@ -37,7 +37,7 @@ test('archive sample binding and replacement use the expected API contracts', as
 });
 
 test('invalidated archive requests cannot update the current view', async () => {
-  const { createRequestGate } = await import('../src/archive/archiveRequests.js');
+  const { createRequestGate } = await import('../src/taskRequests.js');
   const gate = createRequestGate();
   const old = gate.issue();
   const current = gate.issue();

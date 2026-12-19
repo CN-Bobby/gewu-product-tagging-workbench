@@ -181,6 +181,7 @@ export function AmazonReviews({
       return undefined;
     }
     if (autoJobRef.current !== selectedId) autoJobRef.current = '';
+    if (busy) return;
     return pollOwnedTask({
       load: () => api(`${API}/jobs/${encodeURIComponent(selectedId)}`),
       id: selectedId,
@@ -190,7 +191,7 @@ export function AmazonReviews({
       setError,
       delay: 2500,
     });
-  }, [api, selectedId, workspaceId, onWorkspaceChange]);
+  }, [api, selectedId, workspaceId, onWorkspaceChange, busy]);
 
   const parsedInput = useMemo(
     () =>

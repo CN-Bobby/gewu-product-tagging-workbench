@@ -1,4 +1,4 @@
-import { toggle } from '../tagging/worksheetValues';
+import { toggle } from './worksheetValues';
 import React from 'react';
 export function RunLabels({
   shownColumns,

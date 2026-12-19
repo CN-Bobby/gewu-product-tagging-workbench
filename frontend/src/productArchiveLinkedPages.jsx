@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import './productArchiveLinkedPages.css';
 
 const REVIEW_STATUS = {
   created: '已创建',

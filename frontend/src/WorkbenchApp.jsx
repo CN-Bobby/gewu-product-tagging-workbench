@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import React, { useState, useRef, useMemo, useEffect, lazy, Suspense } from 'react';
 import { useWorkbenchRoute, ProjectBar, ModuleBoundary } from './workbenchShell';
 import { useProjects } from './useProjects';
 import { api } from './api';
@@ -9,13 +9,27 @@ import { ProjectSidebar } from './projectSidebar';
 import { claimUnassignedDraft } from './workbenchDraft';
 import { X } from 'lucide-react';
 import { WorkbenchHome, GlobalSettings } from './workbenchPages';
-import { ProductArchive } from './productArchive';
-import { ProjectManager } from './projectManager';
-import { UsageStatistics } from './usageStatistics';
-import { AmazonScraper } from './amazonScraper';
-import { AmazonReviewsVoc } from './amazonReviewsVoc';
-import { Xunlongjue } from './Xunlongjue';
-import { KeywordResearch } from './keywordResearch';
+
+const KeywordResearch = lazy(() =>
+  import('./keywordResearch').then((module) => ({ default: module.KeywordResearch }))
+);
+const ProductArchive = lazy(() =>
+  import('./productArchive').then((module) => ({ default: module.ProductArchive }))
+);
+const Xunlongjue = lazy(() => import('./Xunlongjue').then((module) => ({ default: module.Xunlongjue })));
+const AmazonScraper = lazy(() =>
+  import('./amazonScraper').then((module) => ({ default: module.AmazonScraper }))
+);
+const AmazonReviewsVoc = lazy(() =>
+  import('./amazonReviewsVoc').then((module) => ({ default: module.AmazonReviewsVoc }))
+);
+const UsageStatistics = lazy(() =>
+  import('./usageStatistics').then((module) => ({ default: module.UsageStatistics }))
+);
+const ProjectManager = lazy(() =>
+  import('./projectManager').then((module) => ({ default: module.ProjectManager }))
+);
+
 export function WorkbenchApp() {
   const [datasets, setDatasets] = useState([]);
   const [vocHandoffNotice, setVocHandoffNotice] = useState('');
@@ -89,6 +103,85 @@ export function WorkbenchApp() {
     setVisionModel,
     setArchiveDispatchNotice,
   });
+  function renderPage() {
+    switch (page) {
+      case PAGE.HOME:
+        return <WorkbenchHome api={api} models={modelSettings} onNavigate={navigate} />;
+      case 'product-archive':
+        return (
+          <ProductArchive
+            key={route.archiveId || 'archive-list'}
+            api={api}
+            archiveId={route.archiveId}
+            view={route.archiveView}
+            dispatchNotice={archiveDispatchNotice}
+            onNavigate={navigate}
+            currentWorkspaceId={workspaceId}
+            onWorkspaceChange={onWorkspaceChange}
+          />
+        );
+      case 'projects':
+        return (
+          <ProjectManager
+            key={[route.workspaceId, route.folderKind, route.trash].join(':')}
+            api={api}
+            route={route}
+            navigate={navigate}
+          />
+        );
+      case PAGE.USAGE:
+        return (
+          <UsageStatistics
+            api={api}
+            projects={projectList}
+            initialWorkspaceId={route.workspaceId || ''}
+            onProjectSelect={(id) => navigate(id ? 'usage/' + encodeURIComponent(id) : 'usage')}
+          />
+        );
+      case PAGE.SETTINGS:
+        return (
+          <GlobalSettings
+            api={api}
+            section={route.section}
+            onNavigate={navigate}
+            onModels={(settings) => {
+              setModelSettings(settings);
+              if (settings.defaults?.[0]) setTextModel(settings.defaults[0]);
+              if (settings.defaults?.[1]) setVisionModel(settings.defaults[1]);
+            }}
+          />
+        );
+      case PAGE.AMAZON_SCRAPER:
+        return <AmazonScraper {...toolProps} />;
+      case 'amazon-reviews':
+      case 'amazon-reviews-voc':
+      case PAGE.AMAZON_VOC:
+        return (
+          <AmazonReviewsVoc
+            {...toolProps}
+            initialNotice={vocHandoffNotice}
+            onNoticeConsumed={setVocHandoffNotice}
+          />
+        );
+      case PAGE.XUNLONGJUE:
+        return <Xunlongjue {...toolProps} />;
+      case PAGE.KEYWORD:
+        return (
+          <KeywordResearch
+            {...toolProps}
+            key={workspaceId}
+            projects={projectList}
+            selectedRunId={route.runId}
+            onSelectRun={(id) => navigateFromTool('keyword/run/' + encodeURIComponent(id))}
+            onSettings={() => onOpenSettings('sellersprite')}
+          />
+        );
+      case PAGE.TAGGING:
+        return tagging?.content;
+      default:
+        return null;
+    }
+  }
   return (
     <div
       className={
@@ -129,70 +222,9 @@ export function WorkbenchApp() {
                 <X size={16} />
               </button>
             </div>
-          )}{' '}
+          )}
           <ModuleBoundary key={group || page} navigate={navigate}>
-            {page === PAGE.HOME ? (
-              <WorkbenchHome api={api} models={modelSettings} onNavigate={navigate} />
-            ) : page === 'product-archive' ? (
-              <ProductArchive
-                key={route.archiveId || 'archive-list'}
-                api={api}
-                archiveId={route.archiveId}
-                view={route.archiveView}
-                dispatchNotice={archiveDispatchNotice}
-                onNavigate={navigate}
-                currentWorkspaceId={workspaceId}
-                onWorkspaceChange={onWorkspaceChange}
-              />
-            ) : page === 'projects' ? (
-              <ProjectManager
-                key={[route.workspaceId, route.folderKind, route.trash].join(':')}
-                api={api}
-                route={route}
-                navigate={navigate}
-              />
-            ) : page === PAGE.USAGE ? (
-              <UsageStatistics
-                api={api}
-                projects={projectList}
-                initialWorkspaceId={route.workspaceId || ''}
-                onProjectSelect={(id) => navigate(id ? 'usage/' + encodeURIComponent(id) : 'usage')}
-              />
-            ) : page === PAGE.SETTINGS ? (
-              <GlobalSettings
-                api={api}
-                section={route.section}
-                onNavigate={navigate}
-
-                onModels={(settings) => {
-                  setModelSettings(settings);
-                  if (settings.defaults?.[0]) setTextModel(settings.defaults[0]);
-                  if (settings.defaults?.[1]) setVisionModel(settings.defaults[1]);
-                }}
-              />
-            ) : page === PAGE.AMAZON_SCRAPER ? (
-              <AmazonScraper {...toolProps} />
-            ) : ['amazon-reviews', 'amazon-reviews-voc', PAGE.AMAZON_VOC].includes(page) ? (
-              <AmazonReviewsVoc
-                {...toolProps}
-                initialRunId={route.runId}
-                initialNotice={vocHandoffNotice}
-                onNoticeConsumed={setVocHandoffNotice}
-              />
-            ) : page === PAGE.XUNLONGJUE ? (
-              <Xunlongjue {...toolProps} />
-            ) : page === PAGE.KEYWORD ? (
-              <KeywordResearch
-                {...toolProps}
-                key={workspaceId}
-                projects={projectList}
-                selectedRunId={route.runId}
-                onSelectRun={(id) => navigateFromTool('keyword/run/' + encodeURIComponent(id))}
-                onSettings={() => onOpenSettings('sellersprite')}
-              />
-            ) : (
-              tagging?.content
-            )}{' '}
+            <Suspense fallback={<p role="status">正在加载页面…</p>}>{renderPage()}</Suspense>
           </ModuleBoundary>
         </div>
       </div>

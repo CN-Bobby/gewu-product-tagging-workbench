@@ -1,13 +1,5 @@
 import { createRoot } from 'react-dom/client';
 import React from 'react';
-import './style.css';
-import './runtimeStatus.css';
-import './worksheet.css';
-import './beta5.css';
-import './amazonScraper.css';
-import './amazonReviews.css';
-import './amazonReviewsVoc.css';
-import './workbenchNavigation.css';
+import './workbenchStyles.js';
 import { WorkbenchApp } from './WorkbenchApp';
-import './workbenchFlow.css';
 createRoot(document.getElementById('root')).render(<WorkbenchApp />);

@@ -1,4 +1,4 @@
-import { LABEL } from '../tagging/worksheetValues';
+import { LABEL } from './worksheetValues';
 import { api } from '../api';
 import { Pause, RefreshCw } from 'lucide-react';
 import React from 'react';
