@@ -34,13 +34,7 @@ import {ModuleBoundary,ProjectBar,useWorkbenchRoute} from './workbenchShell';
 import './workbenchFlow.css';
 import {claimUnassignedDraft} from './workbenchDraft';
 const LABEL={cancelled:'已取消',cancelling:'正在取消',pending:'待处理',ready:'已完成',unknown:'未知',failed:'失败',stale:'需要重算',review:'待确认',running:'执行中',queued:'排队中',pausing:'正在暂停',paused:'已暂停',completed:'已完成',resolved:'已收尾',partial:'部分失败',interrupted:'已中断'};
-async function api(path,body,method='POST'){
- const r=await fetch(path,body===undefined?{}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const raw=await r.text();let value=null;
- try{value=raw?JSON.parse(raw):null}catch{}
- if(!r.ok){const detail=value?.detail;throw Error(typeof detail==='string'?detail:detail?.message||`请求失败（HTTP ${r.status}）`)}
- return value;
-}
+import {api} from './api';
 const pretty=x=>x==null?'—':typeof x==='boolean'?(x?'✓':'❌'):typeof x==='object'?JSON.stringify(x,null,2):String(x),toggle=(xs,x)=>xs.includes(x)?xs.filter(a=>a!==x):[...xs,x];
 const columnName=(c,all)=>c.definition.name+(all.filter(x=>x.definition.name===c.definition.name).length>1?'（'+(c.origin?.schema_version?'原规则'+c.origin.schema_version:'草稿列'+(all.findIndex(x=>x.id===c.id)+1))+'）':'');
 function QuestionCard({question,onAnswer,answering,readOnly}){

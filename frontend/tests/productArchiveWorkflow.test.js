@@ -11,6 +11,25 @@ const projectTree = readFileSync(new URL('../src/projectSidebar.jsx', import.met
 const projectPreview = readFileSync(new URL('../src/projectPreview.jsx', import.meta.url), 'utf8');
 const projectFilesState = readFileSync(new URL('../src/projectFilesState.js', import.meta.url), 'utf8');
 
+test('binding and replacing archive samples complete without a tagging-page selection setter', async () => {
+  for (const name of ['bindDataset', 'replaceSample']) {
+    const declaration = archivePage.match(new RegExp(`^\\s*const ${name}=.*`, 'm'))?.[0];
+    assert.ok(declaration, `${name} handler exists`);
+    const events = [];
+    const api = async () => ({ mapping: {} });
+    const formPost = async () => ({ mapping: {} });
+    const doTask = (task) => task();
+    const loadSamples = async () => events.push('reload');
+    const run = new Function('doTask', 'api', 'formPost', 'loadSamples', 'datasetId', 'sample',
+      'replaceFile', 'archive', 'archiveId', 'setArchive', 'setNotice', 'setMapping', 'setReplaceFile',
+      `${declaration}; return ${name};`);
+    const handler = run(doTask, api, formPost, loadSamples, 'new', { dataset: { id: 'old' } },
+      new Blob(['sample']), {}, 'archive', () => events.push('archive'), () => {}, () => {}, () => {});
+    await handler();
+    assert.deepEqual(events, ['archive', 'reload']);
+  }
+});
+
 test('tagging page owns guarded project dispatch from the existing selected rows', () => {
   assert.match(taggingPage, /workflow-dispatch-bar/);
   assert.match(taggingPage, /已勾选 \{selected\.length\} 行/);
