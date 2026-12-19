@@ -236,7 +236,7 @@ def test_parse_review_url_extracts_ids_only_for_matching_woot_asin():
 def test_parse_review_url_rejects_non_woot_hosts_mismatched_asin_and_missing_ids():
     invalid_urls = [
         'https://woot.com.attacker.test/review/B012345678?itemid=WTTEST123A&offerid=00000000-0000-0000-0000-000000000001',
-        'https://electronics.woot.com/review/B098765432?itemid=WTTEST123A&offerid=00000000-0000-0000-0000-000000000001',
+        'https://electronics.woot.com/review/B087654321?itemid=WTTEST123A&offerid=00000000-0000-0000-0000-000000000001',
         'https://electronics.woot.com/review/B012345678?itemid=WTTEST123A',
         'http://electronics.woot.com/review/B012345678?itemid=WTTEST123A&offerid=00000000-0000-0000-0000-000000000001',
     ]
@@ -259,7 +259,7 @@ def test_service_binds_woot_review_links_to_exact_requested_asins():
     }}
 
     try:
-        service._woot_review_ids({'B012345678': url}, ['B098765432'], 'woot')
+        service._woot_review_ids({'B012345678': url}, ['B087654321'], 'woot')
     except ValueError as exc:
         assert '任务范围' in str(exc)
     else:
@@ -299,7 +299,7 @@ def test_fetch_filter_includes_resolved_woot_ids(monkeypatch):
 
 def test_offer_page_requires_an_exact_asin_match():
     page = '''<script>
-    var offerItems = [{"Id":"wrong-item","Asin":"B012345679"},
+    var offerItems = [{"Id":"wrong-item","Asin":"B000000003"},
                       {"Id":"right-item","Asin":"B012345678"}];
     var offerId = "00000000-0000-0000-0000-000000000001";
     </script>'''
@@ -307,7 +307,7 @@ def test_offer_page_requires_an_exact_asin_match():
     assert woot._offer_ids_from_html(page, 'B012345678') == {
         'itemid': 'right-item', 'offerid': '00000000-0000-0000-0000-000000000001',
     }
-    assert woot._offer_ids_from_html(page, 'B012345677') is None
+    assert woot._offer_ids_from_html(page, 'B000000004') is None
 
 
 def test_collect_reviews_resolves_offer_ids_from_asin(monkeypatch):
@@ -358,7 +358,7 @@ def test_resolver_checks_exact_asin_in_ranked_woot_pages(monkeypatch):
 
 
 def test_resolver_reaches_exact_match_at_current_live_rank_177(monkeypatch):
-    asin = "B0DS6HJYMN"
+    asin = "B000000006"
     title = "Dog Bed, Orthopedic Memory Cooling Foam (2X Base) 35x25x11in"
     target = "https://home.woot.com/offers/noah-paw-dog-cat-sofa-large-4"
     distractors = [

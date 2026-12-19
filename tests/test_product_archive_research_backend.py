@@ -229,7 +229,7 @@ def test_adaptive_plan_keeps_product_specificity_from_the_first_round():
     def model_call(**kwargs):
         captured.update(kwargs)
         return {"findings": [
-                    {"text": "任务词显示泳装型 rash guard 与日常防晒上衣意图不同，见 https://example.test/page、www.example.test/other 和 B0ABCDEFGH。waterproof",
+                    {"text": "任务词显示泳装型 rash guard 与日常防晒上衣意图不同，见 https://example.test/page、www.example.test/other 和 B0XXXXXXXX。waterproof",
                      "evidence_ids": ["keyword:run-1:rash", "unknown-source"]},
                     {"text": "不带来源的推断不得作为首轮发现。", "evidence_ids": []}],
                 "questions": ["Check the product-specific use cases."],

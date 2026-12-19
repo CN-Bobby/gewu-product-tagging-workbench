@@ -9,7 +9,7 @@ import pytest
 from backend.amazon_reviews import brightdata
 
 
-ASIN = "B07NZ482JC"
+ASIN = "B000000003"
 
 
 class _Response:
