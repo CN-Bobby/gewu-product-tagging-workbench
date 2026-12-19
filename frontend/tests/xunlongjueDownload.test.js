@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {downloadTaskFile} from '../src/xunlongjueDownload.js';
+import {downloadTaskFile} from '../src/downloadTaskFile.js';
 
 test('download failures surface a retryable error before creating a file',async()=>{
  const original=globalThis.fetch;

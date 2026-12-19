@@ -1,3 +1,38 @@
+export const PAGE = {
+  HOME: 'home',
+  TAGGING: 'tagging',
+  KEYWORD: 'keyword',
+  AMAZON_SCRAPER: 'amazon-scraper',
+  AMAZON_VOC: 'amazon-voc',
+  XUNLONGJUE: 'xunlongjue',
+  SETTINGS: 'settings',
+  USAGE: 'usage',
+};
+export const PAGE_HOME = PAGE.HOME;
+
+export const MAIN_NAV_ITEMS = [
+  { id: PAGE_HOME, label: '总览', path: 'home' },
+  { id: PAGE.TAGGING, label: '商品打标', path: 'tagging' },
+  { id: 'product-archive', label: '选品档案', path: 'product-archive' },
+  { id: PAGE.KEYWORD, label: '关键词调研', path: 'keyword' },
+  { id: 'amazon-reviews-voc', label: 'Amazon 评论 + VOC', path: 'amazon-reviews-voc' },
+  { id: PAGE.AMAZON_SCRAPER, label: 'Amazon 图片采集', path: 'amazon-scraper' },
+  { id: PAGE.XUNLONGJUE, label: '寻龙诀', path: 'xunlongjue' },
+  { id: PAGE.SETTINGS, label: '总设置', path: 'settings' },
+];
+
+const PROJECT_ITEM = { id: 'projects', label: '项目资料', path: 'projects' };
+
+export function selectedNavigationId(page) {
+  return reviewGoals.has(page) ? 'amazon-reviews-voc' : page;
+}
+
+export function navigationPageLabel(page) {
+  if (page === 'projects') return PROJECT_ITEM.label;
+  if (page === PAGE.USAGE) return '用量统计';
+  return MAIN_NAV_ITEMS.find((item) => item.id === selectedNavigationId(page))?.label || '总览';
+}
+
 const tools = new Set([
   'keyword',
   'amazon-reviews-voc',

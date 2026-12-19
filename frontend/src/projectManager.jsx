@@ -1,3 +1,4 @@
+import { uploadFile } from './projectUpload';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
@@ -36,27 +37,6 @@ const kinds = [
   ['other', '其他'],
 ];
 const basename = (item) => item?.name || item?.filename || item?.original_name || '未命名文件';
-
-async function uploadFile(workspaceId, file, kind, filename = file.name) {
-  const form = new FormData();
-  form.append('file', file, filename);
-  form.append('kind', kind);
-  const response = await fetch(`/api/projects/${encodeURIComponent(workspaceId)}/library/upload`, {
-    method: 'POST',
-    body: form,
-  });
-  if (!response.ok) {
-    let detail = '上传失败';
-    try {
-      const body = await response.json();
-      detail = body.detail?.message || body.detail || detail;
-    } catch {
-      /* response may be text */
-    }
-    throw new Error(detail);
-  }
-  return response.json();
-}
 
 export function ProjectManager({ api, route = {}, navigate = () => {} }) {
   const workspaceId = route.workspaceId || '';

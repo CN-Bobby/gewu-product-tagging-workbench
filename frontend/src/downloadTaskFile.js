@@ -1,5 +1,5 @@
-export async function downloadTaskFile(url, filename) {
-  const response = await fetch(url);
+export async function downloadTaskFile(url, filename, options) {
+  const response = await fetch(url, options);
   if (!response.ok) {
     let message = '';
     try {

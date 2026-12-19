@@ -310,10 +310,6 @@ export function AgentPanel({ did, proposalInbox }) {
     }
   };
 
-  const newSession = () => {
-    localStorage.removeItem(LAST_SESSION);
-    dispatch({ type: 'reset' });
-  };
   const active = state.sessionStatus === SESSION_STATUS.ACTIVE;
   const busyTurn = state.turnStatus !== TURN_STATUS.IDLE;
 

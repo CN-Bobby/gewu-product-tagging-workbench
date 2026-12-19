@@ -1,3 +1,4 @@
+import { uploadFile } from './projectUpload';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -30,27 +31,6 @@ const fileKinds = [
   ['other', '其他'],
 ];
 const itemName = (item) => item?.name || item?.filename || item?.original_name || '未命名文件';
-
-async function uploadFile(workspaceId, file, kind, filename = file.name) {
-  const form = new FormData();
-  form.append('file', file, filename);
-  form.append('kind', kind);
-  const response = await fetch(`/api/projects/${encodeURIComponent(workspaceId)}/library/upload`, {
-    method: 'POST',
-    body: form,
-  });
-  if (!response.ok) {
-    let message = '上传失败';
-    try {
-      const body = await response.json();
-      message = body.detail?.message || body.detail || message;
-    } catch {
-      /* response may be text */
-    }
-    throw new Error(message);
-  }
-  return response.json();
-}
 
 export function ProjectSidebar({ api, route, navigate, currentWorkspaceId = '' }) {
   const [projects, setProjects] = useState([]);

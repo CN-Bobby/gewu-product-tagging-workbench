@@ -1,30 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { PAGE, PAGE_HOME } from './keywordState';
-
-export const MAIN_NAV_ITEMS = [
-  { id: PAGE_HOME, label: '总览', path: 'home' },
-  { id: PAGE.TAGGING, label: '商品打标', path: 'tagging' },
-  { id: 'product-archive', label: '选品档案', path: 'product-archive' },
-  { id: PAGE.KEYWORD, label: '关键词调研', path: 'keyword' },
-  { id: 'amazon-reviews-voc', label: 'Amazon 评论 + VOC', path: 'amazon-reviews-voc' },
-  { id: PAGE.AMAZON_SCRAPER, label: 'Amazon 图片采集', path: 'amazon-scraper' },
-  { id: PAGE.XUNLONGJUE, label: '寻龙诀', path: 'xunlongjue' },
-  { id: PAGE.SETTINGS, label: '总设置', path: 'settings' },
-];
-
-const REVIEW_PAGES = new Set(['amazon-reviews', 'amazon-reviews-voc', PAGE.AMAZON_VOC]);
-const PROJECT_ITEM = { id: 'projects', label: '项目资料', path: 'projects' };
-
-export function selectedNavigationId(page) {
-  return REVIEW_PAGES.has(page) ? 'amazon-reviews-voc' : page;
-}
-
-export function navigationPageLabel(page) {
-  if (page === 'projects') return PROJECT_ITEM.label;
-  if (page === PAGE.USAGE) return '用量统计';
-  return MAIN_NAV_ITEMS.find((item) => item.id === selectedNavigationId(page))?.label || '总览';
-}
+import { MAIN_NAV_ITEMS, selectedNavigationId, navigationPageLabel } from './workbenchFlow.js';
 
 export function WorkbenchNavigation({ page, routeKey, navigate }) {
   const [open, setOpen] = useState(false);

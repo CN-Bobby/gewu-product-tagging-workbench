@@ -10,6 +10,7 @@ export default [
     },
     plugins: { react },
     rules: {
+      'react/react-in-jsx-scope': 'error',
       'react/jsx-uses-react': 'error',
       'react/jsx-uses-vars': 'error',
       'react/jsx-no-undef': 'error',

@@ -52,7 +52,7 @@ function ClaimSources({ claim, sources, showContext = true }) {
   );
 }
 
-function SegmentField({ segment, field, label, readOnly, onChange, sources }) {
+function SegmentField({ segment, field, label, readOnly, onChange }) {
   const group = segment.fields?.[field] || { items: [], missing_reason: '未形成结论。' };
   const items = group.items || [];
   const changeGroup = (next) => onChange({ ...segment, fields: { ...segment.fields, [field]: next } });

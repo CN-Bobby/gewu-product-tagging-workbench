@@ -8,17 +8,7 @@
 // The run projection is driven by the event stream and never by a polling loop: the snapshot from
 // GET /runs/{id} is authoritative, and every streamed event is folded in by sequence.
 
-export const PAGE = {
-  HOME: 'home',
-  TAGGING: 'tagging',
-  KEYWORD: 'keyword',
-  AMAZON_SCRAPER: 'amazon-scraper',
-  AMAZON_VOC: 'amazon-voc',
-  XUNLONGJUE: 'xunlongjue',
-  SETTINGS: 'settings',
-  USAGE: 'usage',
-};
-export const PAGE_HOME = PAGE.HOME;
+export { PAGE, PAGE_HOME } from './workbenchFlow.js';
 
 const ASIN_PATTERN = /^B0[A-Z0-9]{8}$/;
 // Same separators the backend's extract_asins splits on: whitespace, comma, semicolon, 顿号.

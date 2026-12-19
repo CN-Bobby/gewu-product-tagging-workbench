@@ -60,7 +60,7 @@ def check_flows(page, output):
     voc=dict(id='v1',workspace_id='a',project_id='vp',status='completed',current_revision=1,artifacts=['html','excel','quality'],sources={})
     scan=dict(id='x1',run_id='x1',site='US',workspace_id='b',node_id='3760901',category='测试类目',status='PARTIAL_DONE',revision=1,
               metadata=dict(name='测试类目'),report_url='/api/xunlongjue/runs/x1/report')
-    image_job=dict(id='i1',workspace_id='a',items=[],status='failed',revision=1,total=2,completed=0,retryable=2,created_at=1731000000)
+    image_job=dict(id='i1',workspace_id='a',items=[],status='failed',revision=1,total=2,completed=0,retryable=2,can_download=True,created_at=1731000000)
     writes=[]
     def fixture(route):
         req=route.request
@@ -191,6 +191,8 @@ def check_flows(page, output):
     click('预览输入');click('开始采集');path('amazon-scraper/run/i1')
     assert writes[-1][1]['workspace_id']=='a'
     capture('image-failed')
+    with page.expect_download() as workbook:click('下载导入工作簿')
+    assert workbook.value.path().read_bytes()==b'test'
     click('继续 / 重试');expect(page.locator('.amazon-current-job')).to_contain_text('采集中')
     click('任务记录');path('amazon-scraper/history')
     page.locator('.amazon-history-list button').first.click();path('amazon-scraper/run/i1')

@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  ArrowUpRight,
-  BookOpen,
-  Compass,
-  Images,
-  MessagesSquare,
-  Search,
   TableProperties,
+  Search,
+  MessagesSquare,
+  Images,
+  Compass,
+  BookOpen,
+  ArrowUpRight,
 } from 'lucide-react';
 import { ProviderSettings } from './settingsTools';
-
-export function WorkbenchHome({ api, models, buildInfo, onNavigate }) {
+import { SellerSpriteSettings } from './settings/SellerSpriteSettings';
+import { SorftimeSettings } from './settings/SorftimeSettings';
+import { BrightDataSettings } from './settings/BrightDataSettings';
+export function WorkbenchHome({ api, models, onNavigate }) {
   const [summary, setSummary] = useState(null),
     [usage, setUsage] = useState(null),
     [error, setError] = useState('');
@@ -148,142 +150,7 @@ export function WorkbenchHome({ api, models, buildInfo, onNavigate }) {
   );
 }
 
-export function GlobalSettings({ api, modelSettings, onModels, section, onNavigate }) {
-  const [credential, setCredential] = useState(null),
-    [secret, setSecret] = useState(''),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
-  const [sorftime, setSorftime] = useState({ endpoint: '', key_configured: false }),
-    [sorftimeEndpoint, setSorftimeEndpoint] = useState(''),
-    [sorftimeKey, setSorftimeKey] = useState(''),
-    [sorftimeError, setSorftimeError] = useState(''),
-    [sorftimeSaved, setSorftimeSaved] = useState(false),
-    [sorftimeBusy, setSorftimeBusy] = useState(false);
-  const [brightdata, setBrightdata] = useState({ key_configured: false }),
-    [brightdataKey, setBrightdataKey] = useState(''),
-    [brightdataError, setBrightdataError] = useState(''),
-    [brightdataSaved, setBrightdataSaved] = useState(false),
-    [brightdataBusy, setBrightdataBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    api('/api/keyword-research/meta', undefined, 'GET')
-      .then((value) => {
-        if (live) setCredential(value.credential || null);
-      })
-      .catch((e) => {
-        if (live) setError(e.message);
-      });
-    api('/api/settings/sorftime', undefined, 'GET')
-      .then((value) => {
-        if (live) {
-          setSorftime(value);
-          setSorftimeEndpoint(value.endpoint || '');
-        }
-      })
-      .catch((e) => {
-        if (live) setSorftimeError(e.message);
-      });
-    api('/api/settings/brightdata', undefined, 'GET')
-      .then((value) => {
-        if (live) setBrightdata(value);
-      })
-      .catch((e) => {
-        if (live) setBrightdataError(e.message);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  const save = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const value = await api('/api/keyword-research/credentials', { secret_key: secret });
-      setCredential(value);
-      setSecret('');
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const clear = async () => {
-    if (!window.confirm('清除 SellerSprite 本机密钥？')) return;
-    setBusy(true);
-    setError('');
-    try {
-      const value = await api('/api/keyword-research/credentials', {}, 'DELETE');
-      setCredential(value);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  const saveSorftime = async () => {
-    setSorftimeBusy(true);
-    setSorftimeError('');
-    setSorftimeSaved(false);
-    try {
-      const value = await api(
-        '/api/settings/sorftime',
-        { endpoint: sorftimeEndpoint, api_key: sorftimeKey },
-        'PUT'
-      );
-      setSorftime(value);
-      setSorftimeEndpoint(value.endpoint || '');
-      setSorftimeKey('');
-      setSorftimeSaved(true);
-    } catch (e) {
-      setSorftimeError(e.message);
-    } finally {
-      setSorftimeBusy(false);
-    }
-  };
-  const clearSorftime = async () => {
-    if (!window.confirm('清除寻龙诀和 Amazon 评论共用的 Sorftime Key？')) return;
-    setSorftimeBusy(true);
-    setSorftimeError('');
-    try {
-      const value = await api('/api/settings/sorftime', undefined, 'DELETE');
-      setSorftime(value);
-      setSorftimeEndpoint(value.endpoint || '');
-      setSorftimeKey('');
-    } catch (e) {
-      setSorftimeError(e.message);
-    } finally {
-      setSorftimeBusy(false);
-    }
-  };
-  const saveBrightdata = async () => {
-    setBrightdataBusy(true);
-    setBrightdataError('');
-    setBrightdataSaved(false);
-    try {
-      const value = await api('/api/settings/brightdata', { api_key: brightdataKey }, 'PUT');
-      setBrightdata(value);
-      setBrightdataKey('');
-      setBrightdataSaved(true);
-    } catch (e) {
-      setBrightdataError(e.message);
-    } finally {
-      setBrightdataBusy(false);
-    }
-  };
-  const clearBrightdata = async () => {
-    if (!window.confirm('清除当前本机保存的 Bright Data API Key？')) return;
-    setBrightdataBusy(true);
-    setBrightdataError('');
-    try {
-      const value = await api('/api/settings/brightdata', undefined, 'DELETE');
-      setBrightdata(value);
-      setBrightdataKey('');
-    } catch (e) {
-      setBrightdataError(e.message);
-    } finally {
-      setBrightdataBusy(false);
-    }
-  };
+export function GlobalSettings({ api, onModels, section, onNavigate }) {
   const sections = [
     ['models', '大模型 API'],
     ['sellersprite', 'SellerSprite'],
@@ -317,159 +184,9 @@ export function GlobalSettings({ api, modelSettings, onModels, section, onNaviga
           onSaved={async () => onModels(await api('/api/settings/models', undefined, 'GET'))}
         />
       </section>
-      <section hidden={!!section && section !== 'sellersprite'} className="home-card sellersprite-settings">
-        <div className="home-card-head">
-          <div>
-            <small>KEYWORD RESEARCH</small>
-            <h3>SellerSprite MCP</h3>
-          </div>
-          <span className={credential?.configured ? 'configured-pill' : 'missing-pill'}>
-            {credential?.configured ? '已配置' : '未配置'}
-          </span>
-        </div>
-        <p>关键词调研与选品档案共用此连接。密钥保留在当前本机凭据文件中，不进入任务记录。</p>
-        <label className="settings-field">
-          <span className="field-label">MCP 密钥</span>
-          <input
-            aria-label="SellerSprite MCP 密钥"
-            type="password"
-            autoComplete="new-password"
-            value={secret}
-            onChange={(e) => setSecret(e.target.value)}
-            placeholder="输入新密钥后保存；留空不会更改现有密钥"
-          />
-        </label>
-        {credential?.updated_at && <small>更新于 {new Date(credential.updated_at).toLocaleString()}</small>}
-        {error && (
-          <p role="alert" className="settings-error">
-            {error}
-          </p>
-        )}
-        <div className="button-row">
-          <button className="primary" disabled={busy || !secret.trim()} onClick={save}>
-            {busy ? '保存中…' : '保存密钥'}
-          </button>
-          <button disabled={busy || !credential?.configured} onClick={clear}>
-            清除密钥
-          </button>
-        </div>
-      </section>
-      <section hidden={!!section && section !== 'sorftime'} className="home-card sellersprite-settings">
-        <div className="home-card-head">
-          <div>
-            <small>REVIEWS &amp; CATEGORY SCAN</small>
-            <h3>Sorftime MCP</h3>
-          </div>
-          <span className={sorftime.key_configured ? 'configured-pill' : 'missing-pill'}>
-            {sorftime.key_configured ? '已配置' : '未配置'}
-          </span>
-        </div>
-        <p>Amazon 评论和寻龙诀共用此服务。修改这里会沿用原有 Sorftime 本机配置，不需要重复到业务页面填写。</p>
-        <label className="settings-field">
-          <span className="field-label">API 地址</span>
-          <input
-            aria-label="Sorftime API 地址"
-            type="url"
-            value={sorftimeEndpoint}
-            onChange={(e) => {
-              setSorftimeEndpoint(e.target.value);
-              setSorftimeSaved(false);
-            }}
-            placeholder="https://…"
-          />
-        </label>
-        <label className="settings-field">
-          <span className="field-label">API Key</span>
-          <input
-            aria-label="Sorftime API Key"
-            type="password"
-            autoComplete="new-password"
-            value={sorftimeKey}
-            onChange={(e) => {
-              setSorftimeKey(e.target.value);
-              setSorftimeSaved(false);
-            }}
-            placeholder={sorftime.key_configured ? '已配置；留空保留现有 Key' : '输入 Sorftime API Key'}
-            autoCapitalize="off"
-            spellCheck="false"
-          />
-        </label>
-        {sorftimeError && (
-          <p role="alert" className="settings-error">
-            {sorftimeError}
-          </p>
-        )}
-        {sorftimeSaved && (
-          <p role="status" className="settings-saved">
-            Sorftime 连接已保存
-          </p>
-        )}
-        <div className="button-row">
-          <button
-            className="primary"
-            disabled={sorftimeBusy || !sorftimeEndpoint.trim()}
-            onClick={saveSorftime}
-          >
-            {sorftimeBusy ? '保存中…' : '保存 Sorftime 连接'}
-          </button>
-          <button disabled={sorftimeBusy || !sorftime.key_configured} onClick={clearSorftime}>
-            清除 Sorftime Key
-          </button>
-        </div>
-      </section>
-      <section hidden={!!section && section !== 'brightdata'} className="home-card sellersprite-settings">
-        <div className="home-card-head">
-          <div>
-            <small>AMAZON REVIEWS · OPTIONAL PAID SOURCE</small>
-            <h3>Bright Data 评论 API</h3>
-          </div>
-          <span className={brightdata.key_configured ? 'configured-pill' : 'missing-pill'}>
-            {brightdata.key_configured ? '已配置' : '未配置'}
-          </span>
-        </div>
-        <p>
-          用于采集 Woot 或 Sorftime 未覆盖的美国站指定 ASIN。每个 ASIN 最多请求 20 条评论；Key
-          加密保存在当前本机，不会写入任务或日志。服务商账户的免费额度用完后，后续成功返回的评论可能产生费用。
-        </p>
-        <label className="settings-field">
-          <span className="field-label">API Key</span>
-          <input
-            aria-label="Bright Data API Key"
-            type="password"
-            autoComplete="new-password"
-            value={brightdataKey}
-            onChange={(e) => {
-              setBrightdataKey(e.target.value);
-              setBrightdataSaved(false);
-            }}
-            placeholder={brightdata.key_configured ? '已配置；填写新 Key 可替换' : '输入 Bright Data API Key'}
-            autoCapitalize="off"
-            spellCheck="false"
-          />
-        </label>
-        {brightdataError && (
-          <p role="alert" className="settings-error">
-            {brightdataError}
-          </p>
-        )}
-        {brightdataSaved && (
-          <p role="status" className="settings-saved">
-            Bright Data Key 已加密保存
-          </p>
-        )}
-        <div className="button-row">
-          <button
-            className="primary"
-            disabled={brightdataBusy || !brightdataKey.trim()}
-            onClick={saveBrightdata}
-          >
-            {brightdataBusy ? '保存中…' : '保存 Bright Data Key'}
-          </button>
-          <button disabled={brightdataBusy || !brightdata.key_configured} onClick={clearBrightdata}>
-            清除 Bright Data Key
-          </button>
-        </div>
-      </section>
+      <SellerSpriteSettings api={api} section={section} />
+      <SorftimeSettings api={api} section={section} />
+      <BrightDataSettings api={api} section={section} />{' '}
     </main>
   );
 }

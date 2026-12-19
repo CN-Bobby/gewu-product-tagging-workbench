@@ -1,58 +1,22 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, CheckCircle2, CircleAlert, Pause, Play, RefreshCw } from 'lucide-react';
-import { useTaskDraft } from './workbenchDraft';
-import './amazonScraper.css';
-import './amazonScraperLayout.css';
 import {
   amazonRouteSelection,
+  amazonPollIsCurrent,
+  mergeAmazonJobList,
   amazonJobInWorkspace,
   amazonInputSnapshot,
-  amazonPollIsCurrent,
   amazonPreviewMatches,
-  initialAmazonSelection,
-  mergeAmazonJobList,
   optimisticAmazonCancel,
   rollbackAmazonCancel,
 } from './amazonScraperState.js';
-
-const SITES = [
-  ['US', '美国'],
-  ['UK', '英国'],
-  ['DE', '德国'],
-  ['FR', '法国'],
-  ['IT', '意大利'],
-  ['ES', '西班牙'],
-  ['CA', '加拿大'],
-  ['JP', '日本'],
-  ['IN', '印度'],
-  ['MX', '墨西哥'],
-  ['BR', '巴西'],
-  ['AU', '澳大利亚'],
-  ['AE', '阿联酋'],
-  ['NL', '荷兰'],
-  ['SE', '瑞典'],
-  ['PL', '波兰'],
-  ['SG', '新加坡'],
-  ['EG', '埃及'],
-  ['SA', '沙特阿拉伯'],
-  ['TR', '土耳其'],
-];
-const STATUS = {
-  queued: '排队中',
-  running: '采集中',
-  cancelling: '正在取消',
-  cancelled: '已取消',
-  completed: '已完成',
-  completed_with_errors: '部分失败',
-  paused: '访问受限，已暂停',
-  interrupted: '中断，可继续',
-  failed: '失败',
-  pending: '待处理',
-  scraping: '正在抓取',
-  ready: '已完成',
-  needs_attention: '需稍后重试',
-};
-
+import { useTaskDraft } from './workbenchDraft';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { downloadTaskFile } from './downloadTaskFile';
+import { RefreshCw } from 'lucide-react';
+import { ImageInput } from './images/ImageInput';
+import { ImageHistory } from './images/ImageHistory';
+import { ImageProgress } from './images/ImageProgress';
+import './amazonScraper.css';
+import './amazonScraperLayout.css';
 export function AmazonScraper({
   api,
   workspaceId = '',
@@ -287,245 +251,44 @@ export function AmazonScraper({
         </p>
       )}
       {view === 'new' && (
-        <div className="amazon-scraper-layout">
-          <section className="amazon-scraper-card amazon-input-card">
-            <div className="card-title">
-              <div>
-                <h2>准备商品</h2>
-              </div>
-              <small>支持多行、空格或逗号分隔；每组最多100件</small>
-            </div>
-            <label className="amazon-label" htmlFor="amazon-input">
-              商品 ASIN / Amazon 链接
-            </label>
-            <textarea
-              id="amazon-input"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                invalidatePreview();
-              }}
-              placeholder={'B0XXXXXXXX\nhttps://www.amazon.com/dp/B0XXXXXXXX'}
-              spellCheck="false"
-            />
-            <div className="amazon-form-row">
-              <label>
-                裸 ASIN 默认站点
-                <select
-                  value={marketplace}
-                  onChange={(e) => {
-                    setMarketplace(e.target.value);
-                    invalidatePreview();
-                  }}
-                >
-                  {SITES.map(([code, name]) => (
-                    <option value={code} key={code}>
-                      {name} ({code})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                访问档位
-                <select
-                  value={profile}
-                  onChange={(e) => {
-                    setProfile(e.target.value);
-                    invalidatePreview();
-                  }}
-                >
-                  <option value="stable">稳定 · 1 页面</option>
-                  <option value="balanced">平衡 · 2 页面</option>
-                  <option value="fast">快速 · 最多 4 页面</option>
-                </select>
-              </label>
-            </div>
-            <div className="amazon-policy">
-              <CheckCircle2 size={15} />
-              <span>有节奏地访问；遇到 CAPTCHA、429 或 503 自动降速冷却，连续受限会暂停并保留进度。</span>
-            </div>
-            {error && (
-              <div className="amazon-message error">
-                <CircleAlert size={15} />
-                {error}
-              </div>
-            )}
-            {notice && <div className="amazon-message notice">{notice}</div>}
-            <div className="amazon-actions">
-              <button onClick={runPreview} disabled={busy || previewBusy || !input.trim()}>
-                <RefreshCw size={15} />
-                预览输入
-              </button>
-              <button
-                className="primary"
-                onClick={start}
-                disabled={
-                  !workspaceId ||
-                  busy ||
-                  previewBusy ||
-                  !validPreview?.result?.items?.length ||
-                  !runtime?.available
-                }
-              >
-                开始采集
-                <Play size={14} />
-              </button>
-            </div>
-
-            {validPreview && (
-              <div className="amazon-preview">
-                <b>预览：{validPreview.result.items.length} 个商品</b>
-                <span>最多每件 {validPreview.result.max_images_per_product} 张 Listing 图片</span>
-                {validPreview.result.duplicates_removed > 0 && (
-                  <small>已去重 {validPreview.result.duplicates_removed} 条</small>
-                )}
-                {validPreview.result.invalid?.length > 0 && (
-                  <small className="invalid-input">无法识别：{validPreview.result.invalid.join('、')}</small>
-                )}
-              </div>
-            )}
-          </section>
-        </div>
+        <ImageInput
+          input={input}
+          setInput={setInput}
+          invalidatePreview={invalidatePreview}
+          marketplace={marketplace}
+          setMarketplace={setMarketplace}
+          profile={profile}
+          setProfile={setProfile}
+          error={error}
+          notice={notice}
+          runPreview={runPreview}
+          busy={busy}
+          previewBusy={previewBusy}
+          start={start}
+          workspaceId={workspaceId}
+          validPreview={validPreview}
+          runtime={runtime}
+        />
       )}
       {view === 'history' && (
-        <section className="amazon-scraper-card amazon-history-card">
-          <div className="card-title">
-            <h2>采集任务记录</h2>
-            <button onClick={() => void loadJobs().catch((e) => setError(e.message))}>刷新</button>
-          </div>
-          {error && <p role="alert">{error}</p>}
-          {jobs.filter((j) => amazonJobInWorkspace(j, workspaceId)).length ? (
-            <div className="amazon-history-list">
-              {jobs
-                .filter((j) => amazonJobInWorkspace(j, workspaceId))
-                .map((job) => (
-                  <button key={job.id} onClick={() => selectJob(job.id)}>
-                    <b>
-                      {STATUS[job.status] || job.status} · {job.completed}/{job.total} 件
-                    </b>
-                    <small>
-                      {new Date(job.created_at * 1000).toLocaleString()}
-                      {!job.workspace_id ? ' · 未关联项目' : ''}
-                    </small>
-                  </button>
-                ))}
-            </div>
-          ) : (
-            <p>暂无采集任务。</p>
-          )}
-        </section>
+        <ImageHistory
+          loadJobs={loadJobs}
+          setError={setError}
+          error={error}
+          jobs={jobs}
+          workspaceId={workspaceId}
+          selectJob={selectJob}
+        />
       )}
       {view === 'run' && (
-        <section className="amazon-scraper-card amazon-jobs-card">
-          <div className="card-title">
-            <div>
-              <h2>采集详情</h2>
-            </div>
-            <small>最多两组同时运行，共享4个页面名额；其他按序排队</small>
-          </div>
-          {current ? (
-            <>
-              <div className="amazon-current-job">
-                <div>
-                  <span className={'amazon-state ' + current.status}>
-                    {STATUS[current.status] || current.status}
-                  </span>
-                  <b>
-                    {current.completed}/{current.total} 个商品已采集
-                  </b>
-                </div>
-                <div className="amazon-progress">
-                  <i
-                    style={{
-                      width: `${current.total ? Math.round((current.completed / current.total) * 100) : 0}%`,
-                    }}
-                  />
-                </div>
-                <small>
-                  {current.profile} · 访问受限 {current.restricted_results || 0} 次 · 创建于{' '}
-                  {new Date(current.created_at * 1000).toLocaleString()}
-                </small>
-                {current.status === 'queued' && (
-                  <small className="amazon-queue-position">
-                    {current.queue_position
-                      ? `队列第 ${current.queue_position} 组 · 当前运行 ${current.active_job_count}/${current.max_concurrent_jobs} 组`
-                      : `正在启动 · 当前运行 ${current.active_job_count}/${current.max_concurrent_jobs} 组`}
-                  </small>
-                )}
-                {current.status === 'paused' && (
-                  <small className="amazon-queue-position">
-                    连续访问受限，后端已暂停派发并保留进度；检查连接后可继续重试。
-                  </small>
-                )}
-                {current.status === 'cancelling' && (
-                  <small className="amazon-queue-position">已请求取消，等待当前页面请求收尾。</small>
-                )}
-                {current.status === 'cancelled' && (
-                  <small className="amazon-queue-position">
-                    任务已取消，已完成结果保留；可继续重试剩余商品。
-                  </small>
-                )}
-              </div>
-              {error && (
-                <div className="amazon-message error" role="alert">
-                  {error}
-                </div>
-              )}
-              {current.error && (
-                <div className="amazon-message error">
-                  <CircleAlert size={15} />
-                  {current.error}
-                </div>
-              )}
-              <div className="amazon-job-actions">
-                {['queued', 'running'].includes(current.status) && (
-                  <button onClick={() => action('cancel')} disabled={busy}>
-                    <Pause size={14} />
-                    取消
-                  </button>
-                )}
-                {['paused', 'interrupted', 'completed_with_errors', 'failed', 'cancelled'].includes(
-                  current.status
-                ) &&
-                  current.retryable > 0 && (
-                    <button onClick={() => action('retry')} disabled={busy}>
-                      <RefreshCw size={14} />
-                      继续 / 重试
-                    </button>
-                  )}
-                {current.can_download && (
-                  <button className="amazon-download" disabled={downloading} onClick={() => void download()}>
-                    <ArrowDownToLine size={14} />
-                    {downloading ? '下载中…' : '下载导入工作簿'}
-                  </button>
-                )}
-              </div>
-              <div className="amazon-items">
-                {current.items.map((item) => (
-                  <div className="amazon-item" key={`${item.marketplace}-${item.asin}`}>
-                    <div>
-                      <b>{item.asin}</b>
-                      <small>{item.title || SITES.find(([code]) => code === item.marketplace)?.[1]}</small>
-                    </div>
-                    <span className={'amazon-item-state ' + item.status}>
-                      {STATUS[item.status] || item.status}
-                      {item.image_count ? ` · ${item.image_count} 张` : ''}
-                    </span>
-                    {item.error && <p>{item.error}</p>}
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="amazon-empty">
-              <div className="empty-icon">
-                <ArrowDownToLine size={21} />
-              </div>
-              <b>正在读取任务详情，或任务不存在。</b>
-              {error && <p role="alert">{error}</p>}
-            </div>
-          )}
-        </section>
+        <ImageProgress
+          current={current}
+          error={error}
+          action={action}
+          busy={busy}
+          downloading={downloading}
+          download={download}
+        />
       )}
       <footer className="amazon-scraper-footer">
         结果工作簿包含 ASIN、标题和按 Listing 顺序排列的图片列；导入 Excel 后会建立独立工作表。
