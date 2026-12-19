@@ -8,8 +8,8 @@ export const PROJECT_FOLDERS = [
 ];
 
 export function normalizeProjectLibrary(payload) {
-  const supplied = new Map((payload?.folders || []).map(folder => [folder.kind, folder]));
-  return PROJECT_FOLDERS.map(folder => ({
+  const supplied = new Map((payload?.folders || []).map((folder) => [folder.kind, folder]));
+  return PROJECT_FOLDERS.map((folder) => ({
     ...folder,
     ...(supplied.get(folder.kind) || {}),
     kind: folder.kind,
@@ -20,12 +20,28 @@ export function normalizeProjectLibrary(payload) {
 }
 
 export function filterProjectArtifacts(artifacts, query = '') {
-  const needle = String(query || '').trim().toLocaleLowerCase();
+  const needle = String(query || '')
+    .trim()
+    .toLocaleLowerCase();
   const rows = Array.isArray(artifacts) ? artifacts : [];
-  return rows.filter(item => !item.deleted_at && item.status !== 'deleted')
-    .filter(item => !needle || [item.name, item.filename, item.kind, item.source_type, item.source_id, item.source_identity]
-      .some(value => String(value || '').toLocaleLowerCase().includes(needle)))
-    .sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')) || String(a.name).localeCompare(String(b.name)));
+  return rows
+    .filter((item) => !item.deleted_at && item.status !== 'deleted')
+    .filter(
+      (item) =>
+        !needle ||
+        [item.name, item.filename, item.kind, item.source_type, item.source_id, item.source_identity].some(
+          (value) =>
+            String(value || '')
+              .toLocaleLowerCase()
+              .includes(needle)
+        )
+    )
+    .sort(
+      (a, b) =>
+        String(b.updated_at || b.created_at || '').localeCompare(
+          String(a.updated_at || a.created_at || '')
+        ) || String(a.name).localeCompare(String(b.name))
+    );
 }
 
 export function latestProjectArtifacts(artifacts, limit = 20) {
@@ -33,7 +49,10 @@ export function latestProjectArtifacts(artifacts, limit = 20) {
 }
 
 export function artifactSourceIdentity(item) {
-  return item?.source_identity || (item?.source_type && item?.source_id ? `${item.source_type}:${item.source_id}` : '');
+  return (
+    item?.source_identity ||
+    (item?.source_type && item?.source_id ? `${item.source_type}:${item.source_id}` : '')
+  );
 }
 
 export function artifactDownloadUrl(workspaceId, item) {
@@ -44,8 +63,10 @@ export function artifactTaskHref(item) {
   if (item?.source_task_url) return item.source_task_url;
   const id = String(item?.source_id || '').split(':')[0];
   if (id && item.source_type === 'amazon_reviews') return '#/amazon-reviews/run/' + encodeURIComponent(id);
-  if (id && ['amazon_voc_input','amazon_voc_output'].includes(item.source_type)) return '#/amazon-voc/run/' + encodeURIComponent(id);
-  if (item?.source_type === 'keyword_research' && item?.source_id) return `#/keyword/run/${encodeURIComponent(item.source_id)}`;
+  if (id && ['amazon_voc_input', 'amazon_voc_output'].includes(item.source_type))
+    return '#/amazon-voc/run/' + encodeURIComponent(id);
+  if (item?.source_type === 'keyword_research' && item?.source_id)
+    return `#/keyword/run/${encodeURIComponent(item.source_id)}`;
   return '';
 }
 

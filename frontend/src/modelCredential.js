@@ -7,12 +7,10 @@ export function providersFromSettings(settings) {
 
 export function primaryCredentialForModel(settings, modelRef) {
   const providerName = String(modelRef || '').split('/')[0];
-  const provider = providersFromSettings(settings).find(item => item.name === providerName);
+  const provider = providersFromSettings(settings).find((item) => item.name === providerName);
   if (!provider) return '';
-  const available = (provider.credentials || []).filter(item =>
-    item?.id && item.enabled !== false && item.authorized !== false,
+  const available = (provider.credentials || []).filter(
+    (item) => item?.id && item.enabled !== false && item.authorized !== false
   );
-  return available.find(item => item.id === provider.primary_credential_id)?.id
-    || available[0]?.id
-    || '';
+  return available.find((item) => item.id === provider.primary_credential_id)?.id || available[0]?.id || '';
 }

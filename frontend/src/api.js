@@ -1,14 +1,14 @@
 export async function api(path, body, method = body === undefined ? 'GET' : 'POST') {
-  const options = {method};
+  const options = { method };
   if (body !== undefined) {
-    options.headers = {'Content-Type': 'application/json'};
+    options.headers = { 'Content-Type': 'application/json' };
     options.body = JSON.stringify(body);
   }
   return readResponse(await fetch(path, options));
 }
 
 export async function formPost(path, body) {
-  return readResponse(await fetch(path, {method: 'POST', body}));
+  return readResponse(await fetch(path, { method: 'POST', body }));
 }
 
 async function readResponse(response) {
