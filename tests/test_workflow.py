@@ -128,6 +128,9 @@ def test_retry_keeps_successes(dataset,monkeypatch):
         def start(self):pass
         def send(self,text):raise TurnError('controlled network failure')
         def stop(self):pass
+    # These adapters record launch arguments and never start the native CLI.
+    monkeypatch.setattr('backend.jobs.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr('backend.harness.executable', lambda: 'mock-reasonix')
     monkeypatch.setattr(reasonix,'ReasonixAdapter',Fake)
     monkeypatch.setattr(runtime_isolation,'environment',lambda *a,**k:{})
     monkeypatch.setattr(runtime_isolation,'credential_selection',lambda *a,**k:('test','cred-1'))

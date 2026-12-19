@@ -92,6 +92,9 @@ def recorder(monkeypatch):
             super().__init__(reply=('好',));self.config=config;built.append(self)
             hook=hooks['on_build']
             if hook:hook(len(built))
+    # These adapters record launch arguments and never start the native CLI.
+    monkeypatch.setattr('backend.jobs.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr('backend.harness.executable', lambda: 'mock-reasonix')
     monkeypatch.setattr(agent_application,'ReasonixAdapter',lambda config:Recorder(config))
     monkeypatch.setattr(reasonix,'ReasonixAdapter',lambda config:Recorder(config))
     return {'built':built,'envs':envs,'hooks':hooks}
