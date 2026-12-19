@@ -3,6 +3,7 @@
 Covers the 14-point checklist items 7-14 offline and deterministically; the real Reasonix CLI
 is exercised separately by scripts/agent_m1_smoke.py so the suite stays network-free.
 """
+import concurrent.futures
 import ctypes
 import json
 import os
@@ -264,6 +265,27 @@ def test_kill_emits_an_explicit_lifecycle_event(spawn):
     runtime.stop()
 
 
+def test_early_timer_wakeup_does_not_abandon_a_live_request(spawn, monkeypatch):
+    runtime, events, diagnostics, lifecycle = spawn()
+    original = concurrent.futures.Future.result
+    waits = []
+
+    def wake_early(future, timeout=None):
+        waits.append((future, timeout))
+        if len(waits) == 1:
+            raise concurrent.futures.TimeoutError()
+        return original(future, timeout)
+
+    monkeypatch.setattr(concurrent.futures.Future, 'result', wake_early)
+    result = runtime.request('initialize', {'protocolVersion': 1, 'clientCapabilities': {},
+                                            'clientInfo': {'name': 'test', 'version': '1'}}, timeout=5)
+    assert result['protocolVersion'] == 1
+    assert len(waits) == 2 and waits[0][0] is waits[1][0]
+    # A reply that arrived between waits can be read immediately.
+    assert waits[1][1] is None or 0 < waits[1][1] <= waits[0][1]
+    assert not any(event['type'] == 'request_timeout' for event in runtime.lifecycle_tail())
+
+
 def test_timeout_emits_a_structured_event(spawn):
     runtime,events,diagnostics,lifecycle=spawn('hang')
     started = time.perf_counter()
@@ -274,9 +296,7 @@ def test_timeout_emits_a_structured_event(spawn):
     assert len(timeouts)==1
     event=timeouts[0]
     assert event['method']=='session/prompt' and event['timeout']==0.3 and event['ident']==1
-    # Windows timed waits may return up to one clock tick early. The event
-    # reports measured time rounded to milliseconds, not the configured timeout.
-    assert 0.3 - 0.016 <= event['seconds'] <= elapsed + 0.001
+    assert 0.3 <= event['seconds'] <= elapsed + 0.001
     assert event['timestamp']
 
 
