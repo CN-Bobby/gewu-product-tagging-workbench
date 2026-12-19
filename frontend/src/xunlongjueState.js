@@ -69,3 +69,10 @@ export function runPresentation(run){
  if(hasSuspendedBranches)label=`阶段完成 · ${suspendedCount} 个分支已暂停`;
  return{status,displayStatus,progress,label,retryInfo,suspendedCount,hasSuspendedBranches};
 }
+export function xjRouteSelection(route){return route?.view==='run'?String(route.runId||''):''}
+export function xjSaveIsCurrent(savedId,selectedId){return Boolean(savedId&&savedId===selectedId)}
+export function xjListQuery({workspaceId,scope='active',search='',status='',sort='created_at',direction='desc'}){
+ const params=new URLSearchParams({search,status,sort,direction,archived:String(scope==='archived'),trashed:String(scope==='trashed')});
+ if(workspaceId)params.set('workspace_id',workspaceId);
+ return params.toString();
+}

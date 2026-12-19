@@ -217,10 +217,10 @@ def amazon_scraper_runtime():return amazon_scraper.runtime_status()
 def amazon_scraper_preview(body:dict):return amazon_scraper.service.preview(body.get('input',''),body.get('marketplace','US'),body.get('profile','balanced'))
 
 @app.post('/api/amazon-scraper/jobs')
-def amazon_scraper_start(body:dict):return amazon_scraper.service.start(body.get('input',''),body.get('marketplace','US'),body.get('profile','balanced'))
+def amazon_scraper_start(body:dict):return amazon_scraper.service.start(body.get('input',''),body.get('marketplace','US'),body.get('profile','balanced'),body.get('workspace_id'))
 
 @app.get('/api/amazon-scraper/jobs')
-def amazon_scraper_jobs():return amazon_scraper.service.list_jobs()
+def amazon_scraper_jobs(workspace_id:str=''):return amazon_scraper.service.list_jobs(workspace_id)
 
 @app.get('/api/amazon-scraper/jobs/{job_id}')
 def amazon_scraper_job(job_id:str):return amazon_scraper.service.get(job_id)

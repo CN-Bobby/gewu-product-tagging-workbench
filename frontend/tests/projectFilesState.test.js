@@ -43,3 +43,9 @@ test('project sidebar limits its recent files to twenty newest artifacts', () =>
   assert.equal(latestProjectArtifacts(items)[0].id, '24');
   assert.equal(latestProjectArtifacts(items).at(-1).id, '5');
 });
+
+test('review and VOC files open the original job, independent of filename or revision',()=>{
+  assert.equal(artifactTaskHref({source_type:'amazon_reviews',source_id:'job 7:reviews.xlsx'}),'#/amazon-reviews/run/job%207');
+  assert.equal(artifactTaskHref({source_type:'amazon_voc_input',source_id:'r1'}),'#/amazon-voc/run/r1');
+  assert.equal(artifactTaskHref({source_type:'amazon_voc_output',source_id:'r2:rev3:html'}),'#/amazon-voc/run/r2');
+});

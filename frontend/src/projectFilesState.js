@@ -42,6 +42,9 @@ export function artifactDownloadUrl(workspaceId, item) {
 
 export function artifactTaskHref(item) {
   if (item?.source_task_url) return item.source_task_url;
+  const id = String(item?.source_id || '').split(':')[0];
+  if (id && item.source_type === 'amazon_reviews') return '#/amazon-reviews/run/' + encodeURIComponent(id);
+  if (id && ['amazon_voc_input','amazon_voc_output'].includes(item.source_type)) return '#/amazon-voc/run/' + encodeURIComponent(id);
   if (item?.source_type === 'keyword_research' && item?.source_id) return `#/keyword/run/${encodeURIComponent(item.source_id)}`;
   return '';
 }

@@ -12,7 +12,9 @@ test('new scans expose category, operator, node cap, and all eight original poli
 });
 
 test('run list supports server-side filters, ordering, and archived or trashed scopes',()=>{
- assert.match(source,/queryString\(\{search,status:statusFilter,sort,direction,archived:scope==='archived',trashed:scope==='trashed'\}\)/);
+ assert.match(source,/xjListQuery\(\{workspaceId,search,status:statusFilter,sort,direction,scope\}\)/);
+ assert.match(stateSource,/archived:String\(scope==='archived'\)/);
+ assert.match(stateSource,/trashed:String\(scope==='trashed'\)/);
  for(const label of ['搜索任务','状态筛选','任务范围','排序字段','切换排序方向'])assert.ok(source.includes(label),`missing ${label}`);
 });
 

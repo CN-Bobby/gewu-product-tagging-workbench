@@ -1,0 +1,18 @@
+.xj-page{width:min(1120px,calc(100% - 40px));margin:18px auto 36px}
+.xj-heading{margin-bottom:10px;align-items:center}
+.xj-heading h1{font-size:27px;margin:0}
+.xj-tabs,.xj-connection{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xj-tabs{margin-bottom:14px}
+.xj-grid{display:block}
+.xj-column{gap:10px}
+.xj-card{max-width:900px}
+.xj-scan-form{gap:10px}
+.xj-scan-form .settings-field input,.xj-scan-form .settings-field select{box-sizing:border-box}
+.xj-run-layout{display:block;min-height:0}
+.xj-run-list{max-height:none;border:0;padding:8px 0}
+.xj-run-detail{padding:14px 0}
+.xj-list-tools{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+.xj-run-item{border-color:#dbe4dc}
+.xj-run-item-wrap{align-items:center!important}
+.xj-detail-foot{margin-top:12px}
+@media(max-width:620px){.xj-page{width:calc(100% - 24px)}}

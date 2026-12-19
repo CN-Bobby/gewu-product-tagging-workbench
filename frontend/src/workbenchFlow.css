@@ -1,0 +1,140 @@
+.research-shell.workbench {height:100dvh;min-height:0;display:flex;flex-direction:column}
+.research-shell.workbench > header.topbar {flex:none;min-height:56px;padding:7px 16px;row-gap:5px}
+.research-shell .brand > div > span:not(.dev-badge){display:none}
+.research-shell .topbar .brand .dev-badge {display:none}
+.research-shell .app-content.has-task-bar {display:flex;flex-direction:column;overflow:hidden}
+.has-task-bar > :not(.task-project-bar){flex:1;min-height:0;max-height:100%;overflow:auto}
+.task-project-bar {display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:5px clamp(12px,2vw,28px);border-bottom:1px solid #e1e7df;background:#fcfdf9;color:#46624d;font-size:12px}
+.task-project-bar label,.task-project-bar button,.service-links,.home-management {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-project-bar label {font-weight:600}
+.task-project-bar select {font-size:13px;max-width:min(300px,44vw);padding:5px 24px 5px 9px;height:30px;border:1px solid #d4dfd2;border-radius:6px;color:#224333;background:white}
+.task-project-bar>button,.home-management button {padding:4px 6px;border:none;background:transparent;color:#426b56;font-size:12px}
+.task-project-bar>small {font-size:12px;color:#86501d}
+.module-failure{padding:30px}
+.module-failure button+button{margin-left:10px}
+.research-shell .app-content>.tools-home,.research-shell .app-content>.global-settings-page {height:100%;max-width:1260px;margin:auto;overflow:auto;padding:clamp(16px,2.4vw,36px)}
+.tools-home .home-heading,.global-settings-page .home-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}
+.tools-home .home-heading h1,.global-settings-page .home-heading h1,.research-shell .keyword-heading h1{font:650 23px/1.4 'Microsoft YaHei',sans-serif;letter-spacing:0;color:#213f31;margin:0}
+.tool-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tool-links button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;padding:21px 17px;background:#fff;border:1px solid #dde5da;border-radius:10px;white-space:normal;min-height:102px;color:#2c5940}
+.tool-links button:hover{border-color:#89ad95;background:#fbfff9}
+.tool-links svg:first-child{padding:10px;width:42px;height:42px;background:#edf4ea;border-radius:9px}
+.tool-links svg:last-child{color:#7b9380}
+.tool-links b,.tool-links small{display:block}
+.tool-links b{font-size:16px;color:#203b2e}
+.tool-links small,.home-records small{font-size:12px;margin-top:6px;color:#5d7064;font-weight:400;line-height:1.5}
+.home-records{margin:22px 0 10px}
+.home-records h2{font-size:16px;margin:0 0 10px}
+.home-records .home-recent{display:grid;grid-template-columns:90px 1fr auto 18px;gap:10px;width:100%;text-align:left;align-items:center}
+.home-records b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-management{justify-content:space-between}
+.service-links{margin-bottom:14px}
+.global-settings-page section[hidden]{display:none!important}
+.research-shell .keyword-page{padding:16px clamp(12px,2vw,28px) 28px}
+.research-shell .keyword-page .keyword-heading{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 14px;gap:10px}
+.research-shell .keyword-heading .keyword-tabs{margin:0;padding:0;gap:4px;border:0;display:flex;align-items:center}
+.research-shell .keyword-page .keyword-tabs button{margin:0;padding:8px 13px;border-radius:6px;background:transparent;box-shadow:none;border:0;color:#506359}
+.research-shell .keyword-page .keyword-tabs button.active{background:#dfece1;color:#194d37}
+.research-shell .keyword-page .keyword-view-new{grid-template-columns:minmax(0,1fr) minmax(340px,.75fr);gap:16px}
+.research-shell .keyword-page .keyword-view-new:has(.keyword-column:empty){grid-template-columns:minmax(0,1fr)}
+.keyword-view-new .keyword-column:empty{display:none}
+.research-shell .keyword-page .keyword-group{margin:0 0 8px;padding:0;border:none;background:transparent;min-width:0}
+.keyword-source{display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.keyword-source>.settings-field{min-width:130px}
+.research-shell .keyword-page .keyword-input-mode{display:flex;align-items:center;gap:15px;flex-wrap:wrap;border:none;padding:0;margin:0;min-width:0}
+.research-shell .keyword-page .keyword-input-mode label{min-height:36px;display:flex;gap:6px;align-items:center;font-size:13px}
+.research-shell .keyword-page .keyword-input-mode legend{padding:0}
+.research-shell .keyword-page .keyword-card{min-width:0;overflow-wrap:anywhere}
+.research-shell .keyword-page .keyword-card textarea{min-height:100px;resize:vertical}
+.research-shell .keyword-page .keyword-advanced,.archive-add{margin:12px 0;padding:12px 0;border-block:1px solid #e5ebe2}
+.keyword-advanced summary,.archive-add summary,.keyword-process-pane summary {cursor:pointer;font-size:13px;font-weight:600;color:#395d47}
+.keyword-advanced[open] summary,.archive-add[open] summary{margin-bottom:16px}
+.keyword-page .keyword-column .keyword-card{overflow:auto}
+.research-shell .keyword-page .keyword-workbench-split{grid-template-columns:minmax(0,1fr) minmax(340px,.95fr)}
+.research-shell .keyword-page .keyword-workbench-split .keyword-process-pane {position:static;max-height:none;min-height:0}
+@media(min-width:1260px) {
+  .research-shell.workbench > header.topbar {grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand nav actions";column-gap:16px}
+  .research-shell .topbar > .topbar-context{display:none}
+  .research-shell .global-nav button{padding-inline:10px}
+}
+@media(max-width:1150px) {
+  .tool-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .research-shell .keyword-page .keyword-view-new,.research-shell .keyword-page .keyword-workbench-split{display:flex;flex-direction:column;align-items:stretch}
+  .research-shell .keyword-page .keyword-workbench-split .keyword-process-pane:has(h4){order:-1}
+}
+@media(max-width:720px) {
+  .research-shell.workbench > header.topbar {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "nav nav";padding:6px 10px}
+  .research-shell .runtime-badge{display:none}
+  .tool-links{grid-template-columns:1fr;gap:8px}
+  .tool-links button{min-height:76px;padding:12px}
+  .task-project-bar{gap:4px}
+  .task-project-bar label{max-width:100%;gap:4px}
+  .task-project-bar label svg{display:none}
+  .keyword-source{gap:10px}
+  .research-shell .keyword-page .keyword-card{padding:13px}
+  .research-shell .keyword-page .keyword-source .settings-field{min-width:88px}
+  .research-shell .keyword-page .keyword-group-grid {grid-template-columns:1fr}
+  .research-shell .keyword-page .button-row{flex-wrap:wrap}
+}
+
+/* Tool pages share the same heading, task switcher and form width. */
+.research-shell .has-task-bar > :is(.arv-workbench,.keyword-page,.xj-page,.amazon-scraper-page){
+  width:100%;max-width:none;margin:0;padding:16px max(clamp(12px,2vw,28px),calc((100% - 1180px)/2)) 28px;
+  background:#f4f6f2;box-sizing:border-box
+}
+.research-shell :is(.arv-toolbar,.amazon-scraper-heading,.xj-heading){
+  max-width:none;display:flex;flex-wrap:wrap;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px 16px;margin:0 0 14px
+}
+.research-shell :is(.arv-toolbar>strong,.amazon-scraper-heading h1,.xj-heading h1){
+  margin:0;font:650 23px/1.4 'Microsoft YaHei',sans-serif;letter-spacing:0;color:#213f31
+}
+.research-shell :is(.arv-nav,.amazon-tabs,.xj-tabs){margin:0 0 0 auto;display:flex;gap:4px}
+.research-shell :is(.arv-nav,.amazon-tabs,.xj-tabs,.keyword-heading .keyword-tabs) button{
+  font:500 13px/1.4 'Microsoft YaHei',sans-serif;min-height:36px;border:0;box-shadow:none;border-radius:6px;
+  color:#466154;background:transparent;padding:8px 13px
+}
+.research-shell :is(.arv-nav,.amazon-tabs,.xj-tabs,.keyword-heading .keyword-tabs) button:is(.primary,.active,[aria-pressed=true],:hover){
+  color:#194d37;background:#dfece1;font-weight:650
+}
+.research-shell .xj-grid,.research-shell .xj-column,.research-shell .xj-card {max-width:none;width:100%}
+.research-shell .xj-scan-form .field-label,.research-shell .xj-scan-form summary,
+.research-shell .amazon-input-card label,.research-shell .ar-form-card :is(label,legend,label b,summary),
+.research-shell .arv-workbench :is(.ar-help,.ar-footer,.ar-card-title small,.ar-input-label small),
+.research-shell .amazon-scraper-page :is(.amazon-policy,.card-title small,.amazon-runtime small),
+.research-shell .xj-page :is(small,.field-help){font-size:12px;line-height:1.45}
+.research-shell :is(.xj-scan-form,.amazon-scraper-page,.arv-workbench) :is(input,textarea,select){font-size:13px}
+.research-shell .ar-required{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.research-shell .ar-required:empty{display:none}
+.research-shell .ar-required button{background:none;border:none;padding:0;color:#8d521e;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.research-shell .arv-workbench .ar-actions{justify-content:flex-start}
+.research-shell .arv-workbench .ar-primary{min-height:36px;font-size:13px}
+.research-shell .amazon-scraper-heading .amazon-runtime{max-width:min(100%,460px)}
+.research-shell .amazon-scraper-heading .amazon-runtime small{overflow-wrap:anywhere}
+.research-shell .arv-workbench .arv-toolbar .arv-tabs button{font-size:13px}
+@media(max-width:850px){
+  .research-shell .arv-tabs{order:3;flex-basis:100%}
+  .research-shell .amazon-scraper-heading .amazon-runtime{order:3}
+  .research-shell .arv-workbench .ar-mode{grid-template-columns:repeat(auto-fit,minmax(134px,1fr))}
+  .research-shell :is(.arv-toolbar>strong,.amazon-scraper-heading h1,.xj-heading h1,.keyword-heading h1){font-size:19px}
+}
+
+.research-shell .keyword-page .keyword-task-row>details.task-actions{display:block;cursor:pointer}
+.research-shell .keyword-page .task-actions summary{font-size:12px;color:#496953;padding:4px 0}
+.research-shell .keyword-page .task-actions[open] button{margin:3px 6px 3px 0}
+
+.research-shell .topbar>.topbar-context {display:none}
+.research-shell .pm-empty select {display:block;width:100%;margin:12px auto;padding:8px}
+.research-shell .pm-heading h1,.research-shell .pa-page:not(.pa-dossier)>.pa-heading h1{font:650 23px/1.4 'Microsoft YaHei',sans-serif;margin:0;color:#213f31}
+.research-shell .pm-heading .eyebrow,.research-shell .pa-page:not(.pa-dossier)>.pa-heading .eyebrow{display:none}
+.research-shell .ar-history-list button,.research-shell .av-history button{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;width:100%;height:auto;min-height:46px;text-align:left;padding:10px;margin-top:6px}
+
+.research-shell .keyword-page .keyword-task-row{grid-template-columns:18px auto minmax(0,1fr);align-items:center;gap:6px 10px}
+.research-shell .keyword-page .keyword-task-row>small{grid-area:2/2/3/-1;overflow-wrap:anywhere}
+.research-shell .keyword-page .keyword-task-row>details.task-actions{grid-column:2/-1}
+.research-shell .keyword-page .keyword-task-row>button:not(.primary){grid-column:3}
+.research-shell .keyword-process-pane>details,.research-shell .xj-manage{margin-top:14px;padding-top:12px;border-top:1px solid #e5ebe4}
+.research-shell .keyword-process-pane>details>summary,.research-shell .xj-manage summary{cursor:pointer;color:#45644e;font-size:13px}
+.research-shell .xj-manage .xj-metadata-editor{margin-top:12px;max-width:580px}
+.research-shell .xj-manage textarea{width:100%;padding:8px;border:1px solid #cfdbcf;border-radius:6px}
+.research-shell .xj-detail-foot button,.research-shell .ar-job-card :is(.ar-job-line,.ar-job-meta,.ar-job-meta span,.ar-job-line small,.ar-job-actions button,.ar-job-actions a),.research-shell .amazon-current-job :is(b,small,button){font-size:12px;line-height:1.5}
+.research-shell .av-run-meta:empty{display:none}

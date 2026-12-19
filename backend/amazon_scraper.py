@@ -431,7 +431,8 @@ class AmazonScraperService:
                 "max_concurrent_jobs": MAX_CONCURRENT_JOBS,
                 "profile_page_caps": {name: settings["workers"] for name, settings in PROFILES.items()}}
 
-    def start(self, text: str, marketplace: str = "US", profile: str = "balanced") -> dict[str, Any]:
+    def start(self, text: str, marketplace: str = "US", profile: str = "balanced",
+              workspace_id: str | None = None) -> dict[str, Any]:
         if profile not in PROFILES:
             raise ValueError("访问档位无效")
         parsed = parse_inputs(text, marketplace)
@@ -442,7 +443,8 @@ class AmazonScraperService:
             raise ValueError(health["message"])
         job_id = uuid.uuid4().hex
         now = time.time()
-        job = {"id": job_id, "status": "queued", "profile": profile, "created_at": now, "queued_at": now,
+        job = {"id": job_id, "workspace_id": str(workspace_id or "").strip() or None,
+               "status": "queued", "profile": profile, "created_at": now, "queued_at": now,
                "updated_at": now, "revision": 0, "attempt_generation": 0,
                "items": [{**item, "status": "pending", "title": "", "image_count": 0, "error": ""} for item in parsed["items"]],
                "invalid": parsed["invalid"], "duplicates_removed": parsed["duplicates_removed"],
@@ -496,13 +498,17 @@ class AmazonScraperService:
                 return False
             return True
 
-    def list_jobs(self) -> list[dict[str, Any]]:
+    def list_jobs(self, workspace_id: str = "") -> list[dict[str, Any]]:
         jobs = []
         queue_positions, active_job_count = self._queue_snapshot()
-        for path in sorted(self.root.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:30]:
+        for path in sorted(self.root.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True):
             try:
                 job = self._read(path.parent.name)
+                if workspace_id and job.get("workspace_id") not in (None, "", workspace_id):
+                    continue
                 jobs.append(self._public(job, queue_positions, active_job_count))
+                if len(jobs) >= 30:
+                    break
             except Exception:
                 continue
         return jobs
@@ -517,7 +523,7 @@ class AmazonScraperService:
         if queue_positions is None or active_job_count is None:
             queue_positions, active_job_count = self._queue_snapshot()
         items = [{key: item.get(key) for key in ("marketplace", "asin", "status", "title", "image_count", "error")} for item in job["items"]]
-        summary = {key: job.get(key) for key in ("id", "status", "profile", "created_at", "updated_at", "invalid", "duplicates_removed", "restricted_results", "output_file", "proxy_count", "error")}
+        summary = {key: job.get(key) for key in ("id", "workspace_id", "status", "profile", "created_at", "updated_at", "invalid", "duplicates_removed", "restricted_results", "output_file", "proxy_count", "error")}
         summary["revision"] = int(job.get("revision", 0))
         return summary | self._access_limits() | {
             "items": items, "total": len(items), "completed": sum(item["status"] == "ready" for item in job["items"]),

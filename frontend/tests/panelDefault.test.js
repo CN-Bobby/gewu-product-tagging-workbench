@@ -52,7 +52,7 @@ test('the shared draft stream is still consumed for workbench state',()=>{
 
 test('the workbench has home, tagging, keyword, Xunlongjue, and settings routes',()=>{
   assert.ok(main.includes("import {KeywordResearch} from './keywordResearch'"),'the page is imported');
-  assert.ok(main.includes('routeFromHash'),'deep links resolve from the hash');
+  assert.ok(source('workbenchShell.jsx').includes('parseWorkbenchRoute(location.hash)'),'deep links resolve from the hash');
   assert.ok(main.includes('PAGE.XUNLONGJUE'),'the Xunlongjue route is accepted');
   assert.ok(main.includes('PAGE.AMAZON_VOC'),'the Amazon VOC route is accepted');
   assert.ok(main.includes("import {Xunlongjue} from './Xunlongjue'"),'the page is imported');
@@ -70,7 +70,7 @@ test('the topbar carries the entry to the keyword page',()=>{
 test('Product Archive has a separate dossier route and read-only sample page',()=>{
   const page=source('productArchive.jsx');
   assert.ok(main.includes("import {ProductArchive} from './productArchive'"));
-  assert.ok(main.includes("parts[0]==='product-archive'"));
+  assert.ok(source('workbenchFlow.js').includes("page==='product-archive'"));
   assert.ok(main.includes("page==='product-archive'?<ProductArchive"));
   assert.ok(navigation.includes("{id: 'product-archive', label: '选品档案', path: 'product-archive'}"));
   assert.ok(page.includes('PRODUCT / MARKET OVERVIEW'));
@@ -92,14 +92,12 @@ test('the topbar opens one Amazon Reviews and VOC workspace',()=>{
 });
 
 test('VOC deep links parse an exact run and pass it into the VOC page',()=>{
-  assert.ok(main.includes("import {parseAmazonVocRoute} from './amazonReviewsState'"));
-  assert.ok(main.includes('amazonVocRoute=parseAmazonVocRoute(location.hash)'));
-  assert.ok(main.includes('onNavigate={(path,message)=>{setVocHandoffNotice(message);navigate(path)}}'));
+  assert.ok(main.includes('<AmazonReviewsVoc {...toolProps}'));
+  assert.ok(main.includes('const toolProps={api,workspaceId,route,onWorkspaceChange:rememberTask,onOpenSettings,onNavigate:navigateFromTool}'));
   assert.ok(main.includes('initialNotice={vocHandoffNotice} onNoticeConsumed={setVocHandoffNotice}'));
   const voc=source('amazonVoc.jsx');
-  assert.match(voc,/export function AmazonVOC\(\{api,initialRunId='',initialNotice='',onNoticeConsumed,workspaceId='',forceRefresh=false\}\)/);
-  assert.ok(voc.includes('ENDPOINTS.run(initialRunId)'));
-  assert.ok(voc.includes('runRef.current=linkedRun.id;setRunId(linkedRun.id)'));
+  assert.ok(voc.includes("route?.view==='run'?route.runId:''"));
+  assert.ok(voc.includes('ENDPOINTS.run(runId)'));
   assert.ok(voc.includes("setNotice(initialNotice);onNoticeConsumed?.('')"));
 });
 

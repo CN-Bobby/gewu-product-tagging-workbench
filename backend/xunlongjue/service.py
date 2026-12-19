@@ -290,9 +290,14 @@ def _schedule(run_id: str) -> None:
         _WAKE.set()
 
 
+def _workspace_from_control(control: dict) -> str | None:
+    return str(control.get("workspace_id") or "").strip() or None
+
+
 def create_run(site: str, node_id: str, max_depth: int | None = None,
                max_nodes: int | None = None, *, category: str | None = None,
-               operator: str | None = None, policy: dict | None = None) -> dict:
+               operator: str | None = None, policy: dict | None = None,
+               workspace_id: str | None = None) -> dict:
     settings.connection()
     engine = _engine()
     site = engine.normalize_site(site)
@@ -321,7 +326,8 @@ def create_run(site: str, node_id: str, max_depth: int | None = None,
     engine.create_run(str(workspace), site, str(node_id), category_name,
                       policy=chosen, operator_name=operator_name,
                       report_dir=str(report_dir), run_id=run_id)
-    _write_control(run_id, status='running', site=site.upper(), node_id=str(node_id),
+    _write_control(run_id, status='running', workspace_id=str(workspace_id or '').strip() or None,
+                   site=site.upper(), node_id=str(node_id),
                    category=category_name, operator=operator_name,
                    policy=chosen, max_depth=depth, max_nodes=node_cap, message='', report_path='',
                    revision=1, name='', note='', archived=False, trashed=False,
@@ -329,7 +335,8 @@ def create_run(site: str, node_id: str, max_depth: int | None = None,
     start()
     _schedule(run_id)
     return {'run_id': run_id, 'id': run_id, 'status': 'running', 'reused': False,
-            'revision': 1, 'metadata': _metadata(_read_control(run_id))}
+            'revision': 1, 'workspace_id': str(workspace_id or '').strip() or None,
+            'metadata': _metadata(_read_control(run_id))}
 
 
 def _engine_state(run_id: str) -> dict:
@@ -338,7 +345,7 @@ def _engine_state(run_id: str) -> dict:
 
 def list_runs(search: str = '', status: str = '', sort: str = 'updated_at',
               direction: str = 'desc', archived: bool | None = None,
-              trashed: bool | None = None) -> list[dict]:
+              trashed: bool | None = None, workspace_id: str = '') -> list[dict]:
     base = root()
     if not base.exists():
         return []
@@ -354,6 +361,8 @@ def list_runs(search: str = '', status: str = '', sort: str = 'updated_at',
                 rows.append(get_run(path.name))
         except (ValueError, OSError):
             continue
+    if workspace_id:
+        rows = [row for row in rows if row.get('workspace_id') in (None, '', workspace_id)]
     query = str(search or '').strip().casefold()
     if query:
         rows = [row for row in rows if query in ' '.join(str(row.get(key) or '') for key in
@@ -373,6 +382,15 @@ def list_runs(search: str = '', status: str = '', sort: str = 'updated_at',
                   reverse=direction.lower() == 'desc')
 
 
+def _linked_workspace(run_id: str) -> str | None:
+    # Older runs may have been associated through the usage ledger.
+    from sqlalchemy import select
+    from ..db import Session, UsageTaskLink
+    with Session() as session:
+        return session.scalar(select(UsageTaskLink.workspace_id).where(
+            UsageTaskLink.module == 'xunlongjue', UsageTaskLink.task_id == run_id))
+
+
 def get_run(run_id: str) -> dict:
     control = _read_control(run_id)
     if not control:
@@ -388,6 +406,7 @@ def get_run(run_id: str) -> dict:
     state['activity_status'] = (control_status if control_status in ('paused', 'pausing', 'interrupted')
                                 else str(state.get('activity_status') or engine_status).lower())
     state['id'] = run_id
+    state['workspace_id'] = _workspace_from_control(control) or _linked_workspace(run_id)
     state['node_id'] = state.get('root_node_id') or control.get('node_id')
     state['progress_percent'] = state.get('completion_percent')
     state['progress'] = state.get('completion_percent')

@@ -62,3 +62,5 @@ export function initialAmazonSelection(selectedId, jobs) {
 export function amazonPollIsCurrent(ticket, selectedId, generation) {
   return Boolean(ticket && ticket.jobId === selectedId && ticket.generation === generation);
 }
+export function amazonRouteSelection(route){return route?.view==='run'?String(route.runId||''):''}
+export function amazonJobInWorkspace(job,workspaceId){return !job?.workspace_id||Boolean(workspaceId&&job.workspace_id===workspaceId)}

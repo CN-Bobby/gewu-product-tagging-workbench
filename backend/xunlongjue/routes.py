@@ -43,9 +43,9 @@ def delete_settings_key():
 @router.get('/runs')
 def get_runs(search: str = '', status: str = '', sort: str = 'updated_at',
              direction: str = 'desc', archived: bool | None = None,
-             trashed: bool | None = None):
+             trashed: bool | None = None, workspace_id: str = ''):
     return {'runs': _translate(lambda: service.list_runs(search, status, sort, direction,
-                                                         archived, trashed)),
+                                                         archived, trashed, workspace_id)),
             'recovery_warnings': service.recovery_warnings()}
 
 
@@ -55,7 +55,8 @@ def post_run(body: dict):
     policy = body.get('policy') if isinstance(body.get('policy'), dict) else None
     return _translate(lambda: service.create_run(
         body.get('site'), body.get('node_id'), body.get('max_depth'), body.get('max_nodes'),
-        category=body.get('category'), operator=body.get('operator'), policy=policy))
+        category=body.get('category'), operator=body.get('operator'), policy=policy,
+        workspace_id=body.get('workspace_id')))
 
 
 @router.post('/runs/{run_id}/metadata')
@@ -99,9 +100,10 @@ def run_detail(run_id: str):
 
 
 @router.get('/runs/{run_id}/report')
-def run_report(run_id: str):
+def run_report(run_id: str, download: bool = False):
     path = _translate(lambda: service.report_file(run_id))
-    return FileResponse(path, filename=path.name, media_type='text/html; charset=utf-8')
+    return FileResponse(path, filename=path.name, media_type='text/html; charset=utf-8',
+                        content_disposition_type='attachment' if download else 'inline')
 
 
 @router.post('/runs/{run_id}/pause')

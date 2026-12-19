@@ -2,23 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-import {defaultAmazonReviewsVocWorkspaceId} from '../src/amazonReviewsVocState.js';
+const read=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
+const wrapper=read('amazonReviewsVoc.jsx');
+const reviews=read('amazonReviews.jsx');
+const voc=read('amazonVoc.jsx');
 
-const page = readFileSync(new URL('../src/amazonReviewsVoc.jsx', import.meta.url), 'utf8');
-
-test('the unified page derives cache scope from the workbench Workspace listing', () => {
-  const workspaces = [
-    {id: 'workspace-1', name: 'My workspace'},
-    {id: 'workspace-2', name: 'Another workspace'},
-  ];
-  assert.equal(defaultAmazonReviewsVocWorkspaceId(workspaces), 'workspace-1');
-  assert.equal(defaultAmazonReviewsVocWorkspaceId([]), '');
+test('the shell workspace and route are passed to both workflows',()=>{
+  assert.match(wrapper,/<AmazonReviews[^>]+workspaceId=\{workspaceId\} route=\{route\}/);
+  assert.match(wrapper,/<AmazonVOC[^>]+workspaceId=\{workspaceId\} route=\{route\}/);
+  assert.doesNotMatch(wrapper,/api\('\/api\/projects'/);
 });
-
-test('Reviews receives a Workspace id and never an Amazon VOC project id', () => {
-  assert.match(page, /api\('\/api\/projects', undefined, 'GET'\)/);
-  assert.match(page, /const \[workspaces, setWorkspaces\] = useState\(\[\]\)/);
-  assert.match(page, /workspaces\.map\(workspace => <option key=\{workspace\.id\} value=\{workspace\.id\}>/);
-  assert.match(page, /<AmazonReviews\s+api=\{api\}\s+workspaceId=\{workspaceId\}/);
-  assert.doesNotMatch(page, /\/api\/amazon-voc\/projects/);
+test('review input defaults to ASIN and submit requires a workspace',()=>{
+  assert.match(reviews,/useTaskDraft\(workspaceId,'reviews.mode','asins'\)/);
+  assert.match(reviews,/const canSubmit=!!workspaceId/);
+  assert.match(reviews,/autoJobRef.current=workflowMode==='combined'\?created.id/);
+});
+test('VOC has no undefined credential helper and protects asynchronous event loads',()=>{
+  assert.doesNotMatch(voc,/credentialsOf\(/);
+  assert.match(voc,/generation!==eventRequestRef.current/);
+  assert.match(voc,/amazonHistoryItems\(attachAmazonRunWorkspace\(value,projectList\),workspaceId\)/);
 });

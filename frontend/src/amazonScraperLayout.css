@@ -1,0 +1,14 @@
+.amazon-scraper-page{min-height:0;padding:18px 20px 36px}
+.amazon-scraper-heading{margin-bottom:10px;gap:12px}
+.amazon-scraper-heading h1{font-size:27px;margin:0}
+.amazon-runtime{padding:6px 9px;min-width:0}
+.amazon-runtime small{margin-top:2px}
+.amazon-tabs{display:flex;gap:8px;max-width:1180px;margin:0 auto 12px}
+.amazon-scraper-page button.primary{margin-left:0}
+.amazon-scraper-layout{display:block}
+.amazon-input-card{max-width:850px}
+.amazon-scraper-card{padding:16px 18px;max-width:1180px;margin:0 auto}
+.amazon-input-card textarea{min-height:125px}
+.amazon-history-list{display:grid;gap:8px}
+.amazon-history-list button{justify-content:space-between;text-align:left;flex-wrap:wrap}
+@media(max-width:860px){.amazon-scraper-heading{align-items:flex-start}.amazon-runtime{width:auto}}
