@@ -25,13 +25,8 @@ def client():
 
 
 def route_paths():
-    paths=[]
-    for route in app.routes:
-        path=getattr(route,'path',None)
-        if path:paths.append(path)
-        # an included router is one entry until it is resolved; ask it the same question
-        for inner in getattr(route,'routes',[]) or []:paths.append(getattr(inner,'path',''))
-    return paths
+    # Included routers may be lazy entries in app.routes.
+    return app.openapi()['paths']
 
 
 # --- the command surface is gone -------------------------------------------
@@ -46,7 +41,10 @@ def test_the_legacy_chat_command_routes_are_not_registered():
 
 def test_the_legacy_conversation_controller_is_gone():
     assert importlib.util.find_spec('backend.conversation') is None
-    source=(Path(__file__).resolve().parents[1]/'backend'/'app.py').read_text(encoding='utf-8')
+    backend=Path(__file__).resolve().parents[1]/'backend'
+    files=['app.py', 'runtime_http.py', 'amazon_http.py', 'projects_http.py',
+           'datasets_http.py', 'drafts_http.py', 'events_http.py']
+    source='\n'.join((backend/name).read_text(encoding='utf-8') for name in files)
     assert 'conversation.' not in source,'app must not reach a retired controller'
 
 
