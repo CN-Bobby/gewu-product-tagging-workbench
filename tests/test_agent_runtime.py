@@ -51,13 +51,17 @@ def in_job(pid):
 
 
 def children_of(pid):
-    out=subprocess.run(['wmic','process','where','ParentProcessId=%d'%int(pid),'get','ProcessId,Name'],
-                       capture_output=True,text=True,encoding='utf-8',errors='replace').stdout
-    rows=[]
-    for line in out.splitlines()[1:]:
-        parts=line.split()
-        if len(parts)==2 and parts[1].isdigit():rows.append((int(parts[1]),parts[0]))
-    return rows
+    # Modern Windows runners ship CIM without the optional WMIC executable.
+    query = (
+        "$ErrorActionPreference = 'Stop'; "
+        f"$children = @(Get-CimInstance Win32_Process -Filter 'ParentProcessId={int(pid)}' "
+        "| Select-Object ProcessId,Name); ConvertTo-Json -Compress -InputObject $children"
+    )
+    result = subprocess.run(
+        ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', query],
+        capture_output=True, text=True, check=True, timeout=20,
+    )
+    return [(row['ProcessId'], row['Name']) for row in json.loads(result.stdout)]
 
 
 def exits_within(pid,seconds):
@@ -262,13 +266,18 @@ def test_kill_emits_an_explicit_lifecycle_event(spawn):
 
 def test_timeout_emits_a_structured_event(spawn):
     runtime,events,diagnostics,lifecycle=spawn('hang')
+    started = time.perf_counter()
     with pytest.raises(RuntimeError,match='超时'):
         runtime.request('session/prompt',{'sessionId':'s','prompt':[]},timeout=0.3)
+    elapsed = time.perf_counter() - started
     timeouts=[event for event in runtime.lifecycle_tail() if event['type']=='request_timeout']
     assert len(timeouts)==1
     event=timeouts[0]
     assert event['method']=='session/prompt' and event['timeout']==0.3 and event['ident']==1
-    assert event['seconds']>=0.3 and event['timestamp']
+    # Windows timed waits may return up to one clock tick early. The event
+    # reports measured time rounded to milliseconds, not the configured timeout.
+    assert 0.3 - 0.016 <= event['seconds'] <= elapsed + 0.001
+    assert event['timestamp']
 
 
 def test_stderr_enters_the_ring_buffer(spawn):
@@ -424,6 +433,7 @@ def test_T3_the_whole_tree_is_covered_without_naming_any_of_it(spawn):
                             [line for kind,line in diagnostics if 'child-pid=' in line][0]).group(1))
     _leaked.append(child_pid)
     assert alive(child_pid) and in_job(child_pid) is True
+    assert child_pid in {pid for pid, _ in children_of(runtime.proc.pid)}
     runtime.stop()
     assert exits_within(child_pid,10)
     assert not alive(runtime.proc.pid)
