@@ -15,12 +15,12 @@ def fixture_boards():
 
 
 def response(node, key, level=12, changed=False, drop=False):
-    item = {"asin": "B0TEST0003" if changed else "B0TEST0001", "parent": "B0TESTP001",
+    item = {"asin": "B000000003" if changed else "B000000001", "parent": "B0PARENT01",
             "title": "测试泳衣三件套", "brand": "样例品牌", "price": 19.99, "currency": "USD",
             "primePrice": 17.99, "coupon": "[直降:2]", "bsr": 36000, "bsrId": "fashion",
             "subcategories": [{"code": node, "rank": level}], "availableDate": "2026-02-01",
             "sellerNation": "US", "fulfillment": "FBA", "rating": 4.5, "reviewCount": 20}
-    other = dict(item, asin="B0TEST0002", parent="B0TESTP002", title="测试泳衣两件套", price=24.99,
+    other = dict(item, asin="B000000002", parent="B0PARENT02", title="测试泳衣两件套", price=24.99,
                  primePrice=None, coupon=None, fulfillment="FBM", sellerNation="CN")
     return {"dataMode": "NEAR_30_DAYS", "dataMonth": None, "page": {"hasMore": False},
             "items": [item] if drop else [item, other],
@@ -137,7 +137,7 @@ class CollectionTest(Base):
             self.assertEqual(rows[0]["change"], "代表子体变化")
             self.assertIsNone(rows[0]["small_delta"])
             self.assertEqual(missing[0]["change"], "本次未见")
-            self.assertEqual(rows[0]["open_url"], "https://www.amazon.com/dp/B0TEST0003")
+            self.assertEqual(rows[0]["open_url"], "https://www.amazon.com/dp/B000000003")
             pivot = report.pivot(db, dict(board="US-90001"), ["seller_country", "fulfillment"], "date", "parents")
             self.assertEqual(sum(sum(r["values"]) for r in pivot["rows"]), 3)
 
@@ -365,9 +365,9 @@ class ArchiveImportTest(unittest.TestCase):
             "board,day,position,asin,parent,title,brand,price,currency,coupon,prime_price,list_price,"
             "deal_price,big_rank,big_node,small_rank,rating,rating_count,listed,seller_country,"
             "fulfillment,monthly_sales,product_url,image_url\n"
-            "US-90001,2026-12-10,1,B0TEST0001,B0TESTP001,Swim &amp; Set,Brand,19.99,USD,,,,,36000,fashion,12,4.5,20,"
+            "US-90001,2026-12-10,1,B000000001,B0PARENT01,Swim &amp; Set,Brand,19.99,USD,,,,,36000,fashion,12,4.5,20,"
             "2026-02-01,US,FBA,100,, \n"
-            "US-90001,2026-12-10,2,B0TEST0002,B0TESTP002,Other,Brand,24.99,USD,,,,,36001,fashion,13,4.4,21,"
+            "US-90001,2026-12-10,2,B000000002,B0PARENT02,Other,Brand,24.99,USD,,,,,36001,fashion,13,4.4,21,"
             "2026-02-02,US,FBM,90,, \n", encoding="utf-8")
         try:
             archive_import.import_all(archive, folder, cache_images=False)
@@ -409,7 +409,7 @@ class ArchiveImportTest(unittest.TestCase):
             db.execute("""INSERT INTO runs(board,day,ticket,state,submitted_at,args,raw_path,input_rows,notes,comparable,trigger)
                           VALUES ('US-90002','2026-12-18','t1','ok','','{}','raw/x.json',1,'',1,'archive')""")
             db.execute("""INSERT INTO observations(board,day,position,asin,parent,title,image_status)
-                          VALUES ('US-90002','2026-12-18',1,'B0TEST0001','B0TESTP001','Item','未返回有效主图')""")
+                          VALUES ('US-90002','2026-12-18',1,'B000000001','B0PARENT01','Item','未返回有效主图')""")
         try:
             with store.session(folder) as db:
                 html = view.handle_get(folder, {"view": "today", "day": "2026-12-19"})[1]

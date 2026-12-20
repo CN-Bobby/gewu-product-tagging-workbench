@@ -29,11 +29,7 @@ export function WorkbenchAgentSettings({ api, section }) {
     setWorkbenchError('');
     setWorkbenchNotice('');
     try {
-      const value = await api(
-        '/api/settings/workbench/data-dir',
-        { data_dir: dataDir },
-        'PUT'
-      );
+      const value = await api('/api/settings/workbench/data-dir', { data_dir: dataDir }, 'PUT');
       setWorkbench((current) => ({ ...(current || {}), ...value }));
       setDataDir(value.data_dir?.data_dir || dataDir);
       setWorkbenchNotice('数据目录已保存。重启工作台后生效。');
@@ -60,10 +56,7 @@ export function WorkbenchAgentSettings({ api, section }) {
     }
   };
   return (
-    <section
-      hidden={!!section && section !== 'workbench'}
-      className="home-card sellersprite-settings"
-    >
+    <section hidden={!!section && section !== 'workbench'} className="home-card sellersprite-settings">
       <div className="home-card-head">
         <div>
           <small>WORKBENCH &amp; AGENT</small>
@@ -80,40 +73,33 @@ export function WorkbenchAgentSettings({ api, section }) {
           type="text"
           value={dataDir}
           onChange={(e) => setDataDir(e.target.value)}
-          placeholder="例如 D:\数据打标项目\local-dev-data"
+          placeholder="例如 D:\工作目录\local-dev-data"
         />
       </label>
-      <p>
-        工作台的数据库、缓存、报告、凭据和巡航数据都保存在这个目录；换机器时带走它即可。
-      </p>
+      <p>工作台的数据库、缓存、报告、凭据和巡航数据都保存在这个目录；换机器时带走它即可。</p>
       {workbench?.data_dir?.current_data_dir && (
-        <small>
+        <p className="field-help">
           当前进程正在使用：{workbench.data_dir.current_data_dir}
           {workbench.data_dir.restart_required ? ' · 重启后切换' : ''}
-        </small>
+        </p>
       )}
-      <div className="button-row">
-        <button
-          className="primary"
-          disabled={workbenchBusy || !dataDir.trim()}
-          onClick={saveDataDir}
-        >
+      <div className="button-row" style={{ marginTop: 10 }}>
+        <button className="primary" disabled={workbenchBusy || !dataDir.trim()} onClick={saveDataDir}>
           {workbenchBusy ? '保存中…' : '保存数据目录'}
         </button>
       </div>
-      <label className="settings-field">
+      <label className="settings-field" style={{ marginTop: 16 }}>
         <span className="field-label">Reasonix 程序路径（可选）</span>
         <input
           aria-label="Reasonix 程序路径"
           type="text"
           value={reasonixPath}
           onChange={(e) => setReasonixPath(e.target.value)}
-          placeholder="例如 D:\数据打标项目\storage\build-tools\reasonix.exe"
+          placeholder="例如 D:\工具目录
+easonix.exe"
         />
       </label>
-      <p>
-        只有「Agent 会话」和打标对话需要 Reasonix；其余功能不依赖它。留空表示自动查找或不可用。
-      </p>
+      <p>只有「Agent 会话」和打标对话需要 Reasonix；其余功能不依赖它。留空表示自动查找或不可用。</p>
       {workbenchError && (
         <p role="alert" className="settings-error">
           {workbenchError}
@@ -124,7 +110,7 @@ export function WorkbenchAgentSettings({ api, section }) {
           {workbenchNotice}
         </p>
       )}
-      <div className="button-row">
+      <div className="button-row" style={{ marginTop: 10 }}>
         <button className="primary" disabled={workbenchBusy} onClick={saveReasonix}>
           {workbenchBusy ? '保存中…' : '保存 Agent 设置'}
         </button>

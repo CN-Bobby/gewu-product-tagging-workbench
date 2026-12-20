@@ -42,7 +42,7 @@ def _valid_directory(value: str) -> Path:
         raise ValueError("请填写数据目录路径")
     path = Path(text)
     if not path.is_absolute():
-        raise ValueError("数据目录必须是绝对路径，例如 D:\\数据打标项目\\local-dev-data")
+        raise ValueError("数据目录必须是绝对路径，例如 <盘符>:\\目录\\local-dev-data")
     if any(char in text for char in "\r\n\0"):
         raise ValueError("数据目录路径格式无效")
     return path

@@ -32,9 +32,7 @@ const ProjectManager = lazy(() =>
 const SelectionRadar = lazy(() =>
   import('./selectionRadar').then((module) => ({ default: module.SelectionRadar }))
 );
-const RankMonitor = lazy(() =>
-  import('./rankMonitor').then((module) => ({ default: module.RankMonitor }))
-);
+const RankMonitor = lazy(() => import('./rankMonitor').then((module) => ({ default: module.RankMonitor })));
 
 export function WorkbenchApp() {
   const [datasets, setDatasets] = useState([]);
@@ -172,7 +170,7 @@ export function WorkbenchApp() {
       case PAGE.XUNLONGJUE:
         return <Xunlongjue {...toolProps} />;
       case 'selection-radar':
-        return <SelectionRadar api={api} onNavigate={navigate} />;
+        return <SelectionRadar api={api} />;
       case 'rank-monitor':
         return <RankMonitor api={api} onNavigate={navigate} />;
       case PAGE.KEYWORD:

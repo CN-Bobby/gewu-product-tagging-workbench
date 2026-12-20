@@ -32,7 +32,7 @@ ENGINE_DIR = Path(__file__).resolve().parent
 PACKAGE_DIR = ENGINE_DIR.parent
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
-from runtime_paths import ASSETS_DIR, runtime_root  # noqa: E402
+from runtime_paths import ASSETS_DIR, runtime_config_file, runtime_root  # noqa: E402
 
 ROOT = runtime_root()
 WS = ROOT
@@ -2182,10 +2182,14 @@ def encode_image(path: Path, max_edge=900, quality=78):
     }
 
 
+def curated_notes_path():
+    return runtime_config_file("t2_reference_notes.json") or T2_NOTES_PATH
+
+
 def load_curated_notes(workspace_root):
     path = Path(workspace_root) / "04-DeepSeek-Flash能力实测" / "T2-选品可视化审阅台" / "reference_notes.json"
     if not path.is_file():
-        path = T2_NOTES_PATH
+        path = curated_notes_path()
     data = read_json(path) or {}
     out = {}
     for note in data.get("notes") or []:
@@ -3809,7 +3813,7 @@ def process_pool(data_dir=None, workspace_root=None, registry_path=None, decisio
             continue
         filtered.append(it)
 
-    # V4.2 经典老爆款品类排除：先于排雷审计把老链接（如 2023 烧烤笼 B0CGX3ZGBK）剔出主池并写入审计账本
+    # V4.2 经典老爆款品类排除：先于排雷审计把 2024 年前的老链接剔出主池并写入审计账本
     build_cfg = commercial_judge.load_config()
     filtered_all = list(filtered)
     classic_blocked = []
@@ -4107,7 +4111,7 @@ def process_pool(data_dir=None, workspace_root=None, registry_path=None, decisio
         "partial_months_note": "当前月 2026-12 为未完整月，仅作斜纹提示",
         "source_assets": {
             "t1_sandbox": str(T1_PATH),
-            "t2_reference_notes": str(T2_NOTES_PATH),
+            "t2_reference_notes": str(curated_notes_path()),
         },
     }
 

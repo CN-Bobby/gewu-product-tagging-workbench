@@ -28,3 +28,9 @@ def runtime_data_dir() -> Path:
 def runtime_config_path() -> Path:
     candidate = runtime_root() / "config" / "cruise_config.json"
     return candidate if candidate.is_file() else DEFAULT_CONFIG_PATH
+
+
+def runtime_config_file(name: str) -> Path | None:
+    """A local-only config asset (overrides/notes) if present; never tracked in git."""
+    candidate = runtime_root() / "config" / name
+    return candidate if candidate.is_file() else None

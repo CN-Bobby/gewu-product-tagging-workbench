@@ -217,7 +217,7 @@
         "type": "object",
         "properties": {
           "asin": {
-            "description": "Product ASIN. Example: B0CVM8TXHP",
+            "description": "Product ASIN. Example: B0XXXXXXXX",
             "type": "string"
           },
           "amz_site": {
@@ -923,7 +923,7 @@
         "type": "object",
         "properties": {
           "asin": {
-            "description": "Product ASIN. Example: B0CVM8TXHP",
+            "description": "Product ASIN. Example: B0XXXXXXXX",
             "type": "string"
           },
           "type": {
@@ -2893,7 +2893,7 @@
         "type": "object",
         "properties": {
           "asin": {
-            "description": "Product ASIN. Example: B0CVM8TXHP",
+            "description": "Product ASIN. Example: B0XXXXXXXX",
             "type": "string"
           },
           "amz_site": {
@@ -2936,7 +2936,7 @@
             "default": 1
           },
           "name": {
-            "description": "Search keyword (single value). Content varies with query_type: query_type=1 enter full seller name(case-insensitive), example: AnkerDirect; query_type=2 enter product ASIN to query seller of this product, example: B08N5WRWNW; query_type=3 enter brand name to query sellers operating this brand, example: Anker.",
+            "description": "Search keyword (single value). Content varies with query_type: query_type=1 enter full seller name(case-insensitive), example: AnkerDirect; query_type=2 enter product ASIN to query seller of this product, example: B0XXXXXXXX; query_type=3 enter brand name to query sellers operating this brand, example: Anker.",
             "type": "string",
             "default": ""
           },
@@ -3649,7 +3649,7 @@
             "default": 1
           },
           "asin": {
-            "description": "Query similar products based on ASIN (Note: this does NOT query only this ASIN). Example: B0CVM8TXHP",
+            "description": "Query similar products based on ASIN (Note: this does NOT query only this ASIN). Example: B0XXXXXXXX",
             "type": "string",
             "default": ""
           },
@@ -4032,7 +4032,7 @@
             "default": 1
           },
           "asin": {
-            "description": "Query similar products based on ASIN (Note: this does NOT query only this ASIN. Call product_detail if you need this single product). Example: B0CVM8TXHP",
+            "description": "Query similar products based on ASIN (Note: this does NOT query only this ASIN. Call product_detail if you need this single product). Example: B0XXXXXXXX",
             "type": "string",
             "default": ""
           },
@@ -4747,7 +4747,7 @@
         "type": "object",
         "properties": {
           "asin": {
-            "description": "Product ASIN. Example: B0CVM8TXHP [Required]",
+            "description": "Product ASIN. Example: B0XXXXXXXX [Required]",
             "type": "string",
             "default": ""
           },

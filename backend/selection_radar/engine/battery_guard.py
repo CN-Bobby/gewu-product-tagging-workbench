@@ -180,16 +180,34 @@ def _compiled_for_site(site):
                 + COMPILED_DE + COMPILED_DE_REDLINE + COMPILED_NON_ELECTRIC_REDLINE_DE)
     return COMPILED + COMPILED_EN_EXPANDED + COMPILED_NON_ELECTRIC_REDLINE
 
-# 已知明确带电遗留（阶段 1 任务书点名，永不放行）
-KNOWN_REJECT = {"B0H4JJ9FKT", "B0FG7RQXJ9", "B0FQLK994V"}
+# 已知明确带电遗留与人工复核放行说明只保存在本机数据目录的
+# config/battery_guard_overrides.json，不随仓库分发。
+def _overrides_path():
+    import os
+    env = os.environ.get("GEWU_SELECTION_RADAR_HOME")
+    if env:
+        root = Path(env)
+    else:
+        try:
+            from backend.db import STORAGE
+            root = Path(STORAGE) / "selection-radar"
+        except Exception:
+            root = Path(__file__).resolve().parents[3] / "local-dev-data" / "selection-radar"
+    return root / "config" / "battery_guard_overrides.json"
 
-# 人工复核放行说明（若 manifest 的 manual_review 未提供时兜底）
-BENIGN_OVERRIDES = {
-    "B0GHY6D5B2": "features[4] 原句为否定语境；纯磁吸手机支架无电池/电路；类目路径含 Electrical 属 Amazon 分类树",
-    "B0FQ5M335R": "review 命中 grow light 为用户自备种植灯的外部环境；套装本体为种子/盆/土/工具，无电子件",
-    "B0H95CL7YV": "review 命中 heating/microwave/lighting/appliance 指微波炉加热与厨房照明；锅具本体无电子件",
-    "B0GJJHNDRH": "review 命中 electronic devices 为“暂时离开电子设备”的泛述，非产品带电",
-}
+
+def _load_overrides():
+    try:
+        data = json.loads(_overrides_path().read_text(encoding="utf-8"))
+        known = {str(x) for x in (data.get("known_reject") or []) if isinstance(x, str) and x}
+        benign = {str(k): str(v) for k, v in (data.get("benign_overrides") or {}).items()
+                  if isinstance(k, str) and isinstance(v, str)}
+        return known, benign
+    except Exception:
+        return set(), {}
+
+
+KNOWN_REJECT, BENIGN_OVERRIDES = _load_overrides()
 
 
 def read_json(path):
