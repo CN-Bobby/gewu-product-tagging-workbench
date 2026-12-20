@@ -7,6 +7,10 @@ pins=json.loads((ROOT/'build-tools.lock.json').read_text(encoding='utf-8'))
 for name,pin in pins.items():
     destination=out/name
     if destination.exists() and hashlib.sha256(destination.read_bytes()).hexdigest()==pin['sha256']:continue
+    if pin.get('repo_path'):
+        bundled=ROOT/pin['repo_path']
+        if bundled.is_file() and hashlib.sha256(bundled.read_bytes()).hexdigest()==pin['sha256']:
+            destination.write_bytes(bundled.read_bytes());continue
     url=pin.get('url') or pin['npm_archive']
     response=httpx.get(url,follow_redirects=True,timeout=120);response.raise_for_status();data=response.content
     if pin.get('npm_archive'):

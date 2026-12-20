@@ -45,6 +45,9 @@ def test_reasonix_path_round_trip_and_presence(config_file, tmp_path, monkeypatc
     from backend import harness, workbench_config
 
     monkeypatch.delenv("REASONIX_EXE", raising=False)
+    # Isolate from the bundled copy so presence means "only what the user configured".
+    monkeypatch.setattr(harness, "ROOT", tmp_path / "no-bundle")
+    monkeypatch.setattr(harness.shutil, "which", lambda *_: None)
     fake_exe = tmp_path / "reasonix.exe"
     fake_exe.write_bytes(b"fake")
     saved = workbench_config.save_reasonix_exe(str(fake_exe))
@@ -54,6 +57,19 @@ def test_reasonix_path_round_trip_and_presence(config_file, tmp_path, monkeypatc
     cleared = workbench_config.save_reasonix_exe("")
     assert cleared["available"] is False
     assert "reasonix_exe" not in json.loads(config_file.read_text(encoding="utf-8"))
+
+
+def test_reasonix_falls_back_to_bundled_copy_when_user_path_cleared(config_file, tmp_path, monkeypatch):
+    from backend import harness, workbench_config
+
+    monkeypatch.delenv("REASONIX_EXE", raising=False)
+    monkeypatch.setattr(harness, "ROOT", tmp_path / "bundle")
+    bundled = tmp_path / "bundle" / "reasonix" / "reasonix.exe"
+    bundled.parent.mkdir(parents=True)
+    bundled.write_bytes(b"bundled")
+    assert harness.presence() == {"available": True, "path": str(bundled)}
+    assert workbench_config.save_reasonix_exe(str(bundled))["available"] is True
+    assert workbench_config.save_reasonix_exe("") == {"available": True, "path": str(bundled)}
 
 
 def test_reasonix_path_rejects_missing_file(config_file, tmp_path):
@@ -87,9 +103,9 @@ def test_settings_workbench_http_contract(config_file, tmp_path):
         fake = tmp_path / "reasonix.exe"
         fake.write_bytes(b"x")
         updated = client.put("/api/settings/workbench/reasonix", json={"path": str(fake)}).json()
-        assert updated["available"] is True
+        assert updated["available"] is True and updated["path"] == str(fake)
         restored = client.put("/api/settings/workbench/reasonix", json={"path": ""}).json()
-        assert restored["available"] is False
+        assert restored["path"] != str(fake)
 
         bad = client.put("/api/settings/workbench/data-dir", json={"data_dir": "relative"})
         assert bad.status_code == 400
@@ -106,3 +122,24 @@ def test_local_dev_script_single_port_single_process_and_auto_open():
     assert "--reload" not in script
     assert "if (-not $NoOpen) { Start-Process -FilePath $webUrl" in script
     assert "Get-OwnedListenerPid" in script
+
+
+def test_locked_reasonix_is_kept_in_repo_and_matches_checksum():
+    import hashlib
+    root = Path(__file__).resolve().parents[1]
+    pins = json.loads((root / "build-tools.lock.json").read_text(encoding="utf-8"))
+    for name in ("reasonix.exe", "reasonix-LICENSE.txt"):
+        pin = pins[name]
+        assert pin.get("repo_path"), name
+        bundled = root / pin["repo_path"]
+        assert bundled.is_file(), pin["repo_path"]
+        assert hashlib.sha256(bundled.read_bytes()).hexdigest() == pin["sha256"], name
+    assert pins["reasonix.exe"]["version"] == json.loads((root / "VERSION.json").read_text(encoding="utf-8"))["reasonix_baseline"]
+
+
+def test_workbench_config_reads_bom_written_by_launcher(config_file):
+    from backend import workbench_config
+
+    config_file.parent.mkdir(parents=True, exist_ok=True)
+    config_file.write_text(json.dumps({"data_dir": r"C:	mp\data"}), encoding="utf-8-sig")
+    assert workbench_config.configured_data_dir() == r"C:	mp\data"

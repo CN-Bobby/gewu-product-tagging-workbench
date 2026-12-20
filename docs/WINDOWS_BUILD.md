@@ -12,7 +12,7 @@ python -m pytest -q
 python scripts/build_windows.py --candidate
 ```
 
-构建输入由build-tools.lock.json锁定：Python3.14.3 embeddable、Reasonix1.25.1原生Windows二进制、NSIS3.12、Reasonix MIT许可。下载后先校验再使用；任何字节变化都拒绝。
+构建输入由build-tools.lock.json锁定：Python3.14.3 embeddable、Reasonix1.25.1原生Windows二进制、NSIS3.12、Reasonix MIT许可。下载后先校验再使用；任何字节变化都拒绝。 为长期保留已停止更新的 Reasonix，仓库 `reasonix/` 目录直接保存 v1.25.1 固定版程序和 MIT 许可证（SHA-256 与 lock 一致）；`scripts/fetch_build_inputs.py` 与 `scripts/build_windows.py` 优先使用仓库副本，所有新版本的安装包、候选包和便携包都会带上它。
 
 ## 开发测试构建（不安装）
 

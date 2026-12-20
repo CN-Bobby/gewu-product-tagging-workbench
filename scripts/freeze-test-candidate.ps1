@@ -95,7 +95,7 @@ if ($dirtyLines.Count -gt 0) { throw 'TEST candidate worktree must be clean. Exi
 $python = Join-Path $ProjectRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw "Project Python environment is missing: $python" }
 if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot 'frontend\node_modules\vite\bin\vite.js'))) { throw 'Vite dependencies are missing from this fixed candidate worktree.' }
-if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot 'storage\build-tools\reasonix.exe'))) { throw 'Pinned build inputs are missing from this fixed candidate worktree.' }
+if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot 'storage\build-tools\reasonix.exe')) -and -not (Test-Path -LiteralPath (Join-Path $ProjectRoot 'reasonix\reasonix.exe'))) { throw 'Pinned build inputs are missing from this fixed candidate worktree.' }
 if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) { throw "Run Center config is missing: $ConfigPath" }
 $config = Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $fixedCandidateRoot = if ($config.candidateProjectRoot) { Canonical $config.candidateProjectRoot } else { '' }

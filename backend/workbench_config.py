@@ -22,7 +22,7 @@ def config_path() -> Path:
 def read() -> dict:
     path = config_path()
     try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc = json.loads(path.read_text(encoding="utf-8-sig"))
         return doc if isinstance(doc, dict) else {}
     except (OSError, ValueError):
         return {}

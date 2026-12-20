@@ -13,10 +13,12 @@
     "version": "1.25.1",
     "source_commit": "c4fbdd1d07400180fe9b4746f2c6326e53116e28",
     "sha256": "738de62b4a123147a16748e632c548cd53755129631ed16c2891f72783c7c76b",
-    "npm_archive": "https://registry.npmjs.org/@reasonix/cli-win32-x64/-/cli-win32-x64-1.25.1.tgz"
+    "npm_archive": "https://registry.npmjs.org/@reasonix/cli-win32-x64/-/cli-win32-x64-1.25.1.tgz",
+    "repo_path": "reasonix/reasonix.exe"
   },
   "reasonix-LICENSE.txt": {
     "url": "https://raw.githubusercontent.com/esengine/DeepSeek-Reasonix/c4fbdd1d07400180fe9b4746f2c6326e53116e28/LICENSE",
-    "sha256": "dc024237821ac82056c37f8d82e3be919bd51e39a4529ec12a8ab3e2a346dc4c"
+    "sha256": "dc024237821ac82056c37f8d82e3be919bd51e39a4529ec12a8ab3e2a346dc4c",
+    "repo_path": "reasonix/LICENSE.txt"
   }
 }

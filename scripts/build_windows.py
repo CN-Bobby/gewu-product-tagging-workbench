@@ -76,7 +76,8 @@ app=out/'app';app.mkdir(parents=True)
 tools=ROOT/'storage/build-tools';pins=json.loads((ROOT/'build-tools.lock.json').read_text(encoding='utf-8'))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 for name,item in pins.items():
-    path=Path(item['local']) if item.get('local') else tools/name
+    bundled=ROOT/item['repo_path'] if item.get('repo_path') and (ROOT/item['repo_path']).is_file() else None
+    path=bundled or (Path(item['local']) if item.get('local') else tools/name)
     if sha(path)!=item['sha256']:raise SystemExit('Build input checksum mismatch: '+name)
 for directory in ('backend','skills/product-tagging','skills/product-archive-research','docs'):
     shutil.copytree(ROOT/directory,app/directory,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
@@ -92,9 +93,10 @@ subprocess.run([sys.executable,'-m','pip','install','--no-index','--find-links',
     '--require-hashes','--no-compile','--target',str(runtime/'Lib/site-packages'),'-r',str(ROOT/'requirements-runtime-hashed.txt')],check=True)
 subprocess.run(['node',str(ROOT/'frontend/node_modules/vite/bin/vite.js'),'build',str(ROOT/'frontend'),
                 '--outDir',str(app/'frontend/dist')],check=True,cwd=ROOT)
-(app/'reasonix').mkdir();binary=tools/'reasonix.exe';shutil.copy2(binary,app/'reasonix/reasonix.exe')
+(app/'reasonix').mkdir();binary=ROOT/pins['reasonix.exe']['repo_path'] if pins['reasonix.exe'].get('repo_path') and (ROOT/pins['reasonix.exe']['repo_path']).is_file() else tools/'reasonix.exe';shutil.copy2(binary,app/'reasonix/reasonix.exe')
 licenses=app/'THIRD_PARTY_LICENSES';licenses.mkdir()
-shutil.copy2(tools/'reasonix-LICENSE.txt',licenses/'Reasonix-MIT.txt')
+reasonix_license=ROOT/pins['reasonix-LICENSE.txt']['repo_path'] if pins['reasonix-LICENSE.txt'].get('repo_path') and (ROOT/pins['reasonix-LICENSE.txt']['repo_path']).is_file() else tools/'reasonix-LICENSE.txt'
+shutil.copy2(reasonix_license,licenses/'Reasonix-MIT.txt')
 shutil.copy2(runtime/'LICENSE.txt',licenses/'Python-LICENSE.txt')
 for info in (runtime/'Lib/site-packages').glob('*.dist-info'):
     for file in info.rglob('*'):
