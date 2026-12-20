@@ -146,6 +146,10 @@ def test_beta_health_exposes_online_update_check_route(monkeypatch):
     monkeypatch.delenv('TAG_DISABLE_VISUAL_TAGGING',raising=False)
     with TestClient(app) as client:
         health=client.get('/api/health').json()
-        assert health['capabilities']=={'visual_tagging':True,'visual_tagging_status':'available','online_updates':True}
+        capabilities=health['capabilities']
+        assert capabilities['visual_tagging'] is True
+        assert capabilities['visual_tagging_status']=='available'
+        assert capabilities['online_updates'] is True
+        assert capabilities['agent_conversation'] is (capabilities['agent_conversation_status']=='available')
         assert client.get('/api/updates').status_code==404
         assert '/api/updates/check' in app.openapi()['paths']

@@ -1,0 +1,761 @@
+{
+  "schema_version": "cruise-config-v3",
+  "timezone": "Asia/Shanghai",
+  "rolling_window": {
+    "mode": "T0+T-1",
+    "description": "每轮动态锚定 T0（当前月近30天实时热度）+ T-1（上一个完整自然月）；历史24个月曲线仅辅助季节峰谷/同比，不作为海选入口；天然领先9–12个月服务明年同旺季立项",
+    "business_label_template": "服务明年 [T-1 ~ T+1] 旺季立项（领先 9–12 个月）"
+  },
+  "daily_new_target": 5,
+  "daily_max_mcp_calls": 50,
+  "backpressure_max_unreviewed_new": 30,
+  "category_cooldown_days": 60,
+  "category_cooldown_reject_limit": 3,
+  "category_rotation_weeks": 4,
+  "weekly_categories_per_batch": 4,
+  "weekly_groups": [
+    {
+      "week": 1,
+      "group": 1,
+      "category_ids": [
+        "home-garden",
+        "kitchen",
+        "lawn-garden",
+        "tools-home-improvement"
+      ],
+      "labels": [
+        "Home & Kitchen",
+        "Kitchen & Dining",
+        "Patio, Lawn & Garden",
+        "Tools & Home Improvement"
+      ]
+    },
+    {
+      "week": 2,
+      "group": 2,
+      "category_ids": [
+        "pet-supplies",
+        "sporting-goods",
+        "automotive",
+        "industrial-scientific"
+      ],
+      "labels": [
+        "Pet Supplies",
+        "Sports & Outdoors",
+        "Automotive",
+        "Industrial & Scientific"
+      ]
+    },
+    {
+      "week": 3,
+      "group": 3,
+      "category_ids": [
+        "arts-crafts-sewing",
+        "office-products",
+        "toys-games",
+        "musical-instruments"
+      ],
+      "labels": [
+        "Arts, Crafts & Sewing",
+        "Office Products",
+        "Toys & Games",
+        "Musical Instruments"
+      ]
+    },
+    {
+      "week": 4,
+      "group": 4,
+      "category_ids": [
+        "beauty-personal-care",
+        "baby",
+        "clothing-shoes-jewelry",
+        "handmade-products"
+      ],
+      "labels": [
+        "Beauty & Personal Care",
+        "Baby",
+        "Clothing, Shoes & Jewelry",
+        "Handmade Products"
+      ]
+    }
+  ],
+  "whitelist_root_categories": [
+    {
+      "id": "home-garden",
+      "label": "Home & Kitchen",
+      "sorftime_node_id": "home-garden",
+      "sellersprite_node_id_path": "1055398",
+      "non_electric": true
+    },
+    {
+      "id": "kitchen",
+      "label": "Kitchen & Dining",
+      "sorftime_node_id": "kitchen",
+      "sellersprite_node_id_path": "1055398:284507",
+      "non_electric": true
+    },
+    {
+      "id": "lawn-garden",
+      "label": "Patio, Lawn & Garden",
+      "sorftime_node_id": "lawn-garden",
+      "sellersprite_node_id_path": "2972638011",
+      "non_electric": true
+    },
+    {
+      "id": "tools-home-improvement",
+      "label": "Tools & Home Improvement",
+      "sorftime_node_id": "hi",
+      "sellersprite_node_id_path": "228013",
+      "non_electric": true
+    },
+    {
+      "id": "pet-supplies",
+      "label": "Pet Supplies",
+      "sorftime_node_id": "pet-supplies",
+      "sellersprite_node_id_path": "2619533011",
+      "non_electric": true
+    },
+    {
+      "id": "sporting-goods",
+      "label": "Sports & Outdoors",
+      "sorftime_node_id": "sporting-goods",
+      "sellersprite_node_id_path": "3375251",
+      "non_electric": true
+    },
+    {
+      "id": "automotive",
+      "label": "Automotive",
+      "sorftime_node_id": "automotive",
+      "sellersprite_node_id_path": "15684181",
+      "non_electric": true
+    },
+    {
+      "id": "industrial-scientific",
+      "label": "Industrial & Scientific",
+      "sorftime_node_id": "industrial",
+      "sellersprite_node_id_path": "16310091",
+      "non_electric": true
+    },
+    {
+      "id": "arts-crafts-sewing",
+      "label": "Arts, Crafts & Sewing",
+      "sorftime_node_id": "arts-crafts",
+      "sellersprite_node_id_path": "2617941011",
+      "non_electric": true
+    },
+    {
+      "id": "office-products",
+      "label": "Office Products",
+      "sorftime_node_id": "office-products",
+      "sellersprite_node_id_path": "1064954",
+      "non_electric": true
+    },
+    {
+      "id": "toys-games",
+      "label": "Toys & Games",
+      "sorftime_node_id": "toys-and-games",
+      "sellersprite_node_id_path": "165793011",
+      "non_electric": true
+    },
+    {
+      "id": "musical-instruments",
+      "label": "Musical Instruments",
+      "sorftime_node_id": "musical-instruments",
+      "sellersprite_node_id_path": "11091801",
+      "non_electric": true
+    },
+    {
+      "id": "beauty-personal-care",
+      "label": "Beauty & Personal Care",
+      "sorftime_node_id": "beauty",
+      "sellersprite_node_id_path": "3760911",
+      "non_electric": true
+    },
+    {
+      "id": "baby",
+      "label": "Baby",
+      "sorftime_node_id": "baby-products",
+      "sellersprite_node_id_path": "165796011",
+      "non_electric": true
+    },
+    {
+      "id": "clothing-shoes-jewelry",
+      "label": "Clothing, Shoes & Jewelry",
+      "sorftime_node_id": "fashion",
+      "sellersprite_node_id_path": "7141123011",
+      "non_electric": true
+    },
+    {
+      "id": "handmade-products",
+      "label": "Handmade Products",
+      "sorftime_node_id": "handmade",
+      "sellersprite_node_id_path": "11260432011",
+      "non_electric": true
+    }
+  ],
+  "excluded_root_categories": [
+    {
+      "id": "amazon-devices-and-accessories",
+      "label": "Amazon Devices & Accessories",
+      "sorftime_node_id": "amazon-devices",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "amazon-renewed",
+      "label": "Amazon Renewed",
+      "sorftime_node_id": "amazon-renewed",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "appliances",
+      "label": "Appliances",
+      "sorftime_node_id": "appliances",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "camera-and-photo-products",
+      "label": "Camera & Photo Products",
+      "sorftime_node_id": "photo",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "cell-phones-and-accessories",
+      "label": "Cell Phones & Accessories",
+      "sorftime_node_id": "wireless",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "computers-and-accessories",
+      "label": "Computers & Accessories",
+      "sorftime_node_id": "pc",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "electronics",
+      "label": "Electronics",
+      "sorftime_node_id": "electronics",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "grocery-and-gourmet-food",
+      "label": "Grocery & Gourmet Food",
+      "sorftime_node_id": "grocery",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "health-and-household",
+      "label": "Health & Household",
+      "sorftime_node_id": "hpc",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "unique-finds",
+      "label": "Unique Finds",
+      "sorftime_node_id": "boost",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "video-games",
+      "label": "Video Games",
+      "sorftime_node_id": "videogames",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "books",
+      "label": "Books",
+      "sorftime_node_id": "books",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "movies-and-tv",
+      "label": "Movies & TV",
+      "sorftime_node_id": "movies",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "software",
+      "label": "Software",
+      "sorftime_node_id": "software",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    },
+    {
+      "id": "gift-cards",
+      "label": "Gift Cards",
+      "sorftime_node_id": "gift-cards",
+      "hard_excluded": true,
+      "mcp_calls_allowed": 0
+    }
+  ],
+  "excluded_rule": "永久排除大类黑名单：0 消耗、不进入任何巡航计划（Electronics/Cell Phones/Video Games/Books/Movies/Software/Gift Cards/Appliances/Grocery 等）",
+  "cluster_min_brands": 2,
+  "cluster_max_brands": 5,
+  "cluster_daily_units": 1,
+  "cluster_market_brand_crn_max": 55.0,
+  "screen_views": {
+    "view_a_new_breakout": {
+      "label": "视角A·纯新品破局池",
+      "max_listing_days": 365,
+      "available_month": 12,
+      "max_ratings": 1000,
+      "min_price": 17.99,
+      "max_price": 100.0,
+      "min_monthly_sales": 300,
+      "min_rating": 3.8,
+      "max_rating": null,
+      "note": "上架 ≤365天 + 评数 ≤1,000 + 售价 $17.99–$100 + 月销 ≥300 + 评分 ≥3.8；不卡 4.3 星级上限"
+    },
+    "view_b_high_sales_revamp": {
+      "label": "视角B·高销改款机会池",
+      "max_listing_days": 730,
+      "min_ratings": 300,
+      "min_price": 17.99,
+      "max_price": 100.0,
+      "min_monthly_sales": 500,
+      "min_rating": 3.8,
+      "max_rating": null,
+      "note": "视角B·高销改款：上架 ≤730 天（2 年内，收紧老爆款）+ 评数 300–5000（maxRatings=5000）+ 售价 $17.99–$100 + 月销 ≥500 + 评分 ≥3.8；不卡评分上限",
+      "max_ratings": 5000
+    }
+  },
+  "market_research_max_brand_crn": 55.0,
+  "market_research_max_amazon_self_pct": 35.0,
+  "market_research_min_avg_rating": 3.8,
+  "market_research_min_avg_price": 17.99,
+  "market_research_max_avg_price": 100.0,
+  "estimated_mcp_calls_per_candidate": 7,
+  "max_pages_per_category_month": 2,
+  "history_fetch_source": "auto",
+  "title_similarity_threshold": 0.72,
+  "evergreen_seen_months_threshold": 3,
+  "feishu_brief_enabled": false,
+  "sorftime_reserve_credits": 5000,
+  "slack_brief": {
+    "lark_bin": "lark-cli",
+    "as": "bot",
+    "app_id": "cli_aac3b02b65f8dcc2",
+    "chat_id": "oc_b14969ddc6281be297472afd89627fcb",
+    "brief_path": "data/daily_brief_latest.md",
+    "receipt_log": "data/brief_send_log.jsonl"
+  },
+  "notes": [
+    "16 个非电白名单根类目分 4 组×4类/周，4 周无遗漏扫完 1 整圈；永久排除黑名单 0 消耗。",
+    "主抓取：SellerSprite product_research 服务端直筛（双视角 A/B）+ market_research（maxBrandCrn 品牌集中度上限）；Sorftime 有分时同步 product_search_from_history 原生 range 参数，VendorError 单次熔断降级 SellerSprite。",
+    "彻底废除同品类单日限1：同 leaf_node_id 出现 ≥2 个不同品牌过筛高潜新品时自动聚合为 1 张「品类机会专题卡」（最多 Top5 不同品牌），占每日 5 个审阅单元中的 1 个主坑位。",
+    "冷却权完全归老板：仅明确「整品类拉黑」或同一节点连续毙掉 ≥3 款才进入 60 天冷却；不再按推送量自动封杀。",
+    "背压：未审阅 NEW ≥30 自动休眠 0 MCP 消耗；每日 MCP 调用硬上限 50；状态持久化 data/cruise_state.json 支持断点续跑。",
+    "cluster_max_enrich_asins=3：品类专题卡保留全部 2–5 个品牌扫描数据，首轮深挖最多补齐前 3 款核心代表品（单专题约 14–21 次调用），超出每日额度时 Skip-Ahead 跳过大项继续消费可承受队列项。",
+    "P3热修：视角B补 maxRatings=5000 上限；全池统一拦截 评论>5000 且非极低分痛点(rating>4.3) 的巨头护城河；超大品牌黑名单追加 Bedsure/CGK/Beckham；Sorftime 仅认真实最深层数字叶子节点，仅有根 slug 的候选不参与多品牌品类专题聚类。",
+    "V4.2 离线根治：主列表按同站点+核心形态族(+叶节点/标题相似度)合并机会组，左栏同类只占 1 张合并讨论卡，右侧提供组内切换与横向对比表。",
+    "V4.2 非电硬红线：医疗器械/体外诊断、香薰蜡块/化学品、食品/饮料/保健品永久封杀（英德双语，标题+类目+详情属性；评论原文不触发防误杀）；经典老品类（烧烤笼）老链接剔除、新跟卖降级 Watch 并标注「⏳ 经典老品类跟卖（审慎）」。",
+    "V4.2 视角 B 上架年限收紧为 ≤730 天（2 年内）；sorftime_monthly_paused=true 保护本月 0 付费 MCP 自动拉取，feishu_brief_enabled=false 保持关闭。"
+  ],
+  "cluster_max_enrich_asins": 3,
+  "giant_max_ratings": 5000,
+  "giant_low_score_pain_max_rating": 4.3,
+  "giant_brand_blacklist": [
+    "Bedsure",
+    "CGK",
+    "Beckham"
+  ],
+  "calibrated_site_rules": {
+    "schema_version": "calibrated-site-rules-r2",
+    "US": {
+      "version": "v2",
+      "source": "US Arts, Crafts & Sewing v1→v2 batch1 160叶实测校准",
+      "market": {
+        "min_top100_monthly_gmv_usd": 200000,
+        "min_top100_monthly_units": 8000
+      },
+      "competition": {
+        "max_top3_product_share_pct": 65,
+        "max_amazon_owned_share_pct": 25,
+        "max_avg_review_count": 5000,
+        "min_new_active_products": 2,
+        "min_new365_sales_share_pct": 3.0
+      },
+      "price": {
+        "price_window": [
+          17.99,
+          100
+        ],
+        "min_avg_price_usd": 10,
+        "max_avg_price_usd": 120,
+        "min_share_products_in_price_window_pct": 15.0
+      },
+      "trend": {
+        "hard_gate": false,
+        "watch_yoy_below_pct": -20.0
+      }
+    },
+    "DE": {
+      "version": "v2",
+      "source": "DE Haustier v1→v2 首138合规叶实测校准",
+      "market": {
+        "min_top100_monthly_gmv_eur": 60000,
+        "min_top100_monthly_units": 5000
+      },
+      "competition": {
+        "max_top3_product_share_pct": 55,
+        "max_amazon_owned_share_pct": 25,
+        "max_avg_review_count": 1000,
+        "min_avg_star": 3.8,
+        "min_new_active_products": 3,
+        "min_new365_sales_share_pct": 5.0
+      },
+      "price": {
+        "price_window": [
+          17.99,
+          100
+        ],
+        "min_avg_price_eur": 10,
+        "max_avg_price_eur": 120,
+        "min_share_products_in_price_window_pct": 30.0
+      },
+      "trend": {
+        "hard_gate": false,
+        "watch_yoy_below_pct": -20.0
+      }
+    }
+  },
+  "sorftime_monthly_paused": true,
+  "sorftime_monthly_paused_note": "本月 Sorftime 无分期/额度不可用，暂停任何自动 Sorftime 拉取（0 付费 MCP 保护）；下月充值后改为 false 即可恢复",
+  "view_b_max_listing_age_days": 730,
+  "classic_old_category_rules": [
+    {
+      "id": "classic_grill_basket",
+      "label": "烧烤笼（Rolling Grill Basket）",
+      "leaf_node_ids": [
+        "3742141"
+      ],
+      "title_keywords": [
+        "rolling grill basket",
+        "grill basket"
+      ],
+      "classic_period": "2022–2023 经典老卷品",
+      "listing_cutoff_date": "2024-01-01",
+      "max_listing_age_days": 730,
+      "exclude_old_listings": true,
+      "new_follower_verdict": "Watch",
+      "new_follower_badge": "⏳ 经典老品类跟卖（审慎）",
+      "reason": "烧烤笼为 2022–2023 年经典老卷品：2024 年前老链接（如 B0CGX3ZGBK）直接剔除出默认推荐池并进排雷审计；2026 新跟卖同款降级 Watch 并标注「⏳ 经典老品类跟卖（审慎）」"
+    }
+  ],
+  "non_electric_redline_rules": {
+    "schema_version": "non-electric-redline-v1",
+    "enabled": true,
+    "note": "永久封杀食品/化学品/香薰蜡块/医疗诊断试纸（英德双语，标题+类目路径+详情属性；评论原文不触发通用词防误杀）",
+    "categories": {
+      "redline_medical_ivd": {
+        "label": "医疗器械/体外诊断",
+        "en_patterns": [
+          "clinical diagnostic",
+          "diagnostic test kit",
+          "covid",
+          "\brsv\b",
+          "\bflu\b",
+          "rapid home test",
+          "antigen",
+          "medical supplies",
+          "diagnostics & screening"
+        ],
+        "de_patterns": [
+          "bluttest",
+          "schnelltest",
+          "antigen-?schnelltest",
+          "testkit",
+          "diagnostik",
+          "covid"
+        ],
+        "category_keywords": [
+          "bluttest",
+          "clinical diagnostic",
+          "diagnostics & screening",
+          "diagnostik",
+          "laboratory diagnostics",
+          "medical supplies",
+          "medizin",
+          "schnelltest",
+          "test kits",
+          "testkit"
+        ]
+      },
+      "redline_wax_fragrance_chemical": {
+        "label": "香薰/蜡块/化学品",
+        "en_patterns": [
+          "wax melts?",
+          "scented wax",
+          "scented candle",
+          "candle making scents?",
+          "candle making supplies",
+          "pearled candle",
+          "soy wax",
+          "essential oils?",
+          "fragrance oils?",
+          "reed diffusers?",
+          "diffuser oils?",
+          "\bcleaners?\b",
+          "\bdetergents?\b",
+          "\bchemicals?\b",
+          "\bdisinfectants?\b",
+          "\bsolvents?\b"
+        ],
+        "de_patterns": [
+          "duftwachs",
+          "wachsmelt",
+          "ätherisches? öl",
+          "duftöl",
+          "raumduft",
+          "reed-?diffusor",
+          "reiniger",
+          "waschmittel",
+          "chemikalien"
+        ],
+        "category_keywords": [
+          "candle making",
+          "candle making scents",
+          "chemical",
+          "chemikalien",
+          "cleaner",
+          "detergent",
+          "diffuser",
+          "duftwachs",
+          "essential oil",
+          "fragrance",
+          "kerzen",
+          "reiniger",
+          "wachs",
+          "waschmittel",
+          "wax melts",
+          "ätherisches"
+        ]
+      },
+      "redline_food_beverage_supplement": {
+        "label": "食品/饮料/保健品/宠物食品",
+        "en_patterns": [
+          "\bgrocer(?:y|ies)\b",
+          "gourmet food",
+          "\bsnack foods?\b",
+          "\bcand(?:y|ies)\b",
+          "\bchocolates?\b",
+          "\bcoffee\b",
+          "\btea\b",
+          "\bbeverages?\b",
+          "\bsupplements?\b",
+          "\bvitamins?\b",
+          "protein powders?",
+          "\bjerky\b",
+          "\bkibble\b",
+          "pet treats?",
+          "dog treats?",
+          "cat treats?",
+          "\bedible\b",
+          "(?:dog|cat|pet|baby)\\s+food"
+        ],
+        "de_patterns": [
+          "lebensmittel",
+          "nahrungsergänzung",
+          "tierfutter",
+          "hunde?futter",
+          "katzenfutter",
+          "leckerli",
+          "süßigkeiten",
+          "kaffee",
+          "\btee\b",
+          "\bsnacks?\b"
+        ],
+        "category_keywords": [
+          "baby food",
+          "beverages",
+          "gourmet food",
+          "grocery",
+          "health & household",
+          "hunde futter",
+          "katzenfutter",
+          "lebensmittel",
+          "nahrungsergänzung",
+          "pet food",
+          "snacks",
+          "supplements",
+          "süßigkeiten",
+          "tierfutter"
+        ]
+      }
+    }
+  },
+  "opportunity_group_rules": {
+    "schema_version": "opportunity-group-rules-v1",
+    "title_similarity_threshold": 0.55,
+    "fallback_same_leaf_similarity": true,
+    "families": [
+      {
+        "id": "rhinestone_kit",
+        "label": "水钻套装",
+        "priority": 10,
+        "include": "\\b(?:rhinestones?|bedazzl\\w*|jelly\\s+gems?)\\b",
+        "exclude": "",
+        "leaf_node_ids": [
+          "17269957011",
+          "12896171"
+        ]
+      },
+      {
+        "id": "grill_basket",
+        "label": "烧烤笼",
+        "priority": 15,
+        "include": "\\bgrill\\s+basket\\b",
+        "exclude": "",
+        "leaf_node_ids": [
+          "3742141"
+        ]
+      },
+      {
+        "id": "diamond_painting_kit",
+        "label": "钻石画套装",
+        "priority": 20,
+        "include": "\\bdiamond\\s+(?:painting|art)\\b|\\bgem\\s+art\\b",
+        "exclude": "rhinestone|bedazzl",
+        "leaf_node_ids": [
+          "23542712011"
+        ]
+      },
+      {
+        "id": "marker_brush_kit",
+        "label": "马克笔与画笔套装",
+        "priority": 30,
+        "include": "\\bmarkers?\\b|\\bpaint\\s+pens?\\b|\\bwatercolor\\s+(?:kit|set)\\b|\\bbrush\\s*(?:&|and)\\s*sketchbook\\b",
+        "exclude": "",
+        "leaf_node_ids": [
+          "8090764011",
+          "12896731",
+          "8090734011",
+          "262672011"
+        ]
+      },
+      {
+        "id": "sticker_journal_kit",
+        "label": "贴纸手账",
+        "priority": 40,
+        "include": "\\bstickers?\\b|\\bscrapbook\\w*\\b|\\bjunk\\s+journal\\w*\\b|\\bjournaling\\b",
+        "exclude": "",
+        "leaf_node_ids": [
+          "166064011",
+          "262678011"
+        ]
+      },
+      {
+        "id": "pet_chew_toy",
+        "label": "宠物磨牙咬胶",
+        "priority": 50,
+        "include": "\\b(?:chew|teether|teething|squeak)\\w*\\b|\\b(?:dog|cat|puppy)\\s+(?:toy|toys)\\b",
+        "exclude": "",
+        "leaf_node_ids": []
+      },
+      {
+        "id": "pet_bowl_mat",
+        "label": "宠物碗垫",
+        "priority": 60,
+        "include": "\\b(?:pet|dog|cat)\\s+(?:bowl|feeder|placemat|mat)\\b|\\bslow\\s+feeder\\b|\\blitter\\s+mat\\b",
+        "exclude": "",
+        "leaf_node_ids": []
+      },
+      {
+        "id": "pet_bed_mat",
+        "label": "宠物窝垫",
+        "priority": 65,
+        "include": "hundebett|hundematte|katzenbett|katzenmatte|hundekissen|katzensofa|katzenliege|katzenkorb|kuschelkissen|orthopädisches\\s+hundebett",
+        "exclude": "",
+        "leaf_node_ids": [
+          "13357971031",
+          "13357918031",
+          "470722031"
+        ]
+      },
+      {
+        "id": "cat_house",
+        "label": "宠物窝屋",
+        "priority": 70,
+        "include": "katzenhaus|katzenhöhle|katzenhütte",
+        "exclude": "",
+        "leaf_node_ids": [
+          "470797031"
+        ]
+      },
+      {
+        "id": "pet_carrier_bag",
+        "label": "宠物出行包",
+        "priority": 75,
+        "include": "transporttasche|hundetasche|hundetragetasche|hundetransportbox",
+        "exclude": "",
+        "leaf_node_ids": [
+          "13357976031"
+        ]
+      },
+      {
+        "id": "aquarium_plant_kit",
+        "label": "水族水草套装",
+        "priority": 80,
+        "include": "aquarium\\s+pflanzen|aquarium\\s+plants?|anubias|javafarn",
+        "exclude": "",
+        "leaf_node_ids": [
+          "2497147031"
+        ]
+      },
+      {
+        "id": "3d_printer_filament",
+        "label": "3D打印PLA耗材",
+        "priority": 25,
+        "include": "\\b3d\\s+printer\\s+filament\\b|\\bpla(?:\\+)?\\s*[\\d.]*\\b.*\\bfilament\\b|\\bfilament\\b.*\\bpla\\b",
+        "exclude": "bulb|light|lamp",
+        "leaf_node_ids": [
+          "6066129011"
+        ],
+        "group_summary_cn": "两款 3D 打印 PLA/PLA+ 多色套装：ELEGOO 四色 4KG $41.36 月销 4.25 万、SUNLU PLA+2.0 八色装 $55.99 月销 8.35 万，同为 Go 83+ 低评高销窗口；共同差评是批次质量不稳、包装落差和易断拉丝，改款抓真空防潮+逐卷质检+断料包赔，多色按入门/进阶两档站住不同价格带。",
+        "styles": {
+          "B0DNDQ4JFD": {
+            "label": "四色4KG",
+            "diff": "4 色 × 1KG 基础色组合（黑/白/深蓝/正红），入门刚需价"
+          },
+          "B0DJ88D6G1": {
+            "label": "八色装",
+            "diff": "8 色多色套装 · PLA+ 2.0 加韧配方，进阶高阶款"
+          }
+        }
+      },
+      {
+        "id": "canvas_yarn_bag",
+        "label": "可定制帆布毛线/钩针包",
+        "priority": 45,
+        "include": "\\b(?:canvas\\s+)?yarn\\s+(?:storage\\s+)?bag\\b|\\bpersonalized\\s+crochet\\s+bag\\b|\\bcrochet\\s+(?:yarn\\s+)?bag\\b.*\\b(?:canvas|yarn|personalized)\\b",
+        "exclude": "bulb|light|lamp",
+        "leaf_node_ids": [
+          "262671011"
+        ],
+        "group_summary_cn": "两款同功能可定制姓名帆布毛线/钩针收纳包（同叶 262671011）：YSDZDM 皮标款 $29.99 月销 4210、KAINSY 刺绣款 $35.99 月销 7703（4.8★ 仅 42 评，2026-11 新上架待深挖）；外观只是皮革姓名标牌 vs 姓名刺绣两种工艺，用户选购动机完全一致——装毛线钩针+送妈妈/奶奶生日礼物，合并线索比较，改款抓大容量+内袋分格+出线孔+定制礼盒。",
+        "styles": {
+          "B0H7HF3X72": {
+            "label": "皮标款",
+            "diff": "皮革姓名标牌（Leather Patch）"
+          },
+          "B0HQDNGXSK": {
+            "label": "刺绣款",
+            "diff": "姓名刺绣工艺（Embroidery）"
+          }
+        }
+      }
+    ]
+  }
+}

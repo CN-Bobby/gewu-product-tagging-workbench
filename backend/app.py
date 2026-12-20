@@ -20,6 +20,10 @@ from . import amazon_scraper
 from .amazon_reviews import service as amazon_reviews
 from .amazon_voc.router import router as amazon_voc_router, recover as amazon_voc_recover, stop_all as amazon_voc_stop_all
 from .product_archive import router as product_archive_router
+from .selection_radar.router import router as selection_radar_router
+from .selection_radar import cruise as selection_radar_cruise
+from .rank_monitor.router import router as rank_monitor_router
+from .rank_monitor import service as rank_monitor_service
 from .amazon_scraper_http import (AmazonRequestBodyTooLarge, InvalidAmazonContentLength,
                                   buffer_amazon_request_body)
 from .xunlongjue import router as xunlongjue_router, home_summary as xunlongjue_home_summary
@@ -45,6 +49,8 @@ async def lifespan(app):
         agent_application.start()
         jobs.recover();batch.recover();keyword_registry.recover();amazon_scraper.recover()
         amazon_reviews.recover();amazon_voc_recover();xunlongjue_start();xunlongjue_recover()
+    selection_radar_cruise.start()
+    rank_monitor_service.start_scheduler()
     with Session() as s:ids=list(s.scalars(select(Dataset.id)))
     for did in ids:draft.migrate(did)
     yield
@@ -59,12 +65,16 @@ async def lifespan(app):
     amazon_reviews.stop_all()
     amazon_voc_stop_all()
     xunlongjue_stop_all()
+    selection_radar_cruise.stop_all()
+    rank_monitor_service.stop_scheduler()
     from .runtime_isolation import clear_ephemeral_credentials
     clear_ephemeral_credentials()
 
 app=FastAPI(title='商品特征工程工作台',version=VERSION,lifespan=lifespan)
 app.include_router(amazon_voc_router)
 app.include_router(product_archive_router)
+app.include_router(selection_radar_router)
+app.include_router(rank_monitor_router)
 
 def _external_service_for_request(method: str, path: str, body: bytes = b'') -> str | None:
     """Classify writes that may start a paid or external task; previews and cancellation stay local."""
@@ -93,6 +103,12 @@ def _external_service_for_request(method: str, path: str, body: bytes = b'') -> 
     if path.startswith('/api/xunlongjue/'):
         if path.endswith(('/runs', '/runs/bulk')) or path.endswith('/resume'):
             return 'sorftime_mcp_and_model'
+    if path.startswith('/api/selection-radar/cruise/run/'):
+        mode = path.rsplit('/', 1)[-1]
+        if mode in ('weekly-scan', 'daily-enrich'):
+            return 'sorftime_mcp_and_model'
+    if path in ('/api/rank-monitor/boards/add', '/api/rank-monitor/boards/collect'):
+        return 'mcp'
     if path.startswith('/api/drafts/'):
         if path.endswith('/knowledge'):
             return 'external_research'
@@ -357,6 +373,30 @@ def settings_brightdata_save(body:dict):
 def settings_brightdata_clear():
     from .amazon_reviews import brightdata_settings
     return brightdata_settings.clear_key()
+
+@app.get('/api/settings/workbench')
+def settings_workbench():
+    from . import workbench_config
+    return {'data_dir':workbench_config.data_dir_status(str(STORAGE)),
+            'agent':harness.presence()}
+
+@app.put('/api/settings/workbench/data-dir')
+def settings_workbench_data_dir(body:dict):
+    from . import workbench_config
+    try:
+        status=workbench_config.save_data_dir((body or {}).get('data_dir'))
+    except ValueError as exc:
+        raise HTTPException(status_code=400,detail=str(exc)) from None
+    return {'data_dir':workbench_config.data_dir_status(str(STORAGE)),'agent':harness.presence(),
+            'restart_script':str(ROOT/'scripts'/'local-dev.ps1')}
+
+@app.put('/api/settings/workbench/reasonix')
+def settings_workbench_reasonix(body:dict):
+    from . import workbench_config
+    try:
+        return workbench_config.save_reasonix_exe((body or {}).get('path'))
+    except ValueError as exc:
+        raise HTTPException(status_code=400,detail=str(exc)) from None
 
 @app.post('/api/settings/models/{provider}/credentials/{credential_id}/{action}')
 def settings_credential_action(provider:str,credential_id:str,action:str):return model_settings.credential_action(provider,credential_id,action)

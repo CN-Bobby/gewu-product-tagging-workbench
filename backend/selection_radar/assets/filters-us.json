@@ -1,0 +1,527 @@
+{
+  "schema_version": "haul-filters-v1",
+  "description": "V3 商业化可切入闸门：品牌/IP/版权游戏/礼品卡/亚马逊自营与超头部成熟壁垒排除表（US 站）。规则只用于把不适合中小卖家切入的候选移入 excluded_giants 分桶并保留可审计原因。 V4：吸收审图实测反雷区红线（护肤涂抹/EPA驱虫/110V强电/高自营与FBA重货/低分惨案/名人脉冲），红线类进 excluded_redlines 审计桶。",
+  "sweet_spot_price": {
+    "min": 18.0,
+    "max": 85.0
+  },
+  "review_pain": {
+    "rating_gap_max": 4.4,
+    "rating_no_gap_min": 4.7
+  },
+  "scoring_weights": {
+    "demand": 0.2,
+    "newness_growth": 0.1,
+    "price_sweet_spot": 0.15,
+    "review_opportunity": 0.2,
+    "market_structure": 0.2,
+    "cross_route": 0.15
+  },
+  "brand_rules": [
+    {
+      "id": "global_super_brand",
+      "match": "word",
+      "reason": "国际超级大牌/上市集团品牌，中小卖家难以正面切入",
+      "patterns": [
+        "nike",
+        "adidas",
+        "under armour",
+        "puma",
+        "new balance",
+        "columbia",
+        "the north face",
+        "patagonia",
+        "carhartt",
+        "crocs",
+        "skechers",
+        "lego",
+        "disney",
+        "marvel",
+        "star wars",
+        "nintendo",
+        "playstation",
+        "xbox",
+        "microsoft",
+        "sony",
+        "apple",
+        "samsung",
+        "google",
+        "dyson",
+        "ninja",
+        "shark",
+        "vitamix",
+        "breville",
+        "kitchenaid",
+        "cuisinart",
+        "instant pot",
+        "keurig",
+        "nespresso",
+        "weber",
+        "traeger",
+        "blackstone",
+        "oxo",
+        "rubbermaid",
+        "3m",
+        "scotch",
+        "sharpie",
+        "post-it",
+        "hp",
+        "hp papers",
+        "avery",
+        "staples",
+        "gillette",
+        "dove",
+        "nivea",
+        "l'oreal",
+        "loreal",
+        "maybelline",
+        "neutrogena",
+        "cerave",
+        "cetaphil",
+        "olaplex",
+        "the ordinary",
+        "aveeno",
+        "pantene",
+        "old spice",
+        "axe",
+        "degree",
+        "secret",
+        "always",
+        "tampax",
+        "kotex",
+        "huggies",
+        "pampers",
+        "febreze",
+        "swiffer",
+        "mr. clean",
+        "dawn",
+        "tide",
+        "gain",
+        "bounce",
+        "downy",
+        "cascade",
+        "finish",
+        "clorox",
+        "lysol",
+        "glad",
+        "hefty",
+        "ziploc",
+        "duracell",
+        "energizer",
+        "oral-b",
+        "crest",
+        "colgate",
+        "purina",
+        "fancy feast",
+        "temptations",
+        "fresh step",
+        "burt's bees",
+        "eos",
+        "play-doh",
+        "hasbro",
+        "mattel",
+        "fisher-price",
+        "barbie",
+        "hot wheels",
+        "ring",
+        "zevo"
+      ]
+    },
+    {
+      "id": "drinkware_outdoor_giant",
+      "match": "word",
+      "reason": "水杯/户外头部品牌（Stanley/HydroJug/Owala/YETI 等），品牌壁垒与流量壁垒极高",
+      "patterns": [
+        "stanley",
+        "hydrojug",
+        "owala",
+        "yeti",
+        "hydro flask",
+        "simple modern",
+        "thermos",
+        "contigo",
+        "iron flask",
+        "takeya"
+      ]
+    },
+    {
+      "id": "amazon_self_operated",
+      "match": "word",
+      "reason": "亚马逊自营/自有品牌",
+      "patterns": [
+        "amazon",
+        "amazon basics",
+        "amazon essentials",
+        "amazon fresh",
+        "amazon collection"
+      ]
+    }
+  ],
+  "title_rules": [
+    {
+      "id": "licensed_game_ip",
+      "match": "regex",
+      "reason": "版权游戏/强 IP 周边，授权与版权壁垒不适合中小卖家",
+      "patterns": [
+        "\\bnba\\s*2k\\d*\\b",
+        "\\bplaystation\\b",
+        "\\bps5\\b",
+        "\\bps4\\b",
+        "\\bxbox\\b",
+        "\\bnintendo\\b",
+        "\\bmarvel\\b",
+        "\\bdisney\\b",
+        "\\blego\\b",
+        "\\bstar\\s*wars\\b",
+        "\\bpok[eé]mon\\b",
+        "\\bcall\\s+of\\s+duty\\b",
+        "\\bfortnite\\b",
+        "\\bminecraft\\b",
+        "\\broblox\\b",
+        "\\bsquishmallows?\\b",
+        "\\bharry\\s+potter\\b",
+        "\\bstranger\\s+things\\b",
+        "\\bbarbie\\b",
+        "\\bhot\\s+wheels\\b",
+        "\\bmagic:\\s*the\\s+gathering\\b",
+        "\\byu-?gi-?oh\\b",
+        "\\bmonopoly\\s+board\\b"
+      ]
+    },
+    {
+      "id": "gift_card_digital",
+      "match": "regex",
+      "reason": "礼品卡/数字兑换码/纯数字商品，非实物可切入款式",
+      "patterns": [
+        "\\bgift\\s*cards?\\b",
+        "\\be-?gift\\b",
+        "\\bdigital\\s+(code|download|copy)\\b",
+        "\\bdownload\\s+code\\b",
+        "\\bactivation\\s+code\\b",
+        "\\bredeem\\s+code\\b"
+      ]
+    },
+    {
+      "id": "amazon_basics_title",
+      "match": "word",
+      "reason": "亚马逊自营品牌（标题命中）",
+      "patterns": [
+        "amazon basics",
+        "amazon essentials"
+      ]
+    }
+  ],
+  "category_rules": [
+    {
+      "id": "gift_card_or_digital_category",
+      "match": "word",
+      "reason": "礼品卡/数字商品/软件类目",
+      "patterns": [
+        "gift cards",
+        "digital games",
+        "software",
+        "video games"
+      ]
+    }
+  ],
+  "maturity_rules": [
+    {
+      "id": "ultra_low_price_red_ocean",
+      "applies_to": [
+        "product",
+        "market"
+      ],
+      "any": [
+        {
+          "field": "price",
+          "op": "lt",
+          "value": 15.0
+        }
+      ],
+      "reason": "单价 < $15 超低价红海，中小卖家毛利与广告空间不足"
+    },
+    {
+      "id": "high_review_moat",
+      "applies_to": [
+        "product"
+      ],
+      "all": [
+        {
+          "field": "rating_count",
+          "op": "gt",
+          "value": 5000
+        },
+        {
+          "field": "ratings",
+          "op": "gte",
+          "value": 4.4
+        }
+      ],
+      "reason": "评论数 > 5000 且评分 ≥ 4.4 的超头部成熟评论壁垒"
+    },
+    {
+      "id": "market_monopoly",
+      "applies_to": [
+        "market"
+      ],
+      "all": [
+        {
+          "field": "top10ProductCrn",
+          "op": "gt",
+          "value": 0.65
+        }
+      ],
+      "reason": "叶市场 top10 商品集中度 > 0.65（巨头垄断）"
+    }
+  ],
+  "blue_ocean_low_review": {
+    "reviews_max": 1000,
+    "new_listing_days_max": 365,
+    "new_reviews_max": 1500,
+    "applies_to": [
+      "product"
+    ],
+    "note": "低评蓝海起量榜硬约束：reviews<=1000 或（上架<=365天 且 reviews<=1500），客单价必须在 sweet_spot_price 区间，且通过品牌/IP/巨头/自营闸门"
+  },
+  "pain_point_disruption": {
+    "reviews_min_exclusive": 1000,
+    "rating_max": 4.3,
+    "applies_to": [
+      "product",
+      "market"
+    ],
+    "market_metric_note": "市场候选使用 statistics_snapshot.avgRatings/avgRating（样本均值），不是单个 Listing 评论数，输出中会标注来源"
+  },
+  "redline_rules": {
+    "description": "V4 反雷区红线（来源：live-us-10cats-run01/RouteD-10大泛类目终审线索包.md 审图实测 18 张主图 + 双 MCP 真数）。命中者进入 excluded_redlines，不参与任何榜单且不悄悄丢弃。 V4.2 新增永久硬红线 battery_or_circuitry_excluded：带电池/带电路/电子电动类单品一律排除。",
+    "text_rules": [
+      {
+        "id": "battery_or_circuitry_excluded",
+        "scope": [
+          "title",
+          "category_path"
+        ],
+        "match": "regex",
+        "reason": "老板永久硬红线：带电池/锂电/充电/USB/Type-C/LED/灯具/电热/电动/马达/电子数显/蓝牙/WiFi/传感器/无线充电/电路类单品一律排除（只做纯物理/纯机械/零电池零电路；词边界避免误杀 lightweight/delight/highlight 等）",
+        "patterns": [
+          "\\bbattery\\b",
+          "\\bbatteries\\b",
+          "\\brechargeable\\b",
+          "\\blithium\\b",
+          "\\bli-?ion\\b",
+          "\\balkaline\\b",
+          "\\bpower[\\s-]*bank\\b",
+          "\\bchargers?\\b",
+          "\\bcharging\\b",
+          "\\bpowered\\b",
+          "\\bpower\\s+(strip|supply|adapter|cord|bank)\\b",
+          "\\bplug[\\s-]*in\\b",
+          "\\bcorded\\b",
+          "\\bcordless\\b",
+          "\\bpower\\s+tools?\\b",
+          "\\busb\\b",
+          "\\busb-?c\\b",
+          "\\btype[\\s-]*c\\b",
+          "\\bled\\b",
+          "\\blcd\\b",
+          "\\boled\\b",
+          "\\blamps?\\b",
+          "\\bheadlamps?\\b",
+          "\\bflashlights?\\b",
+          "\\blanterns?\\b",
+          "\\blights?\\b",
+          "\\bbulbs?\\b",
+          "\\bstring\\s+lights?\\b",
+          "\\blighting\\b",
+          "\\bceiling\\s+fans?\\b",
+          "\\belectric(?:al)?\\b",
+          "\\belectronic\\b",
+          "\\belectronics\\b",
+          "\\bappliances?\\b",
+          "\\bdigital\\b",
+          "\\bmotors?\\b",
+          "\\bmotorized\\b",
+          "\\bbluetooth\\b",
+          "\\bwi-?fi\\b",
+          "\\bwireless\\b",
+          "\\bsensors?\\b",
+          "\\bremote[\\s-]*control(?:led)?\\b",
+          "\\bsolar\\s+(light|panel|powered|charger)s?\\b",
+          "\\bheated\\b",
+          "\\bheater\\b",
+          "\\bheating\\s+(pad|mat|blanket|element|plate)\\b",
+          "\\bwarming\\s+(mat|pad|tray|plate|blanket)\\b",
+          "\\bengraving\\s+pens?\\b",
+          "\\binflat(?:or|er)s?\\b",
+          "\\bhand\\s+warmers?\\b",
+          "\\bthermometers?\\b",
+          "\\bsmart\\b",
+          "\\bapp[\\s-]*controlled\\b",
+          "\\bsmartphone\\s+controlled\\b",
+          "\\bvoice\\s+control(?:led)?\\b",
+          "\\bspeakers?\\b",
+          "\\bheadphones?\\b",
+          "\\bearbuds?\\b",
+          "\\bprojector\\b",
+          "\\bhumidifier\\b",
+          "\\bcircuit(?:ry)?\\b",
+          "\\bpcb\\b",
+          "\\bmicrochips?\\b",
+          "\\btransistors?\\b",
+          "\\bwiring\\b",
+          "\\bultrasonic\\b",
+          "\\bultra\\s+sonic\\b",
+          "\\bpiezo(?:electric)?\\b",
+          "\\bvibrat(?:or|ing|ion)\\b",
+          "\\bmotion\\s+(?:sensor|activated)\\b",
+          "\\bauto(?:matic)?\\s+(?:fan|timer|dispenser)s?\\b",
+          "\\btouchscreen\\b",
+          "\\b3d\\s+printers?(?!\\s+filament)\\b",
+          "\\brobotic\\s+vacuums?\\b",
+          "\\bvacuums?\\b",
+          "\\btreadmills?\\b",
+          "\\bsewing\\s+machines?\\b",
+          "\\bgenerators?\\b"
+        ]
+      },
+      {
+        "id": "redline_compliance_topical_skincare",
+        "scope": [
+          "title",
+          "category_path"
+        ],
+        "match": "regex",
+        "reason": "护肤涂抹/眼周贴敷/FDA-MoCRA 功效合规红线（审图实测：grace & stella Eye Patches 等；Beauty 仅允许非涂抹工具件）",
+        "patterns": [
+          "\\beye\\s+patches?\\b",
+          "\\bskin\\s*care\\b",
+          "\\bwrinkle\\s+(pads?|patches?|cream|serum)\\b",
+          "\\b(facial|face|eye|neck|skin|body)\\s+(cream|serum|mask|masks|balm|lotion|toner|cleanser|moisturi[sz]er|sunscreen|scrub|oil)\\b",
+          "\\bserum\\b",
+          "\\bmoisturi[sz]er\\b",
+          "\\btoner\\s+pads?\\b",
+          "\\bfacial\\s+cleanser\\b",
+          "\\bsunscreen\\b",
+          "\\banti-?aging\\b",
+          "\\bacne\\b",
+          "\\bpimple\\b",
+          "\\blotion\\b",
+          "\\bbody\\s+wash\\b",
+          "\\bshampoo\\b",
+          "\\bconditioner\\b",
+          "\\blip\\s+balm\\b",
+          "\\bcleansing\\s+oil\\b"
+        ]
+      },
+      {
+        "id": "redline_compliance_epa_pesticide",
+        "scope": [
+          "title",
+          "category_path"
+        ],
+        "match": "regex",
+        "reason": "EPA/FIFRA 驱虫农药强合规红线（审图实测：SoFyre Rodent Repellent 3.2★、Grandpa Gus's 驱鼠包等）",
+        "patterns": [
+          "\\bpest\\s+control\\b",
+          "\\brepell?ent\\b",
+          "\\brodent\\b",
+          "\\bmouse\\s+repellent\\b",
+          "\\brat\\s+(trap|bait|poison)\\b",
+          "\\bbait\\s+stations?\\b",
+          "\\binsecticide\\b",
+          "\\bpesticide\\b",
+          "\\bflea\\s+(and|&)\\s+tick\\b",
+          "\\bbug\\s+spray\\b",
+          "\\binsect\\s+(trap|killer|repellent)\\b",
+          "\\bant\\s+(killer|traps?|bait)\\b",
+          "\\bmosquito\\s+(repellent|trap|killer)\\b",
+          "\\bweed\\s+killer\\b"
+        ]
+      },
+      {
+        "id": "redline_compliance_110v_high_voltage_appliance",
+        "scope": [
+          "title",
+          "category_path"
+        ],
+        "match": "regex",
+        "reason": "110V 强电/UL 认证厨电与电热电器红线（审图实测：bella 2-Slice Slim Toaster 自营 80.99% + 110V 强电；Ember Mug 3 电热智能杯）",
+        "patterns": [
+          "\\btoasters?\\b",
+          "\\btoaster\\s+ovens?\\b",
+          "\\bcoffee\\s+(maker|machine)s?\\b",
+          "\\bespresso\\s+(machine|maker)s?\\b",
+          "\\bblenders?\\b",
+          "\\bair\\s+fryers?\\b",
+          "\\bslow\\s+cookers?\\b",
+          "\\bpressure\\s+cookers?\\b",
+          "\\brice\\s+cookers?\\b",
+          "\\bfood\\s+processors?\\b",
+          "\\bwaffle\\s+makers?\\b",
+          "\\belectric\\s+kettles?\\b",
+          "\\binduction\\s+cooktops?\\b",
+          "\\belectric\\s+(griddle|skillet|hot\\s+plate|fryer)s?\\b",
+          "\\bmicrowave\\s+ovens?\\b",
+          "\\bheated\\s+(coffee\\s+)?(mug|cup)s?\\b",
+          "\\bsmart\\s+(coffee\\s+)?(mug|cup)s?\\b",
+          "\\btemperature[\\s-]*control\\s+(coffee\\s+)?(mug|cup)s?\\b",
+          "\\bself[\\s-]*heating\\s+(mug|cup)\\b"
+        ]
+      },
+      {
+        "id": "redline_celebrity_pulse_brand",
+        "scope": [
+          "title",
+          "brand"
+        ],
+        "match": "regex",
+        "reason": "名人背书/单品牌脉冲爆品（审图终审复核：Boxbollen 63% 单品牌垄断 + 458:1 圣诞脉冲 + Jon Jones 背书）",
+        "patterns": [
+          "\\bboxbollen\\b",
+          "\\bcelebrity[\\s-]*endorsed\\b"
+        ]
+      }
+    ],
+    "metric_rules": [
+      {
+        "id": "redline_low_rating_dead_reputation",
+        "applies_to": [
+          "product",
+          "market"
+        ],
+        "reason": "评分 < 3.8 属于口碑已死而非可改良痛点（黄金痛点挖矿区为 4.0–4.5★；审图实测 SoFyre 3.2★）",
+        "all": [
+          {
+            "field": "candidate_rating",
+            "op": "lt",
+            "value": 3.8
+          }
+        ]
+      },
+      {
+        "id": "redline_high_self_operated_or_fba_heavy",
+        "applies_to": [
+          "product"
+        ],
+        "reason": "亚马逊自营霸榜（buybox_seller=Amazon / 自营份额>50%）或 FBA 配送费占售价 > 30% 的重货高自营红线（审图实测 Bella 自营 80.99%、FBA 34.4%）",
+        "any": [
+          {
+            "field": "buybox_seller",
+            "op": "iequals",
+            "value": "Amazon"
+          },
+          {
+            "field": "fba_fee_ratio",
+            "op": "gt",
+            "value": 0.3
+          },
+          {
+            "field": "amazon_owned_sales_volume_share",
+            "op": "gt",
+            "value": 0.5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -16,7 +16,7 @@ const navigation=source('workbenchNavigation.jsx');
 test('main navigation follows the approved workflow without duplicate project or usage buttons',()=>{
   const itemList=navigation.split('export const MAIN_NAV_ITEMS = [')[1].split('];')[0];
   const labels=[...itemList.matchAll(/label: '([^']+)'/g)].map(match=>match[1]);
-  assert.deepEqual(labels,['总览','商品打标','选品档案','关键词调研','Amazon 评论 + VOC','Amazon 图片采集','寻龙诀','总设置']);
+  assert.deepEqual(labels,['总览','商品打标','选品档案','关键词调研','Amazon 评论 + VOC','Amazon 图片采集','寻龙诀','选品雷达','榜单监控','总设置']);
   assert.ok(!itemList.includes('项目资料')&&!itemList.includes('用量统计'));
   assert.ok(navigation.includes('{MAIN_NAV_ITEMS.map(navButton)}'));
   assert.ok(!navigation.includes('navButton(PROJECT_ITEM)'),'project library stays in the project sidebar');

@@ -15,6 +15,9 @@ test('new, history and task deep links are distinct and decode once',()=>{
   assert.equal(parseWorkbenchRoute('#/projects/a/folders/reviews').folderKind,'reviews');
   assert.equal(parseWorkbenchRoute('#/product-archive/a/samples').archiveView,'samples');
   assert.equal(parseWorkbenchRoute('#/settings/sorftime').section,'sorftime');
+  assert.equal(parseWorkbenchRoute('#/selection-radar').page,'selection-radar');
+  assert.equal(parseWorkbenchRoute('#/selection-radar/all').tab,'all');
+  assert.equal(parseWorkbenchRoute('#/rank-monitor').page,'rank-monitor');
   assert.equal(parseWorkbenchRoute('#/broken').page,'home');
 });
 test('polling refreshes the first page without dropping loaded history',()=>{

@@ -21,9 +21,16 @@ VISION_MODEL='deepseek/deepseek-flash'
 # into the generated configuration instead of inheriting the vendor default.
 MCP_CALL_TIMEOUT_SECONDS=int(os.environ.get('TAG_MCP_CALL_TIMEOUT_SECONDS') or 300)
 
-def executable():
+def _find_executable():
+    """Return the Reasonix binary path or None. Never raises: the workbench runs without it."""
     configured=os.environ.get('REASONIX_EXE')
     if configured and Path(configured).is_file():return configured
+    try:
+        from . import workbench_config
+        user_value=workbench_config.configured_reasonix_exe()
+        if user_value and Path(user_value).is_file():return user_value
+    except Exception:
+        pass
     bundled=ROOT/'reasonix'/'reasonix.exe'
     if bundled.is_file():return str(bundled)
     direct=shutil.which('reasonix.exe')
@@ -34,7 +41,30 @@ def executable():
         candidates=list(folder.glob('node_modules/**/@reasonix/cli-win32-x64/bin/reasonix.exe'))
         if candidates:return str(candidates[0])
         if Path(cmd).suffix not in ('.cmd','.ps1'):return cmd
-    raise RuntimeError('未找到 Reasonix 原生程序，请设置 REASONIX_EXE')
+    return None
+
+
+def executable():
+    found=_find_executable()
+    if not found:
+        raise RuntimeError('未找到 Reasonix 原生程序。Agent 会话需要它；可在总设置中指定 Reasonix 程序路径后重试')
+    return found
+
+
+def agent_available() -> bool:
+    try:
+        return bool(_find_executable())
+    except Exception:
+        return False
+
+
+def presence() -> dict:
+    """Presence-only summary for the settings page; never runs the binary."""
+    try:
+        found=_find_executable()
+    except Exception:
+        found=None
+    return {'available': bool(found), 'path': str(found) if found else ''}
 
 LEGACY_SYSTEM='''你是商品特征工程工作台的 Reasonix Agent。使用中文与产品经理协作。
 你只使用当前 product_workbench MCP 工具，不能写代码、执行 shell、调用其他 MCP 或子 Agent。

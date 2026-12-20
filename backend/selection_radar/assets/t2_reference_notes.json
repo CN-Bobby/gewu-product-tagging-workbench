@@ -1,0 +1,138 @@
+{
+  "schema_version": "selection-review-reference-notes-v1",
+  "source_report": "K:/Aion干活的地方/03-亚马逊选品自动化/03-实战测试与海选线索/live-us-14cats-run01/RouteD-14类目V4低评蓝海终审线索包.md",
+  "note": "以下 6 条为 03 项目《V4 低评蓝海终审线索包》对 enrich_top6 的人工终审参考结论，仅作审阅参考，不代表最终拍板；拍板以你在工具中的标记为准。",
+  "notes": [
+    {
+      "asin": "B0GYDSN3FK",
+      "decision": "Go",
+      "headline": "V4 第一王炸：换掉“大麻味”胶水 + 真粉金礼盒",
+      "summary": "60 色水钻贴钻 DIY 套装；叶子 Top100 月销 $11.57M，Amazon 自营 0.0%，0-200 评新品吃 16.06% 份额；平台后空间 $23.47（73.4%）。",
+      "pain_points": [
+        "14/20 条差评齐声痛骂廉价 B-7000 胶水/树脂钻有刺鼻大麻/臭鼬味（Weed/Skunk），致头痛，甚至有孩子带去学校差点被报警",
+        "主图展示粉色礼盒，到手却是廉价透明塑料盒，包装落差大",
+        "胶水破损漏液、运输撒钻混色、缺件",
+        "真实 JTBD：六年级女儿拿来给 Owala 水杯贴钻；6 个完整月淡季稳定 15,817–43,716 件/月，峰谷比 4.0:1"
+      ],
+      "differentiation": "换无味环保快干饰品胶（配 ASTM D-4236 / SDS 无毒无刺鼻异味报告 + 独立防漏铝箔袋）；升级独立卡扣防串格收纳盒 + 真硬质粉金礼盒；第 2 张主图直打 “ZERO ODOR · NO SKUNK/CHEMICAL SMELL”，配水杯/手机壳/化妆镜贴钻实拍；标 Ages 12+ 避开低龄玩具 CPC。",
+      "risks": [
+        "主图 02.jpg 背景球鞋含疑似耐克钩子 Logo，严禁模仿，避免 IP 侵权",
+        "需准备无味/无毒检测报告与 SDS；Ages 12+ 表述需与包装一致"
+      ],
+      "caveats": [
+        "平台后空间为 Sorftime product_detail.profit，未扣 1688 采购、头程与 PPC 广告",
+        "负评仅第 1 页抽样（20/48 条）"
+      ],
+      "source": "终审线索包 · V4 终审卡 #1"
+    },
+    {
+      "asin": "B0H6F7Q1R3",
+      "decision": "Go",
+      "headline": "轻资产黑马：100% 原创非 AI 手绘 + 防弯收纳",
+      "summary": "复古手账贴纸拼贴礼盒；Top100 月销 $1.53M，Amazon 自营仅 0.21%，Top3 品牌 28.79%，0-200 评新品吃 35.08%；2 月预测 +23.82%；纯纸品 422g，零认证零电池。",
+      "pain_points": [
+        "2/6 条负评明确吐槽使用廉价 AI 生图（“made using Ai art”“beware the AI stickers”）",
+        "漏装：盒标含 20 张花纹纸，实际一张没有",
+        "贴纸/纸片折角翘边、粘性差（“stickers that do not stick well”）",
+        "套装内不含手账本（03.jpg 小字 *Works with any journal 才露出）"
+      ],
+      "differentiation": "主打 100% 真人原创插画（Zero AI Art）+ 可商用版权；硬质分区风琴收纳盒 + 护角衬板防折角漏件；升级高粘防水 PET/和纸贴纸；推 “$19.99 补充包 + $26.99 含精装厚纸手账本全套” 变体矩阵。",
+      "risks": [
+        "负评 total=6 样本量小（仅第 1 页），痛点方向需扩样复核",
+        "完整正值月仅 4 个（上架 174 天），需留意淡旺季备货节奏",
+        "原创插画版权链条与作者授权需可审计"
+      ],
+      "caveats": [
+        "Sorftime product_detail 返回 platform_fee=0.0、profit=15.82 未扣 15% 佣金；终审报告按 15% 佣金 $3.00 保守还原为 $12.82（64.2%）"
+      ],
+      "source": "终审线索包 · V4 终审卡 #2"
+    },
+    {
+      "asin": "B0H4JJ9FKT",
+      "decision": "Watch",
+      "headline": "高客单新爆词，但 10.38% 退货 + 单月脉冲",
+      "summary": "防水蓝牙水波纹淋浴灯；$59.99，FBA $5.74，平台后空间 $42.25（74.14%）；仅 120 评月销约 8,932 件；核心新词 shower lamp 月搜 35.9 万 / ACoS 33.94%。",
+      "pain_points": [
+        "负评仅 1 条：Too expensive for the quality. Speaker sounds horrible（样本严重不足）",
+        "5★ 好评也坦言音箱音质差",
+        "叶子 Projection Effects 退货率高达 10.38%（全场最高）"
+      ],
+      "differentiation": "建议 2027 年 1–2 月复测 shower lamp 词盘留存度与竞品差评；若热度不退，可做“砍掉劣质音箱或升级真 IPX7 磁吸防水遥控 + 真玻璃/光学级纹理罩”的 $39.99–$49.99 改良版。",
+      "risks": [
+        "202608–10 连续 3 月仅卖 5 件/月，202611 骤升至 8,932 件，疑似社媒短时脉冲，无淡季基线",
+        "主图 02.jpg 手机屏 AI 乱码、薄片遥控器不防水、全套未标 IPX 防水等级",
+        "错挂乐器舞台灯小叶子（全叶子仅约 $87.9 万）"
+      ],
+      "caveats": [
+        "月销数据来自候选榜估算（product_detail 月销字段为 -1 无数据）"
+      ],
+      "source": "终审线索包 · V4 终审卡 #3"
+    },
+    {
+      "asin": "B0FG7RQXJ9",
+      "decision": "Watch",
+      "headline": "低垄断大盘，但 110V 强电重货 + 高 ACoS + 缺负评",
+      "summary": "折叠硅胶电热暖菜板；$29.47，FBA $8.24（占售价 28%），平台后空间 51.68%；叶子 Food Warmers 月销 $13.32M、均价 $58.27、转化率 11.0%。",
+      "pain_points": [
+        "负评 total=0：缺差评原声（仅表示供应商无数据，不代表没有差评）",
+        "1,479g 重货 + 110V 高功率强电加热（100°C）",
+        "核心词广告极贵：warming mat for food ACoS 68.91%、food warming mat 77.23%",
+        "峰谷比 37.9:1，淡季 6–8 月仅 817–1,273 件/月，高度依赖感恩节/圣诞"
+      ],
+      "differentiation": "仅建议具备 UL/ETL 强电小家电供应链的团队切入 $49.99–$69.99 均价档、避开 $29.47 内卷；主图 02 测温枪贴倒置中文、03 机翻 “Be harmless”，本土化视觉改造空间大。",
+      "risks": [
+        "需 UL/ETL 认证与桌面防裂/烫伤高责任险",
+        "反查首词 heating pad 为泛词，需再核精准词",
+        "负评样本缺失，痛点需人工补采"
+      ],
+      "caveats": [
+        "不在 shortlist-v4.2 蓝海榜内；该款来自 enrich_top6（V4 终审批次）"
+      ],
+      "source": "终审线索包 · V4 终审卡 #4"
+    },
+    {
+      "asin": "B0GJJHNDRH",
+      "decision": "Watch",
+      "headline": "表面数据极好，但主图实锤专利 + 大咖背书雷",
+      "summary": "点彩冥想迷你画册 3 本装；$19.99，425 评 / 4.7★，月销估算约 9.9 万件；93 条负评痛点清晰；但封面印 PATENT PENDING 与 Melissa & Doug 创始人背书。",
+      "pain_points": [
+        "93 条负评痛点真实：黑纸微字伤眼、马克笔 1 页就干、色码每页乱变、封面贴纸抠烂书皮、浅色盖不住字母",
+        "主图 02.jpg 三本封面全印 PATENT PENDING 与 FLOWART®: DOT-BY-LETTER™",
+        "底部印美国玩具巨头 Melissa & Doug 联合创始人 Melissa Bernstein 背书",
+        "反查词中 lifelines 品牌词独占 4 个大词（合计超 77 万月搜），泛词 dot art for adults ACoS 达 78.6%"
+      ],
+      "differentiation": "只可作为“成人减压涂色 / 无干涸丙烯笔”方向参考，必须彻底避开其 Dot-by-Letter 专利结构与商标。",
+      "risks": [
+        "严禁模仿 Dot-by-Letter 专利结构与 FLOWART 商标",
+        "品牌词流量垄断，泛词广告成本高",
+        "与 V4.2 零电池零电路红线交集：本品为纯纸品，但 IP/专利风险独立存在"
+      ],
+      "caveats": [
+        "负评仅第 1 页抽样（20/93 条）"
+      ],
+      "source": "终审线索包 · V4 终审卡 #5"
+    },
+    {
+      "asin": "B0GZWZH2L8",
+      "decision": "NoGo",
+      "headline": "儿童液体化学玩具：强合规 + 33% 自营 + 极高翻车客诉",
+      "summary": "Taba 捏捏乐儿童 DIY 套装；$25.99，737 评 / 4.2★；叶子 Amazon 自营 33.11%、均评 5,875 条、0-50 评新品仅 0.23%；核心词 squishy ACoS 98.14%。",
+      "pain_points": [
+        "101 条负评中 9 条痛骂 A/B 液体硅胶翻车：30 分钟杯内凝固报废，或 4 天不干黏一手洗不掉",
+        "7 条投诉实物比 iPad 还小，被骂“诈骗”",
+        "主图 01-03.jpg 无视频且把成品拍得极大，放大预期落差",
+        "儿童液体化学玩具：CPC / ASTM F963 / LHAMA 强合规高危"
+      ],
+      "differentiation": "不建议立项。如仍要碰儿童 DIY，须先过 CPC / ASTM F963 / LHAMA 强认证并解决配比稳定性与尺寸预期管理。",
+      "risks": [
+        "儿童液体化学玩具强合规高危（CPC / ASTM F963 / LHAMA）",
+        "Amazon 自营 33.11%，评论壁垒 5,875 均评",
+        "核心词 ACoS 98.14%，极高翻车客诉"
+      ],
+      "caveats": [
+        "虽在 v4.2 蓝海榜排名 #1（按评分模型），但终审人工结论为 NoGo——模型分不等于商业拍板"
+      ],
+      "source": "终审线索包 · V4 终审卡 #6"
+    }
+  ]
+}

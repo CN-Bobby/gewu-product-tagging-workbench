@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊单品利润与备货现金流沙盘</title>
+<style>
+:root{
+  --paper:#f5f1e9;
+  --surface:#fffdf9;
+  --surface-2:#efe9de;
+  --surface-3:#e7dfd1;
+  --ink:#172231;
+  --ink-soft:#3d4a59;
+  --muted:#6d7783;
+  --line:#ddd4c5;
+  --line-strong:#c8bca9;
+  --navy:#14273d;
+  --navy-2:#1d3854;
+  --teal:#156f6b;
+  --teal-soft:#e3f1ef;
+  --good:#157a5b;
+  --good-soft:#e5f4ed;
+  --bad:#bf4630;
+  --bad-soft:#fbe9e4;
+  --warn:#a66a12;
+  --warn-soft:#fbf2df;
+  --accent:#cc6a3d;
+  --shadow:0 1px 2px rgba(20,39,61,.05), 0 10px 28px rgba(20,39,61,.055);
+  --radius:16px;
+  --font-sans:"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --font-display:"Iowan Old Style","Palatino Linotype","Songti SC","SimSun",Georgia,serif;
+  --font-mono:"SFMono-Regular","Consolas","Menlo",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:14px;
+  line-height:1.5;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(21,111,107,.10), transparent 60%),
+    radial-gradient(900px 500px at -5% 20%, rgba(204,106,61,.08), transparent 55%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4{margin:0}
+table{border-collapse:collapse;width:100%}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.eyebrow{
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;
+}
+/* ---------- Top bar ---------- */
+.topbar{
+  max-width:1560px;margin:0 auto;padding:20px 24px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{
+  width:44px;height:44px;border-radius:13px;flex:none;
+  background:linear-gradient(145deg,var(--navy),var(--navy-2));
+  color:#fff;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.02em;
+  box-shadow:0 6px 16px rgba(20,39,61,.22);
+}
+.brand h1{
+  font-family:var(--font-display);
+  font-size:24px;font-weight:700;letter-spacing:.01em;line-height:1.2;
+  margin-top:2px;
+}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  border-radius:10px;
+  padding:8px 12px;
+  font-size:12.5px;font-weight:600;
+  color:var(--ink-soft);
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s ease,border-color .15s ease,transform .1s ease,box-shadow .15s ease;
+  white-space:nowrap;
+}
+.btn:hover{background:#fff;border-color:var(--navy);color:var(--navy)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:var(--navy);border-color:var(--navy);color:#fff;
+  box-shadow:0 4px 12px rgba(20,39,61,.18);
+}
+.btn.primary:hover{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.btn.subtle{background:transparent;border-color:transparent;color:var(--muted);padding:7px 9px}
+.btn.subtle:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.btn.small{padding:5px 9px;font-size:11.5px;border-radius:8px}
+/* ---------- Scenario bar ---------- */
+.scenario-bar{
+  max-width:1560px;margin:0 auto;padding:0 24px 12px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.scenario-tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.scenario-tab{
+  border:1px solid var(--line);
+  background:rgba(255,253,249,.7);
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:12.5px;font-weight:600;color:var(--ink-soft);
+  max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  transition:all .15s ease;
+}
+.scenario-tab:hover{border-color:var(--line-strong);background:var(--surface)}
+.scenario-tab.active{
+  background:var(--ink);color:#fff;border-color:var(--ink);
+  box-shadow:0 4px 12px rgba(23,34,49,.18);
+}
+.scenario-tab.add{border-style:dashed;color:var(--teal);background:transparent}
+.scenario-tab.add:hover{background:var(--teal-soft);border-color:var(--teal)}
+.scenario-actions{display:flex;gap:6px;align-items:center}
+/* ---------- Layout ---------- */
+.layout{
+  max-width:1560px;margin:0 auto;padding:0 24px 40px;
+  display:grid;grid-template-columns:370px minmax(0,1fr);gap:20px;align-items:start;
+}
+.input-panel{
+  position:sticky;top:14px;
+  max-height:calc(100vh - 28px);
+  overflow-y:auto;
+  padding:18px 18px 14px;
+  border-radius:var(--radius);
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  scrollbar-width:thin;
+}
+.input-panel::-webkit-scrollbar{width:8px}
+.input-panel::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;border:2px solid var(--surface)}
+.panel-head{margin-bottom:12px}
+.panel-head h2{font-family:var(--font-display);font-size:20px;margin-top:2px}
+.panel-head .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.scenario-name-box{
+  display:flex;flex-direction:column;gap:9px;
+  padding:11px;border-radius:12px;background:var(--surface-2);
+  border:1px solid var(--line);margin-bottom:14px;
+}
+.scenario-name-box label{display:block}
+.scenario-name-box .lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:3px}
+.scenario-name-box input,.scenario-name-box textarea{
+  width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;
+  padding:7px 9px;font-size:13px;outline:none;resize:vertical;
+}
+.scenario-name-box input:focus,.scenario-name-box textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(21,111,107,.10)}
+.field-group{border-top:1px solid var(--line);padding:13px 0 4px}
+.field-group-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.field-group-title{
+  font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--navy);
+  text-transform:uppercase;
+}
+.field-group-note{font-size:10.5px;color:var(--muted)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+.field{min-width:0}
+.field.span-2{grid-column:span 2}
+.field-label{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  font-size:11.5px;font-weight:650;color:var(--ink-soft);margin-bottom:4px;
+}
+.field-label .unit{font-weight:500;color:var(--muted);font-size:10.5px}
+.help-dot{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;border-radius:50%;background:var(--surface-3);
+  color:var(--muted);font-size:9.5px;font-weight:700;cursor:help;flex:none;
+}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap input,.input-wrap select{
+  width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;
+  padding:7px 9px;font-size:13px;font-weight:600;outline:none;
+  font-variant-numeric:tabular-nums;
+  transition:border-color .15s,box-shadow .15s;
+}
+.input-wrap input:hover,.input-wrap select:hover{border-color:var(--line-strong)}
+.input-wrap input:focus,.input-wrap select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(21,111,107,.12)}
+.input-wrap input:invalid{border-color:var(--bad);background:#fff9f7}
+.field-foot{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.panel-footer{
+  border-top:1px solid var(--line);margin-top:12px;padding-top:10px;
+  font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.save-dot{width:6px;height:6px;border-radius:50%;background:var(--good);display:inline-block}
+/* ---------- Results ---------- */
+.results{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:18px 20px;
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-head h2{font-family:var(--font-display);font-size:19px;margin-top:2px}
+.card-head .desc{font-size:12px;color:var(--muted);margin-top:3px}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:700;white-space:nowrap;
+}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.neutral{background:var(--surface-2);color:var(--ink-soft)}
+/* Warnings */
+.warn-list{display:flex;flex-direction:column;gap:8px}
+.warn-banner{
+  display:flex;gap:10px;align-items:flex-start;
+  border-radius:12px;padding:10px 13px;font-size:12.5px;
+  border:1px solid;
+}
+.warn-banner.bad{background:var(--bad-soft);border-color:#efc5ba;color:#7c2a19}
+.warn-banner.warn{background:var(--warn-soft);border-color:#ead6aa;color:#704809}
+.warn-banner.ok{background:var(--good-soft);border-color:#c4e1d3;color:#0e5c44}
+.warn-icon{
+  width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-weight:800;font-size:11px;margin-top:1px;background:rgba(0,0,0,.08);
+}
+.warn-banner ul{margin:0;padding-left:16px}
+.warn-banner li{margin:2px 0}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px 15px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.kpi::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-strong);
+}
+.kpi.good::after{background:var(--good)}
+.kpi.bad::after{background:var(--bad)}
+.kpi.accent::after{background:var(--teal)}
+.kpi .k-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:5px}
+.kpi .k-value{
+  font-size:24px;font-weight:750;line-height:1.2;margin-top:6px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.kpi .k-value.good{color:var(--good)}
+.kpi .k-value.bad{color:var(--bad)}
+.kpi .k-value.warn{color:var(--warn)}
+.kpi .k-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.35}
+.kpi .k-sub strong{color:var(--ink-soft);font-weight:650}
+/* Grids */
+.grid-2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:stretch}
+.grid-2 > .card{min-width:0}
+/* Stacked bar */
+.cost-stack{
+  display:flex;width:100%;height:22px;border-radius:7px;overflow:hidden;
+  background:var(--surface-2);margin:2px 0 10px;
+  box-shadow:inset 0 0 0 1px rgba(20,39,61,.06);
+}
+.cost-seg{height:100%;min-width:1px;position:relative}
+.cost-legend{
+  display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px;
+}
+.cost-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft)}
+.cost-swatch{width:9px;height:9px;border-radius:2px;flex:none}
+/* Tables */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+.table-wrap.tall{max-height:420px;overflow-y:auto}
+table.data{font-size:12px;width:100%;min-width:520px}
+table.data th{
+  text-align:right;padding:8px 10px;font-size:10.5px;font-weight:750;letter-spacing:.03em;
+  color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line);
+  white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+table.data th:first-child,table.data td:first-child{text-align:left;padding-left:12px}
+table.data td{
+  padding:8px 10px;text-align:right;border-bottom:1px solid #ece5d9;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+table.data tr:last-child td{border-bottom:none}
+table.data tbody tr:hover td{background:#faf7f1}
+table.data tr.total-row td{font-weight:750;background:var(--surface-2);border-top:2px solid var(--line-strong)}
+table.data tr.initial-row td{background:#f7f3ec;color:var(--ink-soft);font-style:italic}
+table.data tr.active-row td{background:#eef7f5}
+table.data td.left,table.data th.left{text-align:left}
+table.data td.wrap,table.data th.wrap{white-space:normal;min-width:180px}
+table.data .pos{color:var(--good);font-weight:650}
+table.data .neg{color:var(--bad);font-weight:650}
+.cost-name{display:flex;align-items:center;gap:7px}
+.cost-name .swatch{width:8px;height:8px;border-radius:2px;flex:none}
+.cost-name small{display:block;color:var(--muted);font-size:10.5px;font-weight:400;white-space:normal}
+/* Insight list */
+.insight-list{display:flex;flex-direction:column;gap:0}
+.insight-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:10px 0;border-bottom:1px dashed var(--line);
+}
+.insight-row:last-child{border-bottom:none;padding-bottom:0}
+.insight-row:first-child{padding-top:0}
+.insight-label{font-size:12px;color:var(--ink-soft);font-weight:600}
+.insight-label small{display:block;font-weight:400;color:var(--muted);font-size:10.5px;margin-top:2px;line-height:1.35}
+.insight-value{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.insight-value.pos{color:var(--good)}
+.insight-value.neg{color:var(--bad)}
+.insight-value small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:1px}
+#breakdownTable{min-width:0}
+#breakdownTable th,#breakdownTable td{padding-left:7px;padding-right:7px}
+#breakdownTable td.left,#breakdownTable th:nth-child(2){white-space:normal;line-height:1.35;font-size:10.5px}
+#breakdownTable td:first-child,#breakdownTable th:first-child{padding-left:10px}
+.mini-note{
+  margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);
+  font-size:11.5px;color:var(--ink-soft);line-height:1.5;border-left:3px solid var(--teal);
+}
+/* Chart */
+.chart-box{width:100%;overflow-x:auto}
+.chart-box svg{display:block;width:100%;height:auto;min-width:560px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:11px;color:var(--muted)}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px}
+.legend-bar{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend-line{width:16px;height:0;border-top:2px solid var(--navy);display:inline-block;position:relative}
+.legend-line::after{content:"";position:absolute;left:5px;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--navy)}
+.chart-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.chart-stat{font-size:11.5px;color:var(--muted)}
+.chart-stat strong{display:block;font-size:15px;color:var(--ink);font-weight:750;font-variant-numeric:tabular-nums;margin-top:1px}
+/* Details / formulas */
+.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;font-size:12px;color:var(--ink-soft)}
+.formula-item{display:flex;gap:8px;line-height:1.55}
+.formula-item code{
+  font-family:var(--font-mono);font-size:10.5px;background:var(--surface-2);
+  padding:1px 4px;border-radius:4px;color:var(--navy);white-space:nowrap;
+}
+details.collapse{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+details.collapse summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--navy);list-style:none;display:flex;align-items:center;gap:6px}
+details.collapse summary::-webkit-details-marker{display:none}
+details.collapse summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--surface-2);font-size:12px;color:var(--ink-soft)}
+details.collapse[open] summary::before{content:"−"}
+details.collapse .collapse-body{padding-top:10px}
+/* Small helpers */
+.muted{color:var(--muted)}
+.nowrap{white-space:nowrap}
+.status-stack{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.import-label{display:none}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;
+  font-size:12.5px;font-weight:600;box-shadow:0 10px 30px rgba(20,39,61,.28);
+  opacity:0;pointer-events:none;transition:all .2s ease;z-index:100;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* Print report */
+#printReport{display:none}
+.rpt{font-family:var(--font-sans);color:#172231;line-height:1.5}
+.rpt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #14273d;padding-bottom:12px;margin-bottom:16px}
+.rpt-head h1{font-family:var(--font-display);font-size:24px;line-height:1.2}
+.rpt-head .meta{font-size:11px;color:#555;text-align:right;white-space:nowrap}
+.rpt-section{margin:0 0 18px}
+.rpt-section h2{font-family:var(--font-display);font-size:16px;margin-bottom:8px;padding-left:8px;border-left:3px solid #156f6b}
+.rpt-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.rpt-kpi{border:1px solid #d8d0c2;border-radius:8px;padding:8px 10px;background:#faf8f3}
+.rpt-kpi .l{font-size:10px;color:#666}
+.rpt-kpi .v{font-size:16px;font-weight:750;margin-top:2px}
+.rpt table{font-size:10.5px;border-collapse:collapse;width:100%}
+.rpt th,.rpt td{border:1px solid #d8d0c2;padding:4px 7px;text-align:right;vertical-align:top}
+.rpt th{background:#efe9de;font-weight:700;color:#333;white-space:nowrap}
+.rpt th:first-child,.rpt td:first-child{text-align:left}
+.rpt td.left{text-align:left;white-space:normal}
+.rpt .foot{font-size:10px;color:#666;border-top:1px solid #d8d0c2;padding-top:8px;margin-top:14px;line-height:1.6}
+.rpt .pos{color:#157a5b}
+.rpt .neg{color:#bf4630}
+@media print{
+  @page{size:A4;margin:12mm 11mm}
+  body{background:#fff;font-size:11px}
+  .topbar,.scenario-bar,.layout,.toast{display:none !important}
+  #printReport{display:block !important}
+  .rpt-section{break-inside:avoid}
+  .rpt table{font-size:9.5px}
+  .rpt table tr{break-inside:avoid}
+}
+/* Responsive */
+@media (max-width:1320px){
+  .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr}
+  .input-panel{position:static;max-height:none}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .topbar,.scenario-bar,.layout{padding-left:14px;padding-right:14px}
+  .brand h1{font-size:19px}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi .k-value{font-size:20px}
+  .formula-grid{grid-template-columns:1fr}
+  .toolbar{width:100%}
+  .toolbar .btn{flex:1 1 auto;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">FX</div>
+    <div>
+      <div class="eyebrow">Amazon Unit Economics · Local Sandbox</div>
+      <h1>单品利润与备货现金流沙盘</h1>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn ghost" type="button" data-action="import-json" title="从 JSON 备份恢复方案">导入项目</button>
+    <button class="btn ghost" type="button" data-action="export-json" title="保存全部方案到 JSON 文件">导出项目 JSON</button>
+    <button class="btn ghost" type="button" data-action="export-compare-csv" title="导出所有方案对比表 CSV（Excel 可直接打开）">对比 CSV</button>
+    <button class="btn ghost" type="button" data-action="export-cash-csv" title="导出当前方案月度现金流 CSV">现金流 CSV</button>
+    <button class="btn primary" type="button" data-action="print" title="生成合伙人版清晰报表，可打印或另存为 PDF">打印 / 导出 PDF 报表</button>
+  </div>
+  <input type="file" id="importFile" class="import-label" accept="application/json,.json">
+</header>
+
+<div class="scenario-bar">
+  <div class="scenario-tabs" id="scenarioTabs"></div>
+  <div class="scenario-actions">
+    <button class="btn small ghost" type="button" data-action="duplicate-scenario" title="复制当前方案">复制当前</button>
+    <button class="btn small ghost danger" type="button" data-action="delete-scenario" title="删除当前方案">删除</button>
+    <button class="btn small subtle" type="button" data-action="reset-seed" title="恢复内置示例方案">恢复示例</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="input-panel" aria-label="方案输入参数">
+    <div class="panel-head">
+      <div class="eyebrow">Scenario Inputs</div>
+      <h2>方案假设</h2>
+      <div class="hint">修改任意参数，右侧利润、回本与现金流实时重算。</div>
+    </div>
+    <div class="scenario-name-box">
+      <label>
+        <span class="lbl">方案名称</span>
+        <input id="scenarioName" type="text" maxlength="48" autocomplete="off" placeholder="例如：方案 A · 稳健低客单">
+      </label>
+      <label>
+        <span class="lbl">备注 / 选品判断</span>
+        <textarea id="scenarioNote" rows="2" maxlength="160" placeholder="记录类目、供应商或关键假设"></textarea>
+      </label>
+    </div>
+    <div id="inputGroups"></div>
+    <div class="panel-footer">
+      <span class="save-dot"></span>
+      <span id="saveStatus">已自动保存在本机浏览器</span>
+      <span>· 数据不上传任何服务器</span>
+    </div>
+  </aside>
+
+  <main class="results">
+    <div id="warningArea" class="warn-list" aria-live="polite"></div>
+    <section class="kpi-grid" id="kpiGrid" aria-label="核心指标"></section>
+
+    <div class="grid-2">
+      <section class="card" aria-label="单件利润拆解">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Unit Economics</div>
+            <h2>单件利润拆解</h2>
+            <div class="desc">按“每发货 1 件（含退货订单）”口径，拆解售价的每一分去向。</div>
+          </div>
+          <span class="tag neutral" id="breakEvenPriceTag">保本售价 —</span>
+        </div>
+        <div class="cost-stack" id="costStack" role="img" aria-label="售价成本结构"></div>
+        <div class="cost-legend" id="costLegend"></div>
+        <div class="table-wrap">
+          <table class="data" id="breakdownTable">
+            <thead>
+              <tr>
+                <th>项目</th>
+                <th>计算口径</th>
+                <th>金额 (USD)</th>
+                <th>占售价</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-label="经营体检与关键假设">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Health Check</div>
+            <h2>经营体检</h2>
+            <div class="desc">把广告、退货、备货和回本放在同一张体检单上。</div>
+          </div>
+          <span id="healthTag" class="tag neutral">—</span>
+        </div>
+        <div class="insight-list" id="insightList"></div>
+        <div class="mini-note" id="healthNote"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="现金流走势与回本点">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Cash Flow Waterfall</div>
+          <h2>现金流走势与回本点</h2>
+          <div class="desc">初始投入在启动月一次性支出；补货采购下单即付款；销售净回款按回款账期到账。</div>
+        </div>
+        <span class="tag neutral" id="paybackTag">回本 —</span>
+      </div>
+      <div class="chart-box" id="cashChart"></div>
+      <div class="chart-legend">
+        <span><i class="legend-bar" style="background:var(--good)"></i>月度净现金流为正</span>
+        <span><i class="legend-bar" style="background:var(--bad)"></i>月度净现金流为负</span>
+        <span><i class="legend-line"></i>累计现金流（含启动投入）</span>
+        <span><i class="legend-bar" style="background:var(--warn);width:2px"></i>回本时点</span>
+      </div>
+      <div class="chart-stats" id="chartStats"></div>
+    </section>
+
+    <section class="card" aria-label="多方案对比">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Scenario Comparison</div>
+          <h2>多方案横向对比</h2>
+          <div class="desc">同一套口径对比所有方案；点击任意行即可切换查看。</div>
+        </div>
+        <span class="tag neutral" id="compareCount">—</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="compareTable">
+          <thead>
+            <tr>
+              <th class="left">方案</th>
+              <th>售价</th>
+              <th>单件净利</th>
+              <th>净利率</th>
+              <th>平衡 ACoS</th>
+              <th>实际广告</th>
+              <th>首批资金</th>
+              <th>回本周期</th>
+              <th>周期累计净现金流</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-label="月度现金流明细">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Monthly Ledger</div>
+          <h2>月度现金流明细</h2>
+          <div class="desc">发货件数按可售库存上限计算；缺货损失会直接减少当月销售与回款。</div>
+        </div>
+        <span class="tag neutral" id="horizonTag">12 个月</span>
+      </div>
+      <div class="table-wrap tall">
+        <table class="data" id="monthlyTable">
+          <thead>
+            <tr>
+              <th class="left">月份</th>
+              <th>发货件数</th>
+              <th>缺货损失</th>
+              <th>成交收入</th>
+              <th>经营净利</th>
+              <th>库存采购支出</th>
+              <th>净现金流</th>
+              <th>累计现金流</th>
+              <th>期末库存</th>
+              <th>在途库存</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-label="计算口径说明">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">Methodology</div>
+          <h2>计算口径与模型边界</h2>
+          <div class="desc">所有公式透明可审计；这是经营测算模型，不是平台官方账单。</div>
+        </div>
+      </div>
+      <div class="formula-grid">
+        <div class="formula-item"><span><strong>单件净利</strong> = 售价×(1−退货率) − 采购 − 头程 − 包材 − 佣金 − FBA − 仓储 − 退货额外损耗 − 广告费；人民币成本按汇率折美元。</span></div>
+        <div class="formula-item"><span><strong>盈亏平衡 ACoS</strong> = 广告前单件毛利 ÷ 售价；实际广告费率高于该值即亏损。</span></div>
+        <div class="formula-item"><span><strong>退货口径</strong>：按发货件保守计，采购/头程/FBA 已按发货 1 件计入，退货订单收入为 0 并额外计退货处理损耗。</span></div>
+        <div class="formula-item"><span><strong>回本周期</strong>：累计现金流（启动投入为负，后续加销售净回款、减补货采购付款）首次 ≥ 0 的时点，日历月按 30 天折算。</span></div>
+        <div class="formula-item"><span><strong>库存补货</strong>：库存位置（现货+在途）≤ 日销×(提前期+安全库存) 时触发补货，目标覆盖提前期+安全库存+补货周期；单次补货量向上取整。</span></div>
+        <div class="formula-item"><span><strong>现金流时点</strong>：首批备货与启动投入在启动月支出；补货下单日付全款；销售净回款在发货后回款账期到账；广告与平台费在净回款中已扣除。</span></div>
+      </div>
+      <details class="collapse">
+        <summary>模型边界与使用提醒（给合伙人看的风险说明）</summary>
+        <div class="collapse-body muted" style="font-size:12px;line-height:1.7">
+          <div>1. 月销量、售价、退货率、FBA 费、广告费率均为经营假设；正式立项前请用真实账单/物流报价/类目退货率校准。</div>
+          <div>2. 模型未包含所得税、汇兑损益、长期仓储附加费、旺季仓租、促销秒杀费、品牌备案/商标/认证等一次性或期间费用，如需可在“一次性启动投入”中体现。</div>
+          <div>3. 库存模型假设退货不再回到可售库存、无丢失/盘点差异；补货采购在无需订金/账期时全额付款，若供应商有账期，实际回本会更快。</div>
+          <div>4. 规划参考而非收益承诺；建议对关键方案做“售价 −10% / 退货率 +5pp / 广告费 +5pp”的压力测试后再备货。</div>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printReport"></div>
+
+<script>
+/* ==CALC_CORE_START== */
+const CALC = (() => {
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function toNumber(v, fallback = 0) {
+    if (v === '' || v === null || v === undefined) return fallback;
+    const x = Number(v);
+    return Number.isFinite(x) ? x : fallback;
+  }
+
+  function unitEconomics(input) {
+    const warnings = [];
+    const rawPrice = toNumber(input.price);
+    const rawFx = toNumber(input.fx);
+    const rawAd = toNumber(input.adRatePct);
+    const rawReturn = toNumber(input.returnRatePct);
+    const price = Math.max(0, rawPrice);
+    const fx = rawFx > 0 ? rawFx : 0;
+    const purchaseRmb = Math.max(0, toNumber(input.purchaseRmb));
+    const firstLegRmb = Math.max(0, toNumber(input.firstLegRmb));
+    const packagingRmb = Math.max(0, toNumber(input.packagingRmb));
+    const landedRmb = purchaseRmb + firstLegRmb + packagingRmb;
+    const purchaseUsd = fx > 0 ? purchaseRmb / fx : 0;
+    const firstLegUsd = fx > 0 ? firstLegRmb / fx : 0;
+    const packagingUsd = fx > 0 ? packagingRmb / fx : 0;
+    const landedUsd = fx > 0 ? landedRmb / fx : 0;
+    const commissionRate = clamp(toNumber(input.commissionPct), 0, 100) / 100;
+    const fbaFee = Math.max(0, toNumber(input.fbaFee));
+    const storageFee = Math.max(0, toNumber(input.storageFee));
+    const returnRate = clamp(rawReturn, 0, 100) / 100;
+    const returnExtraLoss = Math.max(0, toNumber(input.returnExtraLoss));
+    const adRate = clamp(rawAd, 0, 100) / 100;
+
+    const realizedRevenue = price * (1 - returnRate);
+    const returnedRevenueLoss = price * returnRate;
+    const commission = realizedRevenue * commissionRate;
+    const returnLoss = returnRate * returnExtraLoss;
+    const adSpend = price * adRate;
+    const variableCostBeforeAd = landedUsd + commission + fbaFee + storageFee + returnLoss;
+    const grossBeforeAd = realizedRevenue - variableCostBeforeAd;
+    const totalCost = variableCostBeforeAd + adSpend;
+    const netProfit = realizedRevenue - totalCost;
+    const netMarginPct = price > 0 ? (netProfit / price) * 100 : 0;
+    const grossMarginPct = price > 0 ? (grossBeforeAd / price) * 100 : 0;
+    const breakEvenAdPct = price > 0 ? (grossBeforeAd / price) * 100 : 0;
+    const adHeadroomPct = breakEvenAdPct - adRate * 100;
+    const fixedCost = landedUsd + fbaFee + storageFee + returnLoss;
+    const breakEvenDenom = (1 - returnRate) * (1 - commissionRate) - adRate;
+    const breakEvenPrice = breakEvenDenom > 0 && price > 0 ? fixedCost / breakEvenDenom : null;
+
+    if (rawPrice <= 0) warnings.push('售价为 0 或缺失，无法计算利润率与盈亏平衡 ACoS');
+    if (rawFx <= 0) warnings.push('美元汇率必须大于 0，否则人民币成本无法折算');
+    if (landedRmb <= 0) warnings.push('采购 + 头程 + 包材落地成本为 0，请确认是否漏填');
+    if (netProfit < -1e-9) warnings.push('单件净利为负：按当前费用结构，每发货 1 件预计亏损 $' + Math.abs(netProfit).toFixed(2));
+    if (price > 0 && adRate * 100 > breakEvenAdPct + 1e-9) {
+      warnings.push('实际广告费率 ' + (adRate * 100).toFixed(1) + '% 高于盈亏平衡 ACoS ' + breakEvenAdPct.toFixed(1) + '%，广告超支');
+    }
+    if (rawReturn >= 50) warnings.push('退货率 ' + rawReturn.toFixed(1) + '% 偏高，请用真实类目退货数据复核');
+    if (rawAd > 100) warnings.push('广告费率超过 100%，请确认输入单位是否为百分比');
+    if (toNumber(input.commissionPct) > 50) warnings.push('平台佣金率超过 50%，请确认输入单位是否为百分比');
+
+    return {
+      price, fx, returnRate, commissionRate, adRate,
+      purchaseRmb, firstLegRmb, packagingRmb, landedRmb,
+      purchaseUsd, firstLegUsd, packagingUsd, landedUsd,
+      realizedRevenue, returnedRevenueLoss, commission, fbaFee, storageFee,
+      returnLoss, returnExtraLoss, adSpend, totalCost,
+      variableCostBeforeAd, grossBeforeAd, netProfit,
+      netMarginPct, grossMarginPct, breakEvenAdPct, adHeadroomPct,
+      breakEvenPrice, fixedCost, warnings
+    };
+  }
+
+  function simulateCashflow(input, unit) {
+    const warnings = [];
+    const horizonMonths = clamp(Math.round(toNumber(input.horizonMonths, 12)) || 12, 1, 36);
+    const daysPerMonth = 30;
+    const days = horizonMonths * daysPerMonth;
+    const price = Math.max(0, toNumber(input.price));
+    const realizedRevenue = unit.realizedRevenue;
+    const landedUsd = unit.landedUsd;
+    const netPerUnit = unit.netProfit;
+    const cashReceiptPerUnit = netPerUnit + landedUsd;
+    const initialStock = Math.max(0, toNumber(input.initialStock));
+    const launchCost = Math.max(0, toNumber(input.launchCost));
+    const monthlySales = Math.max(0, toNumber(input.monthlySales));
+    const growthRate = clamp(toNumber(input.monthlyGrowthPct), -100, 500) / 100;
+    const growthBase = Math.max(0, 1 + growthRate);
+    const leadDays = Math.max(0, Math.round(toNumber(input.leadDays)));
+    const safetyDays = Math.max(0, toNumber(input.safetyDays));
+    const orderCycleDays = Math.max(1, toNumber(input.orderCycleDays, 30));
+    const payoutDelay = Math.max(0, Math.round(toNumber(input.payoutDelayDays)));
+
+    const initialInvestment = initialStock * landedUsd + launchCost;
+    const cashDelta = new Float64Array(days + payoutDelay + 2);
+    cashDelta[0] -= initialInvestment;
+
+    const months = [];
+    for (let m = 0; m < horizonMonths; m++) {
+      months.push({
+        month: m + 1, unitsSold: 0, unitsLost: 0, revenue: 0, accrualProfit: 0,
+        purchases: 0, cashIn: 0, netCash: 0, cumulative: 0,
+        endOnHand: 0, endInTransit: 0, stockoutDays: 0
+      });
+    }
+
+    let onHand = initialStock;
+    const pipeline = [];
+    let totalOrderedQty = 0;
+    let totalOrderCost = 0;
+    const dailyDemandMonth1 = monthlySales / daysPerMonth;
+    const requiredInitial = dailyDemandMonth1 > 0 ? Math.ceil(dailyDemandMonth1 * (leadDays + safetyDays)) : 0;
+
+    if (monthlySales <= 0) {
+      warnings.push('月销量预测为 0，沙盘周期内不会产生销售回款');
+    }
+    if (dailyDemandMonth1 > 0 && initialStock + 1e-9 < dailyDemandMonth1 * (leadDays + safetyDays)) {
+      warnings.push('首批备货 ' + Math.round(initialStock) + ' 件低于「补货提前期+安全库存」需求（建议至少 ' + requiredInitial + ' 件），存在断货风险');
+    }
+
+    for (let d = 1; d <= days; d++) {
+      if (pipeline.length) {
+        for (let i = pipeline.length - 1; i >= 0; i--) {
+          if (pipeline[i].arriveDay <= d) {
+            onHand += pipeline[i].qty;
+            pipeline.splice(i, 1);
+          }
+        }
+      }
+      const mIdx = Math.floor((d - 1) / daysPerMonth);
+      const mo = months[mIdx];
+      const dailyDemand = monthlySales * Math.pow(growthBase, mIdx) / daysPerMonth;
+
+      let inTransitQty = 0;
+      for (const po of pipeline) inTransitQty += po.qty;
+      const inventoryPosition = onHand + inTransitQty;
+      const reorderPoint = dailyDemand * (leadDays + safetyDays);
+      if (dailyDemand > 0 && inventoryPosition <= reorderPoint + 1e-9) {
+        const targetPosition = dailyDemand * (leadDays + safetyDays + orderCycleDays);
+        const orderQty = Math.max(0, Math.ceil(targetPosition - inventoryPosition));
+        if (orderQty > 0) {
+          const orderCost = orderQty * landedUsd;
+          cashDelta[d] -= orderCost;
+          mo.purchases += orderCost;
+          totalOrderedQty += orderQty;
+          totalOrderCost += orderCost;
+          if (leadDays <= 0) onHand += orderQty;
+          else pipeline.push({ arriveDay: d + leadDays, qty: orderQty });
+        }
+      }
+
+      const sold = Math.min(onHand, dailyDemand);
+      const lost = Math.max(0, dailyDemand - sold);
+      onHand -= sold;
+      if (lost > 1e-9) {
+        mo.unitsLost += lost;
+        mo.stockoutDays += 1;
+      }
+      mo.unitsSold += sold;
+      mo.revenue += sold * realizedRevenue;
+      mo.accrualProfit += sold * netPerUnit;
+
+      if (sold !== 0) {
+        const receiptDay = d + payoutDelay;
+        cashDelta[receiptDay] += sold * cashReceiptPerUnit;
+        if (receiptDay <= days) {
+          const rMonth = Math.floor((receiptDay - 1) / daysPerMonth);
+          months[rMonth].cashIn += sold * cashReceiptPerUnit;
+        }
+      }
+      mo.endOnHand = onHand;
+      let transit = 0;
+      for (const po of pipeline) transit += po.qty;
+      mo.endInTransit = transit;
+    }
+
+    let cum = -initialInvestment;
+    const rows = [{
+      month: 0, isInitial: true, unitsSold: 0, unitsLost: 0, revenue: 0, accrualProfit: 0,
+      purchases: 0, cashIn: 0, netCash: -initialInvestment, cumulative: cum,
+      endOnHand: initialStock, endInTransit: 0, stockoutDays: 0
+    }];
+    for (const mo of months) {
+      mo.netCash = mo.cashIn - mo.purchases;
+      cum += mo.netCash;
+      mo.cumulative = cum;
+      rows.push(mo);
+    }
+
+    let paybackDay = null;
+    let runCum = -initialInvestment;
+    if (runCum >= 0) {
+      paybackDay = 0;
+    } else {
+      for (let d = 1; d <= days; d++) {
+        const nextCum = runCum + cashDelta[d];
+        if (nextCum >= 0 && runCum < 0) {
+          paybackDay = (d - 1) + (-runCum) / (nextCum - runCum);
+          break;
+        }
+        runCum = nextCum;
+      }
+    }
+    const paybackMonths = paybackDay === null ? null : paybackDay / daysPerMonth;
+
+    let trailingReceivables = 0;
+    for (let d = days + 1; d <= days + payoutDelay; d++) trailingReceivables += cashDelta[d];
+
+    let totalUnitsSold = 0, totalUnitsLost = 0, totalRevenue = 0, totalAccrualProfit = 0;
+    let totalPurchases = 0, totalCashIn = 0, totalStockoutDays = 0;
+    for (const mo of months) {
+      totalUnitsSold += mo.unitsSold;
+      totalUnitsLost += mo.unitsLost;
+      totalRevenue += mo.revenue;
+      totalAccrualProfit += mo.accrualProfit;
+      totalPurchases += mo.purchases;
+      totalCashIn += mo.cashIn;
+      totalStockoutDays += mo.stockoutDays;
+    }
+    let endingInTransit = 0;
+    for (const po of pipeline) endingInTransit += po.qty;
+    const endingOnHand = onHand;
+    const endingInventoryUnits = endingOnHand + endingInTransit;
+    const endingInventoryValue = endingInventoryUnits * landedUsd;
+    const endingCumulative = cum;
+    const totalNetCash = totalCashIn - totalPurchases;
+
+    if (totalStockoutDays > 0) {
+      warnings.push('沙盘周期内累计缺货 ' + totalStockoutDays + ' 天，约损失 ' + Math.round(totalUnitsLost) + ' 件销量；可提高首批备货或缩短提前期');
+    }
+    if (endingCumulative < -1e-9) {
+      warnings.push(horizonMonths + ' 个月末累计现金流仍为负（-$' + Math.abs(endingCumulative).toFixed(2) + '），按当前假设尚未回本');
+    }
+    if (initialStock <= 0 && dailyDemandMonth1 > 0) {
+      warnings.push('首批备货为 0，补货到仓前无法销售');
+    }
+
+    return {
+      horizonMonths, days, daysPerMonth, initialInvestment, initialStock, launchCost,
+      initialStockValue: initialStock * landedUsd,
+      requiredInitialStock: requiredInitial,
+      rows, months,
+      paybackDay, paybackMonths,
+      totalUnitsSold, totalUnitsLost, totalRevenue, totalAccrualProfit,
+      totalPurchases, totalCashIn, totalNetCash, totalStockoutDays,
+      totalOrderedQty, totalOrderCost,
+      endingOnHand, endingInTransit, endingInventoryUnits, endingInventoryValue,
+      endingCumulative, trailingReceivables,
+      growthBase, leadDays, safetyDays, orderCycleDays, payoutDelay,
+      warnings
+    };
+  }
+
+  function computeScenario(input) {
+    const unit = unitEconomics(input);
+    const cash = simulateCashflow(input, unit);
+    const warnings = [...unit.warnings];
+    for (const w of cash.warnings) {
+      if (!warnings.includes(w)) warnings.push(w);
+    }
+    return { unit, cash, warnings };
+  }
+
+  function seedScenarios() {
+    return [
+      {
+        id: 'seed-a',
+        name: '方案 A · 稳健低客单',
+        note: '厨房小件 / 低客单快消 / 均衡模型',
+        price: 29.99, fx: 7.2, purchaseRmb: 32, firstLegRmb: 14, packagingRmb: 3,
+        commissionPct: 15, fbaFee: 5.8, storageFee: 0.5, adRatePct: 12,
+        returnRatePct: 8, returnExtraLoss: 3.5,
+        initialStock: 1400, launchCost: 400, monthlySales: 500, monthlyGrowthPct: 4,
+        leadDays: 45, safetyDays: 20, orderCycleDays: 30, payoutDelayDays: 14, horizonMonths: 12
+      },
+      {
+        id: 'seed-b',
+        name: '方案 B · 高客单耐用品',
+        note: '户外耐用品 / 高客单 / 重资金占用',
+        price: 69.99, fx: 7.2, purchaseRmb: 120, firstLegRmb: 35, packagingRmb: 5,
+        commissionPct: 15, fbaFee: 9.5, storageFee: 1.2, adRatePct: 10,
+        returnRatePct: 8, returnExtraLoss: 6,
+        initialStock: 900, launchCost: 800, monthlySales: 180, monthlyGrowthPct: 3,
+        leadDays: 55, safetyDays: 25, orderCycleDays: 30, payoutDelayDays: 14, horizonMonths: 12
+      },
+      {
+        id: 'seed-c',
+        name: '方案 C · 激进广告压测',
+        note: '演示：广告费率超过盈亏平衡 ACoS 的亏损预警',
+        price: 29.99, fx: 7.2, purchaseRmb: 48, firstLegRmb: 16, packagingRmb: 4,
+        commissionPct: 15, fbaFee: 5.9, storageFee: 0.5, adRatePct: 25,
+        returnRatePct: 12, returnExtraLoss: 6,
+        initialStock: 1700, launchCost: 500, monthlySales: 700, monthlyGrowthPct: 8,
+        leadDays: 45, safetyDays: 20, orderCycleDays: 30, payoutDelayDays: 14, horizonMonths: 12
+      }
+    ];
+  }
+
+  return { clamp, toNumber, unitEconomics, simulateCashflow, computeScenario, seedScenarios };
+})();
+/* ==CALC_CORE_END== */
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'amz-unit-economics-sandbox-v1';
+  const FIELD_GROUPS = [
+    {
+      title: '产品与售价', note: '美元售价口径',
+      fields: [
+        { key: 'price', label: '平均成交价', unit: 'USD/件', min: 0, step: 0.01, help: '扣除优惠券/折扣后的平均售价' },
+        { key: 'fx', label: '美元汇率', unit: 'CNY/USD', min: 0.01, step: 0.01, help: '人民币成本折算成美元：RMB ÷ 汇率' }
+      ]
+    },
+    {
+      title: '采购与头程物流', note: '人民币计价',
+      fields: [
+        { key: 'purchaseRmb', label: '采购价', unit: 'RMB/件', min: 0, step: 0.1, help: '1688/工厂含税采购单价' },
+        { key: 'firstLegRmb', label: '头程物流', unit: 'RMB/件', min: 0, step: 0.1, help: '国内运输 + 海运/空运 + 清关等分摊到每件' },
+        { key: 'packagingRmb', label: '包材/贴标/质检', unit: 'RMB/件', min: 0, step: 0.1, help: '外箱、标签、质检等每件分摊' }
+      ]
+    },
+    {
+      title: '平台费用与广告', note: '美元 / 百分比',
+      fields: [
+        { key: 'commissionPct', label: '平台佣金率', unit: '%', min: 0, max: 100, step: 0.1, help: '按退货后成交收入计提，常见 15%' },
+        { key: 'fbaFee', label: 'FBA 配送费', unit: 'USD/件', min: 0, step: 0.01, help: '按发货件计入；退货不退还' },
+        { key: 'storageFee', label: '仓储与杂费', unit: 'USD/件', min: 0, step: 0.01, help: '按发货件分摊的仓储、入库、销毁等' },
+        { key: 'adRatePct', label: '实际广告费率', unit: '% 占售价', min: 0, max: 200, step: 0.1, help: '广告花费 ÷ 总销售额（TACoS/实际口径），不是仅广告订单 ACoS' }
+      ]
+    },
+    {
+      title: '退货损耗', note: '按发货件保守口径',
+      fields: [
+        { key: 'returnRatePct', label: '退货率', unit: '%', min: 0, max: 100, step: 0.1, help: '退货订单占比；退货订单成交收入记 0' },
+        { key: 'returnExtraLoss', label: '退货额外损耗', unit: 'USD/退货件', min: 0, step: 0.1, help: '退货运费/不可再售折损等；商品落地成本已按发货件计入，不重复计' }
+      ]
+    },
+    {
+      title: '备货与现金流', note: '件 / 天 / 月',
+      fields: [
+        { key: 'initialStock', label: '首批备货数量', unit: '件', min: 0, step: 10, help: '启动月一次性付款入库的首批库存' },
+        { key: 'monthlySales', label: '月销量预测', unit: '件/月', min: 0, step: 10, help: '首月日均销量 = 月销量 ÷ 30' },
+        { key: 'monthlyGrowthPct', label: '月环比增长', unit: '%', step: 0.5, help: '按月复利增长，可填负数' },
+        { key: 'leadDays', label: '补货提前期', unit: '天', min: 0, step: 1, help: '补货下单到入库的天数' },
+        { key: 'safetyDays', label: '安全库存天数', unit: '天', min: 0, step: 1, help: '触发补货的库存缓冲天数' },
+        { key: 'orderCycleDays', label: '补货周期', unit: '天/次', min: 1, step: 1, help: '补货目标覆盖的天数（含提前期+安全+周期）' },
+        { key: 'payoutDelayDays', label: '回款账期', unit: '天', min: 0, step: 1, help: '销售后到 Amazon 回款到账的延迟' },
+        { key: 'launchCost', label: '一次性启动投入', unit: 'USD', min: 0, step: 10, help: '拍摄、认证、商标、开店等一次性费用' },
+        { key: 'horizonMonths', label: '沙盘周期', unit: '月', type: 'select', options: [6, 12, 24, 36], help: '现金流模拟与回本判断的观察窗口' }
+      ]
+    }
+  ];
+  const FIELD_BY_KEY = {};
+  FIELD_GROUPS.forEach(g => g.fields.forEach(f => { FIELD_BY_KEY[f.key] = f; }));
+
+  const COLORS = {
+    returnLoss: '#b8a58d',
+    purchase: '#14273d',
+    firstLeg: '#2c5675',
+    packaging: '#5d86a3',
+    commission: '#cc6a3d',
+    fba: '#d99a52',
+    storage: '#a9a14f',
+    returnExtra: '#8f6f5a',
+    ad: '#7b6aa8',
+    net: '#157a5b',
+    netBad: '#bf4630'
+  };
+
+  const state = {
+    version: 1,
+    activeId: null,
+    scenarios: []
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function fmtMoney(v, digits = 2) {
+    const n = Number(v) || 0;
+    return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function fmtSignedMoney(v, digits = 2) {
+    const n = Number(v) || 0;
+    return (n < 0 ? '-$' : '+$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function fmtNum(v, digits = 0) {
+    const n = Number(v) || 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function fmtPct(v, digits = 1) {
+    const n = Number(v) || 0;
+    return n.toFixed(digits) + '%';
+  }
+  function fmtSignedPct(v, digits = 1) {
+    const n = Number(v) || 0;
+    return (n > 0 ? '+' : '') + n.toFixed(digits) + '%';
+  }
+  function fmtPp(v, digits = 1) {
+    const n = Number(v) || 0;
+    return (n > 0 ? '+' : '') + n.toFixed(digits) + 'pp';
+  }
+  function fmtMonths(v) {
+    if (v == null) return '未回本';
+    return v.toFixed(1) + ' 个月';
+  }
+  function compactMoney(v) {
+    const n = Number(v) || 0;
+    const abs = Math.abs(n);
+    let s;
+    if (abs >= 1000000) s = (abs / 1000000).toFixed(1) + 'M';
+    else if (abs >= 1000) s = (abs / 1000).toFixed(abs >= 10000 ? 0 : 1) + 'k';
+    else s = abs.toFixed(0);
+    return (n < 0 ? '-$' : '$') + s;
+  }
+  function sanitizeScenario(raw, fallback) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const out = {
+      id: typeof src.id === 'string' && src.id ? src.id : ('sc-' + Math.random().toString(36).slice(2, 9)),
+      name: typeof src.name === 'string' ? src.name.slice(0, 48) : (fallback && fallback.name) || '未命名方案',
+      note: typeof src.note === 'string' ? src.note.slice(0, 160) : ''
+    };
+    const template = fallback || CALC.seedScenarios()[0];
+    FIELD_GROUPS.forEach(g => g.fields.forEach(f => {
+      const v = src[f.key];
+      if (f.type === 'select') {
+        const allowed = f.options.map(String);
+        out[f.key] = allowed.includes(String(v)) ? Number(v) : Number(template[f.key]);
+      } else {
+        out[f.key] = (typeof v === 'number' && Number.isFinite(v)) ? v : (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : Number(template[f.key]));
+      }
+    }));
+    return out;
+  }
+  function activeScenario() {
+    return state.scenarios.find(s => s.id === state.activeId) || state.scenarios[0];
+  }
+  function newId() {
+    return 'sc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = $('#saveStatus');
+      if (el) { el.textContent = '已自动保存到本机浏览器'; }
+    } catch (e) {
+      const el = $('#saveStatus');
+      if (el) { el.textContent = '浏览器禁止本地存储，请用“导出项目 JSON”备份'; }
+    }
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.scenarios) || !parsed.scenarios.length) return null;
+      const scenarios = parsed.scenarios.map(s => sanitizeScenario(s));
+      const activeId = scenarios.some(s => s.id === parsed.activeId) ? parsed.activeId : scenarios[0].id;
+      return { version: 1, activeId, scenarios };
+    } catch (e) {
+      return null;
+    }
+  }
+  function initState() {
+    const loaded = loadState();
+    if (loaded) {
+      state.activeId = loaded.activeId;
+      state.scenarios = loaded.scenarios;
+    } else {
+      state.scenarios = CALC.seedScenarios().map(s => sanitizeScenario(s));
+      state.activeId = state.scenarios[0].id;
+    }
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function csvCell(v) {
+    const s = v == null ? '' : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csvRow(arr) { return arr.map(csvCell).join(','); }
+  function stamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function scenarioResult(s) {
+    return CALC.computeScenario(s);
+  }
+  function statusOf(result) {
+    const u = result.unit;
+    const c = result.cash;
+    const tags = [];
+    if (u.netProfit < -1e-9) tags.push({ cls: 'bad', text: '单件亏损' });
+    if (u.price > 0 && u.adRate * 100 > u.breakEvenAdPct + 1e-9) tags.push({ cls: 'bad', text: '广告超支' });
+    if (!tags.length) tags.push({ cls: 'good', text: '单件健康' });
+    if (c.paybackMonths == null) tags.push({ cls: 'warn', text: '周期未回本' });
+    else tags.push({ cls: 'neutral', text: '可回本' });
+    if (c.totalUnitsLost > 1e-6) tags.push({ cls: 'warn', text: '有缺货' });
+    return tags;
+  }
+
+  /* ---------- Inputs ---------- */
+  function renderInputGroups() {
+    const host = $('#inputGroups');
+    host.innerHTML = FIELD_GROUPS.map(g => {
+      const fields = g.fields.map(f => {
+        const id = 'f-' + f.key;
+        const attrs = [
+          'id="' + id + '"',
+          'data-key="' + f.key + '"',
+          f.min != null ? 'min="' + f.min + '"' : '',
+          f.max != null ? 'max="' + f.max + '"' : '',
+          f.step != null ? 'step="' + f.step + '"' : ''
+        ].filter(Boolean).join(' ');
+        let control;
+        if (f.type === 'select') {
+          control = '<div class="input-wrap"><select ' + attrs + '>' + f.options.map(o => '<option value="' + o + '">' + o + ' 个月</option>').join('') + '</select></div>';
+        } else {
+          control = '<div class="input-wrap"><input ' + attrs + ' type="number" inputmode="decimal" autocomplete="off"></div>';
+        }
+        const span = f.key === 'price' || f.key === 'fx' ? ' span-2' : '';
+        return '<div class="field' + span + '">' +
+          '<div class="field-label"><span>' + esc(f.label) + (f.help ? ' <span class="help-dot" title="' + esc(f.help) + '">?</span>' : '') + '</span><span class="unit">' + esc(f.unit) + '</span></div>' +
+          control +
+          (f.key === 'price' || f.key === 'fx' ? '<div class="field-foot">' + esc(f.help) + '</div>' : '') +
+          '</div>';
+      }).join('');
+      return '<div class="field-group">' +
+        '<div class="field-group-head"><div class="field-group-title">' + esc(g.title) + '</div><div class="field-group-note">' + esc(g.note) + '</div></div>' +
+        '<div class="field-grid">' + fields + '</div>' +
+        '</div>';
+    }).join('');
+  }
+  function fillInputs() {
+    const s = activeScenario();
+    $('#scenarioName').value = s.name || '';
+    $('#scenarioNote').value = s.note || '';
+    FIELD_GROUPS.forEach(g => g.fields.forEach(f => {
+      const el = document.getElementById('f-' + f.key);
+      if (el) el.value = s[f.key];
+    }));
+  }
+  function renderTabs() {
+    const host = $('#scenarioTabs');
+    host.innerHTML = state.scenarios.map(s =>
+      '<button type="button" class="scenario-tab' + (s.id === state.activeId ? ' active' : '') + '" data-action="select-scenario" data-id="' + esc(s.id) + '" title="' + esc(s.name) + '">' + esc(s.name || '未命名方案') + '</button>'
+    ).join('') + '<button type="button" class="scenario-tab add" data-action="add-scenario">+ 新增方案</button>';
+  }
+
+  /* ---------- Results ---------- */
+  function renderWarnings(result) {
+    const host = $('#warningArea');
+    if (!result.warnings.length) {
+      host.innerHTML = '<div class="warn-banner ok"><span class="warn-icon">OK</span><div>模型体检通过：当前参数完整，未触发亏损、广告超支、缺货或流动性预警。</div></div>';
+      return;
+    }
+    const hasBad = result.unit.netProfit < -1e-9 || result.cash.endingCumulative < -1e-9;
+    host.innerHTML = '<div class="warn-banner ' + (hasBad ? 'bad' : 'warn') + '"><span class="warn-icon">!</span><div><ul>' +
+      result.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div></div>';
+  }
+  function renderKpis(result) {
+    const u = result.unit;
+    const c = result.cash;
+    const netCls = u.netProfit >= 0 ? 'good' : 'bad';
+    const acosBad = u.price > 0 && u.adRate * 100 > u.breakEvenAdPct + 1e-9;
+    const paybackCls = c.paybackMonths == null ? 'bad' : (c.paybackMonths <= 12 ? 'good' : 'warn');
+    const cashCls = c.endingCumulative >= 0 ? 'good' : 'bad';
+    const cards = [
+      {
+        label: '单件净利', cls: netCls === 'good' ? 'good' : 'bad',
+        value: fmtSignedMoney(u.netProfit), vcls: netCls,
+        sub: '发货口径 · 广告前毛利 <strong>' + fmtMoney(u.grossBeforeAd) + '</strong>'
+      },
+      {
+        label: '净利率（净利÷售价）', cls: netCls === 'good' ? 'good' : 'bad',
+        value: fmtSignedPct(u.netMarginPct), vcls: netCls,
+        sub: '成交收入 <strong>' + fmtMoney(u.realizedRevenue) + '</strong> / 件'
+      },
+      {
+        label: '盈亏平衡 ACoS', cls: acosBad ? 'bad' : 'accent',
+        value: fmtPct(u.breakEvenAdPct), vcls: acosBad ? 'bad' : '',
+        sub: '实际广告 <strong>' + fmtPct(u.adRate * 100) + '</strong> · 安全边际 <strong>' + fmtPp(u.adHeadroomPct) + '</strong>'
+      },
+      {
+        label: '回本周期', cls: paybackCls,
+        value: c.paybackMonths == null ? '未回本' : c.paybackMonths.toFixed(1) + ' 个月', vcls: paybackCls === 'bad' ? 'bad' : (paybackCls === 'warn' ? 'warn' : 'good'),
+        sub: c.paybackMonths == null ? '观察窗口内累计现金流未转正' : '累计现金流首次 ≥ 0 的时点'
+      },
+      {
+        label: '首批启动资金', cls: 'accent',
+        value: fmtMoney(c.initialInvestment), vcls: '',
+        sub: '备货 <strong>' + fmtNum(c.initialStock) + '</strong> 件 × ' + fmtMoney(u.landedUsd) + ' + 启动 ' + fmtMoney(c.launchCost)
+      },
+      {
+        label: c.horizonMonths + ' 个月累计净现金流', cls: cashCls,
+        value: fmtSignedMoney(c.endingCumulative), vcls: cashCls,
+        sub: '累计经营净利 <strong>' + fmtSignedMoney(c.totalAccrualProfit) + '</strong> · 期末库存 ' + fmtNum(c.endingInventoryUnits) + ' 件'
+      }
+    ];
+    $('#kpiGrid').innerHTML = cards.map(k =>
+      '<div class="kpi ' + k.cls + '">' +
+      '<div class="k-label">' + esc(k.label) + '</div>' +
+      '<div class="k-value ' + k.vcls + '">' + esc(k.value) + '</div>' +
+      '<div class="k-sub">' + k.sub + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function costSegments(result) {
+    const u = result.unit;
+    const segs = [
+      { key: 'returnLoss', label: '退货收入损失', hint: '售价 × 退货率', value: u.returnedRevenueLoss, color: COLORS.returnLoss },
+      { key: 'purchase', label: '采购成本', hint: '采购价 ÷ 汇率', value: u.purchaseUsd, color: COLORS.purchase },
+      { key: 'firstLeg', label: '头程物流', hint: '头程 ÷ 汇率', value: u.firstLegUsd, color: COLORS.firstLeg },
+      { key: 'packaging', label: '包材/贴标/质检', hint: '包材 ÷ 汇率', value: u.packagingUsd, color: COLORS.packaging },
+      { key: 'commission', label: '平台佣金', hint: '成交收入 × 佣金率', value: u.commission, color: COLORS.commission },
+      { key: 'fba', label: 'FBA 配送费', hint: '按发货件', value: u.fbaFee, color: COLORS.fba },
+      { key: 'storage', label: '仓储与杂费', hint: '按发货件', value: u.storageFee, color: COLORS.storage },
+      { key: 'returnExtra', label: '退货额外损耗', hint: '退货率 × 单件损耗', value: u.returnLoss, color: COLORS.returnExtra },
+      { key: 'ad', label: '广告费', hint: '售价 × 实际广告费率', value: u.adSpend, color: COLORS.ad }
+    ].filter(s => s.value > 1e-9);
+    if (u.netProfit >= 0) {
+      segs.push({ key: 'net', label: '单件净利', hint: '剩余利润', value: u.netProfit, color: COLORS.net });
+    } else {
+      segs.push({ key: 'net', label: '净亏损缺口', hint: '成本超过售价', value: Math.abs(u.netProfit), color: COLORS.netBad });
+    }
+    return segs;
+  }
+  function renderBreakdown(result) {
+    const u = result.unit;
+    const segs = costSegments(result);
+    const total = segs.reduce((a, s) => a + s.value, 0) || 1;
+    $('#costStack').innerHTML = segs.map(s => {
+      const pct = s.value / total * 100;
+      return '<div class="cost-seg" style="width:' + pct.toFixed(3) + '%;background:' + s.color + '" title="' + esc(s.label + ' ' + fmtMoney(s.value) + ' · ' + pct.toFixed(1) + '%') + '"></div>';
+    }).join('');
+    $('#costLegend').innerHTML = segs.map(s =>
+      '<span class="cost-legend-item"><i class="cost-swatch" style="background:' + s.color + '"></i>' + esc(s.label) + ' <strong class="num">' + fmtMoney(s.value) + '</strong></span>'
+    ).join('');
+
+    const price = u.price > 0 ? u.price : 1;
+    const rows = [
+      { label: '平均售价', hint: '售价口径', value: u.price, isRevenue: true, color: '#14273d' },
+      { label: '退货收入损失', hint: '售价 × 退货率（退货订单收入为 0）', value: -u.returnedRevenueLoss, color: COLORS.returnLoss },
+      { label: '采购成本', hint: '采购价 ' + fmtMoney(u.purchaseRmb) + ' RMB ÷ 汇率 ' + u.fx, value: -u.purchaseUsd, color: COLORS.purchase },
+      { label: '头程物流', hint: '头程 ' + fmtMoney(u.firstLegRmb) + ' RMB ÷ 汇率 ' + u.fx, value: -u.firstLegUsd, color: COLORS.firstLeg },
+      { label: '包材/贴标/质检', hint: '包材 ' + fmtMoney(u.packagingRmb) + ' RMB ÷ 汇率 ' + u.fx, value: -u.packagingUsd, color: COLORS.packaging },
+      { label: '平台佣金', hint: '成交收入 ' + fmtMoney(u.realizedRevenue) + ' × ' + fmtPct(u.commissionRate * 100), value: -u.commission, color: COLORS.commission },
+      { label: 'FBA 配送费', hint: '按每发货 1 件计', value: -u.fbaFee, color: COLORS.fba },
+      { label: '仓储与杂费', hint: '按每发货 1 件分摊', value: -u.storageFee, color: COLORS.storage },
+      { label: '退货额外损耗', hint: '退货率 ' + fmtPct(u.returnRate * 100) + ' × ' + fmtMoney(u.returnExtraLoss) + '/退货件', value: -u.returnLoss, color: COLORS.returnExtra },
+      { label: '广告费', hint: '售价 × 实际广告费率 ' + fmtPct(u.adRate * 100), value: -u.adSpend, color: COLORS.ad }
+    ];
+    const body = rows.map(r => {
+      const pct = r.value / price * 100;
+      return '<tr>' +
+        '<td><div class="cost-name"><i class="swatch" style="background:' + r.color + '"></i><span>' + esc(r.label) + '</span></div></td>' +
+        '<td class="left muted" style="font-size:11px">' + esc(r.hint) + '</td>' +
+        '<td class="num ' + (r.value < 0 ? '' : 'strong') + '">' + fmtMoney(r.value) + '</td>' +
+        '<td class="num">' + pct.toFixed(1) + '%</td>' +
+        '</tr>';
+    }).join('');
+    const netPct = u.netProfit / price * 100;
+    const totalRow = '<tr class="total-row"><td>单件净利</td><td class="left muted" style="font-size:11px;font-weight:400">成交收入 − 全部成本（含广告与退货损耗）</td><td class="num ' + (u.netProfit >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(u.netProfit) + '</td><td class="num ' + (u.netProfit >= 0 ? 'pos' : 'neg') + '">' + fmtSignedPct(netPct) + '</td></tr>';
+    $('#breakdownBody').innerHTML = body + totalRow;
+    $('#breakEvenPriceTag').textContent = u.breakEvenPrice == null ? '保本售价：不可达' : '保本售价 ' + fmtMoney(u.breakEvenPrice);
+    $('#breakEvenPriceTag').title = '假设当前退货率、佣金率、广告费率不变，单件净利为 0 时的售价';
+  }
+
+  function renderInsights(result) {
+    const u = result.unit;
+    const c = result.cash;
+    const items = [
+      {
+        label: '保本售价', sub: '当前费用率与广告费率下净利为 0 的售价',
+        value: u.breakEvenPrice == null ? '不可达' : fmtMoney(u.breakEvenPrice),
+        vcls: u.breakEvenPrice != null && u.price >= u.breakEvenPrice ? 'pos' : 'neg'
+      },
+      {
+        label: '广告前单件毛利', sub: '可用于覆盖广告费的上限金额',
+        value: fmtSignedMoney(u.grossBeforeAd), vcls: u.grossBeforeAd >= 0 ? 'pos' : 'neg'
+      },
+      {
+        label: '广告安全边际', sub: '盈亏平衡 ACoS − 实际广告费率',
+        value: fmtPp(u.adHeadroomPct), vcls: u.adHeadroomPct >= 0 ? 'pos' : 'neg'
+      },
+      {
+        label: '落地成本（采购+头程+包材）', sub: fmtMoney(u.landedRmb) + ' RMB ÷ 汇率 ' + u.fx,
+        value: fmtMoney(u.landedUsd), vcls: ''
+      },
+      {
+        label: '建议首批备货下限', sub: '日销 ×（补货提前期 + 安全库存天数）',
+        value: fmtNum(c.requiredInitialStock) + ' 件', vcls: c.initialStock >= c.requiredInitialStock ? 'pos' : 'neg'
+      },
+      {
+        label: '当前首批备货', sub: '启动月需支付 ' + fmtMoney(c.initialStockValue) + ' 备货现金',
+        value: fmtNum(c.initialStock) + ' 件', vcls: ''
+      },
+      {
+        label: '周期内缺货损失', sub: '累计缺货 ' + fmtNum(c.totalStockoutDays) + ' 天',
+        value: fmtNum(Math.round(c.totalUnitsLost)) + ' 件', vcls: c.totalUnitsLost > 1e-6 ? 'neg' : 'pos'
+      },
+      {
+        label: '期末应收未收（回款在途）', sub: c.horizonMonths + ' 个月末尚未到账的销售净回款',
+        value: fmtSignedMoney(c.trailingReceivables), vcls: ''
+      }
+    ];
+    $('#insightList').innerHTML = items.map(it =>
+      '<div class="insight-row"><div class="insight-label">' + esc(it.label) + '<small>' + esc(it.sub) + '</small></div><div class="insight-value ' + it.vcls + '">' + esc(it.value) + '</div></div>'
+    ).join('');
+    const tags = statusOf(result);
+    $('#healthTag').className = 'tag ' + tags[0].cls;
+    $('#healthTag').textContent = tags.map(t => t.text).join(' · ');
+    let note;
+    if (u.netProfit < 0) {
+      note = '当前结构单件亏损 ' + fmtMoney(Math.abs(u.netProfit)) + '；优先压低采购/头程或提高售价，并把广告费率压到 ' + fmtPct(Math.max(0, u.breakEvenAdPct)) + ' 以下，再谈放量。';
+    } else if (u.adRate * 100 > u.breakEvenAdPct) {
+      note = '单件账面仍有利润，但实际广告费率已高于盈亏平衡 ACoS，继续加广告会快速转亏。';
+    } else if (c.paybackMonths == null) {
+      note = '单件模型健康，但按当前备货与销量节奏，' + c.horizonMonths + ' 个月观察窗内累计现金流尚未转正；可下调首批备货、缩短提前期或提高售价。';
+    } else if (c.totalUnitsLost > 1e-6) {
+      note = '可以回本，但沙盘周期内出现缺货损失；把首批备货提高到约 ' + fmtNum(c.requiredInitialStock) + ' 件或缩短提前期，可减少断货。';
+    } else {
+      note = '当前假设下单件赚钱、广告安全边际为正，预计 ' + fmtMonths(c.paybackMonths) + ' 回本；建议再用售价 −10%、退货率 +5pp、广告 +5pp 做压力测试。';
+    }
+    $('#healthNote').textContent = note;
+  }
+
+  function renderChart(result) {
+    const c = result.cash;
+    const rows = c.rows;
+    const n = rows.length;
+    const W = 860, H = 310, padL = 62, padR = 20, padT = 26, padB = 42;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const vals = [];
+    rows.forEach(r => { vals.push(r.cumulative); vals.push(r.netCash); });
+    let minV = Math.min(0, ...vals);
+    let maxV = Math.max(0, ...vals);
+    if (minV === maxV) { maxV = 100; minV = -100; }
+    const span = maxV - minV;
+    minV -= span * 0.08;
+    maxV += span * 0.10;
+    const y = v => padT + (maxV - v) / (maxV - minV) * innerH;
+    const step = innerW / n;
+    const barW = Math.min(26, Math.max(4, step * 0.52));
+    const xCenter = i => padL + step * (i + 0.5);
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="月度净现金流与累计现金流走势">';
+    svg += '<defs><linearGradient id="cumLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#14273d"/><stop offset="100%" stop-color="#156f6b"/></linearGradient></defs>';
+    // horizontal grid + ticks
+    const tickCount = 5;
+    for (let t = 0; t <= tickCount; t++) {
+      const v = minV + (maxV - minV) * t / tickCount;
+      const yy = y(v);
+      svg += '<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '" stroke="#e7dfd1" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#6d7783" font-family="inherit">' + compactMoney(v) + '</text>';
+    }
+    // zero line
+    const y0 = y(0);
+    svg += '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y0.toFixed(1) + '" stroke="#9b8d7a" stroke-width="1.2"/>';
+    // bars
+    rows.forEach((r, i) => {
+      const cx = xCenter(i);
+      const v = r.netCash;
+      if (Math.abs(v) < 1e-9) return;
+      const yy = y(v);
+      const top = Math.min(yy, y0);
+      const h = Math.max(1, Math.abs(yy - y0));
+      const color = v >= 0 ? '#157a5b' : '#bf4630';
+      svg += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2.5" fill="' + color + '" opacity="' + (i === 0 ? '0.55' : '0.82') + '"><title>' + esc((i === 0 ? '启动月' : '第 ' + i + ' 月') + ' 净现金流 ' + fmtSignedMoney(v)) + '</title></rect>';
+    });
+    // cumulative line
+    const pts = rows.map((r, i) => xCenter(i).toFixed(1) + ',' + y(r.cumulative).toFixed(1));
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="url(#cumLine)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    rows.forEach((r, i) => {
+      const cx = xCenter(i);
+      const cy = y(r.cumulative);
+      svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.4" fill="#fffdf9" stroke="#14273d" stroke-width="2"><title>' + esc((i === 0 ? '启动月' : '第 ' + i + ' 月') + ' 累计现金流 ' + fmtSignedMoney(r.cumulative)) + '</title></circle>';
+    });
+    // payback marker
+    if (c.paybackMonths != null && c.paybackMonths > 0 && c.paybackMonths <= c.horizonMonths) {
+      // interpolate position along cumulative line between month intervals
+      const pos = c.paybackMonths; // in months from start (0 at initial)
+      const idx = Math.min(n - 1, Math.max(0, Math.floor(pos)));
+      const frac = pos - Math.floor(pos);
+      let px;
+      if (idx >= n - 1) px = xCenter(n - 1);
+      else {
+        const c0 = rows[idx].cumulative;
+        const c1 = rows[idx + 1].cumulative;
+        const t = Math.abs(c1 - c0) > 1e-9 ? (0 - c0) / (c1 - c0) : 0;
+        px = xCenter(idx) + (xCenter(idx + 1) - xCenter(idx)) * Math.max(0, Math.min(1, t));
+      }
+      svg += '<line x1="' + px.toFixed(1) + '" y1="' + padT + '" x2="' + px.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#a66a12" stroke-width="1.4" stroke-dasharray="5 4"/>';
+      svg += '<rect x="' + Math.min(W - padR - 112, Math.max(padL, px - 44)).toFixed(1) + '" y="' + (padT - 2) + '" width="88" height="20" rx="5" fill="#fbf2df" stroke="#ead6aa"/>';
+      svg += '<text x="' + Math.min(W - padR - 68, Math.max(padL + 44, px)).toFixed(1) + '" y="' + (padT + 12) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#704809" font-family="inherit">回本 ' + c.paybackMonths.toFixed(1) + ' 个月</text>';
+    }
+    // x labels
+    const labelEvery = n <= 8 ? 1 : (n <= 14 ? 1 : (n <= 26 ? 2 : 3));
+    rows.forEach((r, i) => {
+      if (i % labelEvery !== 0 && i !== n - 1) return;
+      const label = i === 0 ? '启动' : i + '月';
+      svg += '<text x="' + xCenter(i).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="10" fill="#6d7783" font-family="inherit">' + label + '</text>';
+    });
+    svg += '</svg>';
+    $('#cashChart').innerHTML = svg;
+
+    $('#paybackTag').textContent = c.paybackMonths == null ? '回本：>' + c.horizonMonths + ' 个月' : '回本：' + c.paybackMonths.toFixed(1) + ' 个月';
+    $('#paybackTag').className = 'tag ' + (c.paybackMonths == null ? 'bad' : (c.paybackMonths <= 12 ? 'good' : 'warn'));
+
+    const stats = [
+      { label: '首批启动资金', value: fmtMoney(c.initialInvestment) },
+      { label: '周期内累计经营净利', value: fmtSignedMoney(c.totalAccrualProfit) },
+      { label: c.horizonMonths + ' 个月末累计现金流', value: fmtSignedMoney(c.endingCumulative) },
+      { label: '期末库存（含在途）', value: fmtNum(c.endingInventoryUnits) + ' 件' },
+      { label: '期末应收未收', value: fmtSignedMoney(c.trailingReceivables) },
+      { label: '累计缺货损失', value: fmtNum(Math.round(c.totalUnitsLost)) + ' 件' }
+    ];
+    $('#chartStats').innerHTML = stats.map(s => '<div class="chart-stat">' + esc(s.label) + '<strong>' + esc(s.value) + '</strong></div>').join('');
+  }
+
+  function renderCompare(allResults) {
+    const bestNet = Math.max(...allResults.map(r => r.result.unit.netProfit));
+    $('#compareCount').textContent = state.scenarios.length + ' 个方案';
+    $('#compareBody').innerHTML = allResults.map(({ s, result }) => {
+      const u = result.unit;
+      const c = result.cash;
+      const isActive = s.id === state.activeId;
+      const tags = statusOf(result).map(t => '<span class="tag ' + t.cls + '">' + esc(t.text) + '</span>').join('');
+      const netCls = u.netProfit >= 0 ? 'pos' : 'neg';
+      const cumCls = c.endingCumulative >= 0 ? 'pos' : 'neg';
+      const badge = (u.netProfit === bestNet && state.scenarios.length > 1) ? ' <span class="tag good" style="margin-left:4px">最高净利</span>' : '';
+      return '<tr class="' + (isActive ? 'active-row' : '') + '" data-action="select-scenario" data-id="' + esc(s.id) + '" style="cursor:pointer">' +
+        '<td class="left"><strong>' + esc(s.name || '未命名方案') + '</strong>' + badge + '<br><span class="muted" style="font-size:10.5px;white-space:normal">' + esc(s.note || '点击切换查看') + '</span></td>' +
+        '<td>' + fmtMoney(u.price) + '</td>' +
+        '<td class="' + netCls + '">' + fmtSignedMoney(u.netProfit) + '</td>' +
+        '<td class="' + netCls + '">' + fmtSignedPct(u.netMarginPct) + '</td>' +
+        '<td>' + fmtPct(u.breakEvenAdPct) + '</td>' +
+        '<td>' + fmtPct(u.adRate * 100) + '</td>' +
+        '<td>' + fmtMoney(c.initialInvestment) + '</td>' +
+        '<td>' + (c.paybackMonths == null ? '未回本' : c.paybackMonths.toFixed(1) + ' 个月') + '</td>' +
+        '<td class="' + cumCls + '">' + fmtSignedMoney(c.endingCumulative) + '</td>' +
+        '<td><div class="status-stack">' + tags + '</div></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderMonthly(result) {
+    const c = result.cash;
+    $('#horizonTag').textContent = c.horizonMonths + ' 个月';
+    const rows = c.rows.map(r => {
+      if (r.isInitial) {
+        return '<tr class="initial-row">' +
+          '<td>启动月</td><td>0</td><td>0</td><td>' + fmtMoney(0) + '</td><td>' + fmtMoney(0) + '</td>' +
+          '<td>' + fmtMoney(c.initialStockValue) + '</td><td>' + fmtSignedMoney(r.netCash) + '</td><td>' + fmtSignedMoney(r.cumulative) + '</td>' +
+          '<td>' + fmtNum(r.endOnHand) + '</td><td>' + fmtNum(r.endInTransit) + '</td></tr>';
+      }
+      return '<tr>' +
+        '<td>第 ' + r.month + ' 月</td>' +
+        '<td>' + fmtNum(r.unitsSold, 1) + '</td>' +
+        '<td>' + (r.unitsLost > 1e-6 ? '<span class="neg">' + fmtNum(r.unitsLost, 1) + '</span>' : '0') + '</td>' +
+        '<td>' + fmtMoney(r.revenue) + '</td>' +
+        '<td class="' + (r.accrualProfit >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(r.accrualProfit) + '</td>' +
+        '<td>' + fmtMoney(r.purchases) + '</td>' +
+        '<td class="' + (r.netCash >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(r.netCash) + '</td>' +
+        '<td class="' + (r.cumulative >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(r.cumulative) + '</td>' +
+        '<td>' + fmtNum(r.endOnHand, 1) + '</td>' +
+        '<td>' + fmtNum(r.endInTransit) + '</td>' +
+        '</tr>';
+    }).join('');
+    const total = '<tr class="total-row">' +
+      '<td>合计（1–' + c.horizonMonths + ' 月）</td>' +
+      '<td>' + fmtNum(c.totalUnitsSold, 1) + '</td>' +
+      '<td>' + fmtNum(c.totalUnitsLost, 1) + '</td>' +
+      '<td>' + fmtMoney(c.totalRevenue) + '</td>' +
+      '<td class="' + (c.totalAccrualProfit >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(c.totalAccrualProfit) + '</td>' +
+      '<td>' + fmtMoney(c.totalPurchases) + '</td>' +
+      '<td class="' + (c.totalNetCash >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(c.totalNetCash) + '</td>' +
+      '<td class="' + (c.endingCumulative >= 0 ? 'pos' : 'neg') + '">' + fmtSignedMoney(c.endingCumulative) + '</td>' +
+      '<td>' + fmtNum(c.endingOnHand, 1) + '</td>' +
+      '<td>' + fmtNum(c.endingInTransit) + '</td>' +
+      '</tr>';
+    $('#monthlyBody').innerHTML = rows + total;
+  }
+
+  function renderAll() {
+    const s = activeScenario();
+    if (!s) return;
+    const result = scenarioResult(s);
+    renderWarnings(result);
+    renderKpis(result);
+    renderBreakdown(result);
+    renderInsights(result);
+    renderChart(result);
+    renderMonthly(result);
+    const allResults = state.scenarios.map(sc => ({ s: sc, result: scenarioResult(sc) }));
+    renderCompare(allResults);
+    renderTabs();
+  }
+  function switchScenario(id) {
+    if (!state.scenarios.some(s => s.id === id)) return;
+    state.activeId = id;
+    saveState();
+    renderTabs();
+    fillInputs();
+    renderAll();
+  }
+
+  /* ---------- Actions ---------- */
+  function addScenario() {
+    const base = sanitizeScenario(activeScenario());
+    base.id = newId();
+    base.name = '新方案 ' + (state.scenarios.length + 1);
+    base.note = '';
+    state.scenarios.push(base);
+    state.activeId = base.id;
+    saveState();
+    fillInputs();
+    renderAll();
+    toast('已新增方案');
+  }
+  function duplicateScenario() {
+    const base = sanitizeScenario(activeScenario());
+    base.id = newId();
+    base.name = ((base.name || '方案') + ' · 副本').slice(0, 48);
+    state.scenarios.push(base);
+    state.activeId = base.id;
+    saveState();
+    fillInputs();
+    renderAll();
+    toast('已复制当前方案');
+  }
+  function deleteScenario() {
+    if (state.scenarios.length <= 1) { toast('至少保留一个方案'); return; }
+    const s = activeScenario();
+    if (!window.confirm('确定删除「' + (s.name || '未命名方案') + '」？')) return;
+    state.scenarios = state.scenarios.filter(x => x.id !== s.id);
+    state.activeId = state.scenarios[0].id;
+    saveState();
+    fillInputs();
+    renderAll();
+    toast('已删除方案');
+  }
+  function resetSeed() {
+    if (!window.confirm('恢复内置示例方案将覆盖当前所有方案，确定继续？')) return;
+    state.scenarios = CALC.seedScenarios().map(s => sanitizeScenario(s));
+    state.activeId = state.scenarios[0].id;
+    saveState();
+    fillInputs();
+    renderAll();
+    toast('已恢复示例方案');
+  }
+
+  function exportJson() {
+    const payload = {
+      app: 'amazon-unit-economics-sandbox',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state
+    };
+    downloadFile('亚马逊利润现金流沙盘-' + stamp() + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+    toast('已导出项目 JSON');
+  }
+  function importJsonFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const rawScenarios = Array.isArray(parsed) ? parsed : (parsed.state && parsed.state.scenarios) || parsed.scenarios;
+        if (!Array.isArray(rawScenarios) || !rawScenarios.length) throw new Error('empty');
+        const scenarios = rawScenarios.map(s => sanitizeScenario(s));
+        state.scenarios = scenarios;
+        state.activeId = scenarios[0].id;
+        saveState();
+        fillInputs();
+        renderAll();
+        toast('已导入 ' + scenarios.length + ' 个方案');
+      } catch (e) {
+        window.alert('导入失败：JSON 格式不正确或缺少方案数据。');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  function exportCompareCsv() {
+    const header = ['方案', '备注', '售价USD', '汇率CNY/USD', '采购价RMB', '头程RMB', '包材RMB', '落地成本USD', '平台佣金率%', 'FBA费USD', '仓储费USD', '实际广告费率%', '退货率%', '退货额外损耗USD/退货件', '单件净利USD', '单件净利率%', '广告前毛利USD', '盈亏平衡ACoS%', '广告安全边际pp', '保本售价USD', '首批备货件', '月销量预测', '月环比增长%', '首批启动资金USD', '周期月数', '回本周期月', '周期末累计现金流USD', '周期累计经营净利USD', '期末库存件', '累计缺货损失件', '状态'];
+    const lines = [csvRow(header)];
+    state.scenarios.forEach(s => {
+      const r = scenarioResult(s);
+      const u = r.unit, c = r.cash;
+      const tags = statusOf(r).map(t => t.text).join(' / ');
+      lines.push(csvRow([
+        s.name, s.note, u.price, u.fx, s.purchaseRmb, s.firstLegRmb, s.packagingRmb, u.landedUsd,
+        s.commissionPct, s.fbaFee, s.storageFee, s.adRatePct, s.returnRatePct, s.returnExtraLoss,
+        u.netProfit.toFixed(4), u.netMarginPct.toFixed(2), u.grossBeforeAd.toFixed(4),
+        u.breakEvenAdPct.toFixed(2), u.adHeadroomPct.toFixed(2),
+        u.breakEvenPrice == null ? '' : u.breakEvenPrice.toFixed(4),
+        s.initialStock, s.monthlySales, s.monthlyGrowthPct, c.initialInvestment.toFixed(2), c.horizonMonths,
+        c.paybackMonths == null ? '未回本' : c.paybackMonths.toFixed(2),
+        c.endingCumulative.toFixed(2), c.totalAccrualProfit.toFixed(2), c.endingInventoryUnits.toFixed(1),
+        c.totalUnitsLost.toFixed(1), tags
+      ]));
+    });
+    downloadFile('方案横向对比-' + stamp() + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    toast('已导出对比 CSV');
+  }
+  function exportCashCsv() {
+    const s = activeScenario();
+    const r = scenarioResult(s);
+    const u = r.unit, c = r.cash;
+    const lines = [];
+    lines.push(csvRow(['方案', s.name]));
+    lines.push(csvRow(['备注', s.note]));
+    lines.push(csvRow(['生成时间', new Date().toLocaleString('zh-CN')]));
+    lines.push(csvRow(['平均成交价USD', u.price, '落地成本USD', u.landedUsd.toFixed(4), '单件净利USD', u.netProfit.toFixed(4), '盈亏平衡ACoS%', u.breakEvenAdPct.toFixed(2), '实际广告费率%', (u.adRate * 100).toFixed(2), '回本周期月', c.paybackMonths == null ? '未回本' : c.paybackMonths.toFixed(2)]));
+    lines.push('');
+    lines.push(csvRow(['月份', '发货件数', '缺货损失件数', '成交收入USD', '经营净利USD', '库存采购支出USD', '销售回款USD', '净现金流USD', '累计现金流USD', '期末库存件', '在途库存件', '缺货天数']));
+    c.rows.forEach(row => {
+      lines.push(csvRow([
+        row.isInitial ? '启动月' : '第' + row.month + '月',
+        row.unitsSold.toFixed(2), row.unitsLost.toFixed(2), row.revenue.toFixed(2),
+        row.accrualProfit.toFixed(2), row.purchases.toFixed(2), row.cashIn.toFixed(2),
+        row.netCash.toFixed(2), row.cumulative.toFixed(2), row.endOnHand.toFixed(1),
+        row.endInTransit.toFixed(0), row.stockoutDays
+      ]));
+    });
+    lines.push('');
+    lines.push(csvRow(['合计(1-' + c.horizonMonths + '月)', c.totalUnitsSold.toFixed(2), c.totalUnitsLost.toFixed(2), c.totalRevenue.toFixed(2), c.totalAccrualProfit.toFixed(2), c.totalPurchases.toFixed(2), c.totalCashIn.toFixed(2), c.totalNetCash.toFixed(2), c.endingCumulative.toFixed(2), c.endingOnHand.toFixed(1), c.endingInTransit.toFixed(0), c.totalStockoutDays]));
+    downloadFile('月度现金流-' + (s.name || '方案').replace(/[\\/:*?"<>|]/g, '_') + '-' + stamp() + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    toast('已导出现金流 CSV');
+  }
+
+  function buildPrintReport() {
+    const now = new Date().toLocaleString('zh-CN');
+    const all = state.scenarios.map(s => ({ s, result: scenarioResult(s) }));
+    const active = activeScenario();
+    const activeRes = scenarioResult(active);
+    const u = activeRes.unit, c = activeRes.cash;
+    const p = v => esc(v);
+    const money = v => fmtMoney(v);
+    const signed = v => fmtSignedMoney(v);
+    const clsNet = v => v >= 0 ? 'pos' : 'neg';
+    const compareRows = all.map(({ s, result }) => {
+      const ru = result.unit, rc = result.cash;
+      const tags = statusOf(result).map(t => t.text).join(' / ');
+      return '<tr><td>' + p(s.name) + (s.id === active.id ? '（当前）' : '') + '</td>' +
+        '<td>' + money(ru.price) + '</td><td class="' + clsNet(ru.netProfit) + '">' + signed(ru.netProfit) + '</td>' +
+        '<td class="' + clsNet(ru.netProfit) + '">' + fmtSignedPct(ru.netMarginPct) + '</td>' +
+        '<td>' + fmtPct(ru.breakEvenAdPct) + '</td><td>' + fmtPct(ru.adRate * 100) + '</td>' +
+        '<td>' + money(rc.initialInvestment) + '</td>' +
+        '<td>' + (rc.paybackMonths == null ? '未回本' : rc.paybackMonths.toFixed(1) + ' 个月') + '</td>' +
+        '<td class="' + clsNet(rc.endingCumulative) + '">' + signed(rc.endingCumulative) + '</td>' +
+        '<td class="left">' + p(tags) + '</td></tr>';
+    }).join('');
+    const segs = costSegments(activeRes).filter(s => s.key !== 'net');
+    const costRowsHtml = segs.map(s => '<tr><td>' + p(s.label) + '</td><td>' + p(s.hint) + '</td><td>' + money(s.value) + '</td><td>' + (s.value / (u.price || 1) * 100).toFixed(1) + '%</td></tr>').join('');
+    const paramRows = [
+      ['平均成交价', money(u.price), '美元汇率', u.fx],
+      ['采购价', u.purchaseRmb + ' RMB/件', '头程物流', u.firstLegRmb + ' RMB/件'],
+      ['包材/贴标/质检', u.packagingRmb + ' RMB/件', '落地成本', money(u.landedUsd) + ' / 件'],
+      ['平台佣金率', fmtPct(active.commissionPct), 'FBA 配送费', money(active.fbaFee) + ' / 件'],
+      ['仓储与杂费', money(active.storageFee) + ' / 件', '实际广告费率', fmtPct(active.adRatePct) + ' 占售价'],
+      ['退货率', fmtPct(active.returnRatePct), '退货额外损耗', money(active.returnExtraLoss) + ' / 退货件'],
+      ['首批备货', fmtNum(active.initialStock) + ' 件', '一次性启动投入', money(active.launchCost)],
+      ['月销量预测', fmtNum(active.monthlySales) + ' 件/月', '月环比增长', fmtSignedPct(active.monthlyGrowthPct)],
+      ['补货提前期', active.leadDays + ' 天', '安全库存', active.safetyDays + ' 天'],
+      ['补货周期', active.orderCycleDays + ' 天/次', '回款账期', active.payoutDelayDays + ' 天'],
+      ['沙盘周期', active.horizonMonths + ' 个月', '回本周期', c.paybackMonths == null ? '未回本' : c.paybackMonths.toFixed(1) + ' 个月']
+    ];
+    const paramHtml = paramRows.map(r => '<tr><td>' + p(r[0]) + '</td><td>' + p(r[1]) + '</td><td>' + p(r[2]) + '</td><td>' + p(r[3]) + '</td></tr>').join('');
+    const monthlyHtml = c.rows.map(r => '<tr><td>' + (r.isInitial ? '启动月' : '第 ' + r.month + ' 月') + '</td>' +
+      '<td>' + fmtNum(r.unitsSold, 1) + '</td><td>' + fmtNum(r.unitsLost, 1) + '</td><td>' + money(r.revenue) + '</td>' +
+      '<td class="' + clsNet(r.accrualProfit) + '">' + signed(r.accrualProfit) + '</td>' +
+      '<td>' + money(r.purchases) + '</td><td class="' + clsNet(r.netCash) + '">' + signed(r.netCash) + '</td>' +
+      '<td class="' + clsNet(r.cumulative) + '">' + signed(r.cumulative) + '</td>' +
+      '<td>' + fmtNum(r.endOnHand, 1) + '</td><td>' + fmtNum(r.endInTransit) + '</td></tr>').join('');
+    const warningsHtml = activeRes.warnings.length
+      ? '<ul style="margin:4px 0 0 16px;padding:0;font-size:11px;line-height:1.65">' + activeRes.warnings.map(w => '<li>' + p(w) + '</li>').join('') + '</ul>'
+      : '<div style="font-size:11px;color:#157a5b">模型体检通过：未触发亏损、广告超支、缺货或流动性预警。</div>';
+
+    return '<div class="rpt">' +
+      '<div class="rpt-head"><div><h1>亚马逊单品利润与备货现金流 · 沙盘报表</h1><div style="font-size:11px;color:#666;margin-top:4px">当前方案：' + p(active.name) + (active.note ? ' · ' + p(active.note) : '') + '</div></div><div class="meta">生成时间：' + p(now) + '<br>测算口径：每发货 1 件 · 美元计价<br>（内部经营测算，非平台官方账单）</div></div>' +
+      '<div class="rpt-section"><h2>一、核心结论</h2><div class="rpt-kpis">' +
+      '<div class="rpt-kpi"><div class="l">单件净利</div><div class="v ' + clsNet(u.netProfit) + '">' + signed(u.netProfit) + '</div></div>' +
+      '<div class="rpt-kpi"><div class="l">净利率（净利 ÷ 售价）</div><div class="v ' + clsNet(u.netProfit) + '">' + fmtSignedPct(u.netMarginPct) + '</div></div>' +
+      '<div class="rpt-kpi"><div class="l">盈亏平衡 ACoS / 实际广告费率</div><div class="v">' + fmtPct(u.breakEvenAdPct) + ' / ' + fmtPct(u.adRate * 100) + '</div></div>' +
+      '<div class="rpt-kpi"><div class="l">回本周期</div><div class="v">' + (c.paybackMonths == null ? '未回本（>' + c.horizonMonths + ' 个月）' : c.paybackMonths.toFixed(1) + ' 个月') + '</div></div>' +
+      '<div class="rpt-kpi"><div class="l">首批启动资金</div><div class="v">' + money(c.initialInvestment) + '</div></div>' +
+      '<div class="rpt-kpi"><div class="l">' + c.horizonMonths + ' 个月末累计净现金流</div><div class="v ' + clsNet(c.endingCumulative) + '">' + signed(c.endingCumulative) + '</div></div>' +
+      '</div><div style="font-size:11px;margin-top:6px">风险与模型提示：' + warningsHtml + '</div></div>' +
+      '<div class="rpt-section"><h2>二、多方案横向对比</h2><table><thead><tr><th>方案</th><th>售价</th><th>单件净利</th><th>净利率</th><th>平衡 ACoS</th><th>实际广告</th><th>首批资金</th><th>回本周期</th><th>周期累计净现金流</th><th>状态</th></tr></thead><tbody>' + compareRows + '</tbody></table></div>' +
+      '<div class="rpt-section"><h2>三、当前方案单件利润拆解</h2><table><thead><tr><th>项目</th><th>口径</th><th style="text-align:right">金额 (USD)</th><th style="text-align:right">占售价</th></tr></thead><tbody>' + costRowsHtml + '<tr><td><strong>单件净利</strong></td><td>成交收入 − 全部成本（含广告与退货损耗）</td><td class="' + clsNet(u.netProfit) + '"><strong>' + signed(u.netProfit) + '</strong></td><td>' + fmtSignedPct(u.netProfit / (u.price || 1) * 100) + '</td></tr></tbody></table></div>' +
+      '<div class="rpt-section"><h2>四、关键参数与假设（' + p(active.name) + '）</h2><table><thead><tr><th>参数</th><th>取值</th><th>参数</th><th>取值</th></tr></thead><tbody>' + paramHtml + '</tbody></table></div>' +
+      '<div class="rpt-section"><h2>五、月度现金流明细（' + c.horizonMonths + ' 个月）</h2><table><thead><tr><th>月份</th><th>发货件数</th><th>缺货损失</th><th>成交收入</th><th>经营净利</th><th>库存采购支出</th><th>净现金流</th><th>累计现金流</th><th>期末库存</th><th>在途库存</th></tr></thead><tbody>' + monthlyHtml + '</tbody></table></div>' +
+      '<div class="foot">计算口径：单件净利 = 售价×(1−退货率) − 采购 − 头程 − 包材 − 平台佣金 − FBA − 仓储 − 退货额外损耗 − 广告费；人民币成本按汇率折美元。盈亏平衡 ACoS = 广告前单件毛利 ÷ 售价。回本周期为累计现金流（含首批备货与一次性启动投入，加销售净回款、减补货采购付款）首次 ≥ 0 的时点，日历月按 30 天折算。月销量、退货率、FBA 费与广告费均为经营假设，正式备货前请用真实账单与物流报价校准；本报表不构成收益承诺。</div>' +
+      '</div>';
+  }
+  function printReport() {
+    $('#printReport').innerHTML = buildPrintReport();
+    window.print();
+  }
+
+  /* ---------- Events ---------- */
+  function bindEvents() {
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.getAttribute('data-action');
+      if (action === 'select-scenario') {
+        const id = target.getAttribute('data-id');
+        if (id && id !== state.activeId) switchScenario(id);
+      } else if (action === 'add-scenario') addScenario();
+      else if (action === 'duplicate-scenario') duplicateScenario();
+      else if (action === 'delete-scenario') deleteScenario();
+      else if (action === 'reset-seed') resetSeed();
+      else if (action === 'export-json') exportJson();
+      else if (action === 'import-json') $('#importFile').click();
+      else if (action === 'export-compare-csv') exportCompareCsv();
+      else if (action === 'export-cash-csv') exportCashCsv();
+      else if (action === 'print') printReport();
+    });
+    $('#importFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importJsonFile(file);
+      e.target.value = '';
+    });
+    $('#scenarioName').addEventListener('input', (e) => {
+      const s = activeScenario();
+      s.name = e.target.value.slice(0, 48);
+      saveState();
+      renderTabs();
+      renderCompare(state.scenarios.map(sc => ({ s: sc, result: scenarioResult(sc) })));
+    });
+    $('#scenarioNote').addEventListener('input', (e) => {
+      const s = activeScenario();
+      s.note = e.target.value.slice(0, 160);
+      saveState();
+      renderCompare(state.scenarios.map(sc => ({ s: sc, result: scenarioResult(sc) })));
+    });
+    const onFieldChange = (e) => {
+      const el = e.target;
+      const key = el.getAttribute('data-key');
+      if (!key) return;
+      const s = activeScenario();
+      if (el.tagName === 'SELECT') {
+        s[key] = Number(el.value);
+      } else {
+        const raw = el.value;
+        const num = raw === '' ? 0 : Number(raw);
+        s[key] = Number.isFinite(num) ? num : 0;
+      }
+      saveState();
+      renderAll();
+    };
+    $('#inputGroups').addEventListener('input', onFieldChange);
+    $('#inputGroups').addEventListener('change', onFieldChange);
+  }
+
+  initState();
+  renderInputGroups();
+  renderTabs();
+  fillInputs();
+  renderAll();
+  bindEvents();
+  window.addEventListener('beforeprint', () => {
+    $('#printReport').innerHTML = buildPrintReport();
+  });
+})();
+</script>
+</body>
+</html>

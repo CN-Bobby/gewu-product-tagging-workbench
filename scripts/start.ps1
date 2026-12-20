@@ -1,7 +1,10 @@
-param([int]$Port = 8896, [string]$Storage = 'K:\GeWuDev\Data', [string]$Cache = 'K:\GeWuDev\Cache')
+﻿param([int]$Port = 8896, [string]$Storage = '', [string]$Cache = '')
+# Legacy backend-only helper. Daily development uses scripts/local-dev.ps1.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'workbench-health.ps1')
 $projectRoot = Split-Path -Parent $PSScriptRoot
+if (-not $Storage) { $Storage = Join-Path $projectRoot 'local-dev-data' }
+if (-not $Cache) { $Cache = Join-Path $Storage 'cache' }
 $pythonPath = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $storagePath = [IO.Path]::GetFullPath($Storage)
 $cachePath = [IO.Path]::GetFullPath($Cache)
@@ -25,6 +28,7 @@ $env:TAG_STORAGE = $storagePath
 $env:TAG_CACHE = $cachePath
 $env:GEWU_PROFILE = 'dev'
 $env:TAG_PROVIDER_HOME = Join-Path $storagePath 'providers'
+$env:GEWU_CREDENTIAL_VAULT_PATH = Join-Path $storagePath 'credentials.dpapi'
 $env:GEWU_API_URL = $baseUrl
 $env:GEWU_FRONTEND_URL = "http://127.0.0.1:5174"
 $env:GEWU_INSTANCE_ID = 'DEV'

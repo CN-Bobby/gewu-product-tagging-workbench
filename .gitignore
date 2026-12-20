@@ -1,4 +1,5 @@
 storage/
+/local-dev-data/
 frontend/node_modules/
 frontend/dist/
 tools/**/bin/

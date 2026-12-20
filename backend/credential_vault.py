@@ -22,7 +22,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-VAULT_PATH = Path(os.environ.get('LOCALAPPDATA') or (Path.home() / 'AppData' / 'Local')) / 'GeWuWorkbench' / 'RunCenter' / 'credentials.dpapi'
+VAULT_PATH = Path(os.environ.get('GEWU_CREDENTIAL_VAULT_PATH') or (
+    Path(os.environ.get('LOCALAPPDATA') or (Path.home() / 'AppData' / 'Local')) /
+    'GeWuWorkbench' / 'RunCenter' / 'credentials.dpapi'
+))
 _ENTROPY = b'GeWuWorkbench credential vault v1'
 _SCOPES = {'dev': 'dev-test', 'development': 'dev-test', 'test': 'dev-test',
            'acceptance': 'dev-test', 'prod': 'prod', 'production': 'prod'}

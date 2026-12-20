@@ -6,6 +6,8 @@ function decode(value=''){
 }
 export function parseWorkbenchRoute(hash){
   const [page,id='',action='',item='']=String(hash||'').replace(/^#\/?/,'').split('/').filter(Boolean);
+  if(page==='selection-radar')return {page,tab:['picks','all','clusters'].includes(id)?id:'',view:'selection'};
+  if(page==='rank-monitor')return {page,view:'rank'};
   if(tools.has(page)){
     const runId=id==='run'?decode(action):'';
     return {page,runId,goal:reviewGoals.get(page),view:runId?'run':['queue','history'].includes(id)?'history':'new'};
@@ -13,7 +15,7 @@ export function parseWorkbenchRoute(hash){
   if(page==='projects')return {page,workspaceId:decode(id),folderKind:action==='folders'?decode(item):'',artifactId:action==='files'?decode(item):'',trash:action==='trash'};
   if(page==='product-archive')return {page,archiveId:decode(id),archiveView:!id?'list':['samples','reviews','voc'].includes(action)?action:'overview'};
   if(page==='usage')return {page,workspaceId:decode(id)};
-  if(page==='settings')return {page,section:['sellersprite','models','sorftime','brightdata'].includes(id)?id:''};
+  if(page==='settings')return {page,section:['sellersprite','models','sorftime','brightdata','workbench'].includes(id)?id:''};
   if(page==='tagging')return {page,jobId:id==='job'?decode(action):'',datasetId:decode(item)};
   return {page:'home'};
 }

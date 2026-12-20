@@ -88,6 +88,14 @@ export function AgentPanel({did,proposalInbox}){
   const[state,dispatch]=useReducer(agentReducer,initialAgentState);
   const[draft,setDraft]=useState('');
   const[busy,setBusy]=useState('');
+  const[available,setAvailable]=useState(true);
+  useEffect(()=>{
+    let live=true;
+    fetch('/api/health',{cache:'no-store'}).then(response=>response.ok?response.json():null)
+      .then(health=>{if(live&&health?.capabilities&&health.capabilities.agent_conversation===false)setAvailable(false)})
+      .catch(()=>{});
+    return()=>{live=false};
+  },[]);
   // Off by default: the card is meant to be quiet, and the detail is one click away. It stays a
   // preference — the card never turns back into a message per tool event.
   const[detail,setDetail]=useState(()=>{try{return localStorage.getItem(DETAIL_PREFERENCE)==='1'}catch{return false}});
@@ -196,9 +204,13 @@ export function AgentPanel({did,proposalInbox}){
         <input type="checkbox" checked={detail} onChange={event=>setDetailPreference(event.target.checked)}/>
         显示详细执行过程
       </label>
+      {!available&&<div className="agent-unavailable" role="alert">
+        <strong>未检测到 Reasonix 程序，Agent 会话不可用。</strong>
+        <span>工作台的其它功能不受影响。可在总设置 → 工作台与 Agent 中指定 Reasonix 程序路径后重试。</span>
+      </div>}
       {active&&<button title="结束会话" disabled={busy==='stop'} onClick={stop}><Power size={14}/>结束会话</button>}
       {!active&&state.sessionStatus!==SESSION_STATUS.CREATING&&state.sessionStatus!==SESSION_STATUS.STARTING
-        &&<button title="新建会话" disabled={!did} onClick={start}>
+        &&<button title={available?'新建会话':'未检测到 Reasonix 程序'} disabled={!did||!available} onClick={start}>
           {state.sessionStatus===SESSION_STATUS.UNAVAILABLE?<RotateCcw size={14}/>:null}
           {state.sessionStatus===SESSION_STATUS.UNAVAILABLE?'此会话不可用，新建会话':'启动 Agent'}
         </button>}

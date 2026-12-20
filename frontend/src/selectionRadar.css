@@ -1,0 +1,40 @@
+.selection-radar-page{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:#f6f8f4}
+.app-content>.selection-radar-page{height:100%;min-height:0;overflow:hidden}
+.selection-radar-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px clamp(10px,1.6vw,18px);border-bottom:1px solid #e1e8dd;background:#fff;flex:none;min-height:44px}
+.selection-radar-title{display:flex;align-items:center;gap:7px;color:#234a38;flex:none}
+.selection-radar-title h1{margin:0;font:650 16px/1.3 'Microsoft YaHei',sans-serif}
+.radar-pill{font-size:11px;padding:2px 9px;border-radius:999px;background:#eef3ea;color:#3c5e48;border:1px solid #d5e1d2;white-space:nowrap}
+.radar-pill.pending{background:#fff4e0;border-color:#ebc783;color:#8a5a12;font-weight:600}
+.radar-flag{font-size:11px;padding:2px 8px;border-radius:999px;background:#fdece5;color:#9a4a28;white-space:nowrap}
+.selection-radar-panel-wrap{position:relative}
+.radar-panel-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 9px;border-radius:7px;border:1px solid #d5e1d2;background:#f7faf5;color:#355c44;white-space:nowrap}
+.radar-panel-toggle.open{border-color:#7fa88c;background:#eaf3e9}
+.radar-panel{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(760px,calc(100vw - 40px));padding:12px;border:1px solid #d5e1d2;border-radius:10px;background:#fff;box-shadow:0 14px 38px #20352a2e;display:flex;flex-direction:column;gap:10px}
+.radar-panel-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.radar-panel-stats>div{background:#fafcf7;border:1px solid #e4ebe1;border-radius:7px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.radar-panel-stats span{font-size:10px;color:#6a7c6e}
+.radar-panel-stats b{font-size:16px;color:#1f4634;line-height:1.2}
+.radar-panel-stats b.radar-time{font-size:11px;font-weight:600}
+.radar-panel-stats small{font-size:10px;color:#7b8c7d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radar-panel-cruise{display:flex;flex-direction:column;gap:6px;border-top:1px solid #e8eee5;padding-top:9px}
+.cruise-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:#41604b}
+.cruise-state{padding:2px 8px;border-radius:999px;background:#eef1ec;color:#6c7f6f;font-size:10px}
+.cruise-state.on{background:#e2f2e4;color:#226540;font-weight:600}
+.cruise-flag{font-size:10px;padding:2px 7px;border-radius:999px;background:#f3efe2;color:#7a6324}
+.cruise-flag.warn{background:#fdece5;color:#9a4a28}
+.cruise-quota{color:#6d7f70}
+.cruise-head .grow{flex:1}
+.cruise-manual{display:flex;gap:5px;flex-wrap:wrap}
+.cruise-manual button{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:6px}
+.cruise-schedule{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:10px;color:#6d7f70}
+.cruise-schedule span.off{color:#a4aca3;text-decoration:line-through}
+.selection-radar-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.selection-radar-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:6px;height:28px}
+.radar-notice{flex:none;margin:0;padding:4px clamp(10px,1.6vw,18px);font-size:11px;background:#eef6ec;color:#2f5d41;border-bottom:1px solid #dbe8d7;cursor:pointer}
+.selection-radar-frame-wrap{position:relative;flex:1;min-height:0;background:#eef2ea}
+.selection-radar-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+.radar-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5c7262;background:#f4f8f1;z-index:1}
+@media(max-width:900px){
+  .radar-panel{width:calc(100vw - 24px)}
+  .radar-panel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

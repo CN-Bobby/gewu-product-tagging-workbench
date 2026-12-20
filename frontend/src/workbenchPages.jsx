@@ -1,5 +1,5 @@
 import React,{useEffect,useState}from'react';
-import{ArrowUpRight,BookOpen,Compass,Images,MessagesSquare,Search,TableProperties}from'lucide-react';
+import{ArrowUpRight,BookOpen,Compass,Images,MessagesSquare,Search,TableProperties,Telescope,TrendingUp}from'lucide-react';
 import{ProviderSettings}from'./settingsTools';
 
 export function WorkbenchHome({api,models,buildInfo,onNavigate}){
@@ -14,6 +14,8 @@ export function WorkbenchHome({api,models,buildInfo,onNavigate}){
   ['amazon-reviews-voc','评论采集与 VOC','采集评论，或分析已有评论表',MessagesSquare],
   ['amazon-scraper','图片采集','采集商品主图和副图，生成工作簿',Images],
   ['xunlongjue','寻龙诀','从类目榜单扫描市场机会',Compass],
+  ['selection-radar','选品雷达','每日候选池自动巡航，等你拍板',Telescope],
+  ['rank-monitor','榜单监控','跟踪 Amazon 榜单排名，按期采集快照',TrendingUp],
   ['product-archive','选品档案','查看市场分析、样本和评论证据',BookOpen],
  ];
  const taskPath=item=>{
@@ -45,14 +47,17 @@ export function GlobalSettings({api,modelSettings,onModels,section,onNavigate}){
  const[credential,setCredential]=useState(null),[secret,setSecret]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const[sorftime,setSorftime]=useState({endpoint:'',key_configured:false}),[sorftimeEndpoint,setSorftimeEndpoint]=useState(''),[sorftimeKey,setSorftimeKey]=useState(''),[sorftimeError,setSorftimeError]=useState(''),[sorftimeSaved,setSorftimeSaved]=useState(false),[sorftimeBusy,setSorftimeBusy]=useState(false);
  const[brightdata,setBrightdata]=useState({key_configured:false}),[brightdataKey,setBrightdataKey]=useState(''),[brightdataError,setBrightdataError]=useState(''),[brightdataSaved,setBrightdataSaved]=useState(false),[brightdataBusy,setBrightdataBusy]=useState(false);
- useEffect(()=>{let live=true;api('/api/keyword-research/meta',undefined,'GET').then(value=>{if(live)setCredential(value.credential||null)}).catch(e=>{if(live)setError(e.message)});api('/api/settings/sorftime',undefined,'GET').then(value=>{if(live){setSorftime(value);setSorftimeEndpoint(value.endpoint||'')}}).catch(e=>{if(live)setSorftimeError(e.message)});api('/api/settings/brightdata',undefined,'GET').then(value=>{if(live)setBrightdata(value)}).catch(e=>{if(live)setBrightdataError(e.message)});return()=>{live=false}},[]);
+ const[workbench,setWorkbench]=useState(null),[dataDir,setDataDir]=useState(''),[reasonixPath,setReasonixPath]=useState(''),[workbenchError,setWorkbenchError]=useState(''),[workbenchNotice,setWorkbenchNotice]=useState(''),[workbenchBusy,setWorkbenchBusy]=useState(false);
+ useEffect(()=>{let live=true;api('/api/keyword-research/meta',undefined,'GET').then(value=>{if(live)setCredential(value.credential||null)}).catch(e=>{if(live)setError(e.message)});api('/api/settings/sorftime',undefined,'GET').then(value=>{if(live){setSorftime(value);setSorftimeEndpoint(value.endpoint||'')}}).catch(e=>{if(live)setSorftimeError(e.message)});api('/api/settings/brightdata',undefined,'GET').then(value=>{if(live)setBrightdata(value)}).catch(e=>{if(live)setBrightdataError(e.message)});api('/api/settings/workbench',undefined,'GET').then(value=>{if(live){setWorkbench(value);setDataDir(value.data_dir?.data_dir||'');setReasonixPath(value.agent?.path||'')}}).catch(e=>{if(live)setWorkbenchError(e.message)});return()=>{live=false}},[]);
  const save=async()=>{setBusy(true);setError('');try{const value=await api('/api/keyword-research/credentials',{secret_key:secret});setCredential(value);setSecret('')}catch(e){setError(e.message)}finally{setBusy(false)}};
  const clear=async()=>{if(!window.confirm('清除 SellerSprite 本机密钥？'))return;setBusy(true);setError('');try{const value=await api('/api/keyword-research/credentials',{},'DELETE');setCredential(value)}catch(e){setError(e.message)}finally{setBusy(false)}};
  const saveSorftime=async()=>{setSorftimeBusy(true);setSorftimeError('');setSorftimeSaved(false);try{const value=await api('/api/settings/sorftime',{endpoint:sorftimeEndpoint,api_key:sorftimeKey},'PUT');setSorftime(value);setSorftimeEndpoint(value.endpoint||'');setSorftimeKey('');setSorftimeSaved(true)}catch(e){setSorftimeError(e.message)}finally{setSorftimeBusy(false)}};
  const clearSorftime=async()=>{if(!window.confirm('清除寻龙诀和 Amazon 评论共用的 Sorftime Key？'))return;setSorftimeBusy(true);setSorftimeError('');try{const value=await api('/api/settings/sorftime',undefined,'DELETE');setSorftime(value);setSorftimeEndpoint(value.endpoint||'');setSorftimeKey('')}catch(e){setSorftimeError(e.message)}finally{setSorftimeBusy(false)}};
  const saveBrightdata=async()=>{setBrightdataBusy(true);setBrightdataError('');setBrightdataSaved(false);try{const value=await api('/api/settings/brightdata',{api_key:brightdataKey},'PUT');setBrightdata(value);setBrightdataKey('');setBrightdataSaved(true)}catch(e){setBrightdataError(e.message)}finally{setBrightdataBusy(false)}};
  const clearBrightdata=async()=>{if(!window.confirm('清除当前本机保存的 Bright Data API Key？'))return;setBrightdataBusy(true);setBrightdataError('');try{const value=await api('/api/settings/brightdata',undefined,'DELETE');setBrightdata(value);setBrightdataKey('')}catch(e){setBrightdataError(e.message)}finally{setBrightdataBusy(false)}};
- const sections=[['models','大模型 API'],['sellersprite','SellerSprite'],['sorftime','Sorftime'],['brightdata','Bright Data']];
+ const sections=[['models','大模型 API'],['sellersprite','SellerSprite'],['sorftime','Sorftime'],['brightdata','Bright Data'],['workbench','工作台与 Agent']];
+ const saveDataDir=async()=>{setWorkbenchBusy(true);setWorkbenchError('');setWorkbenchNotice('');try{const value=await api('/api/settings/workbench/data-dir',{data_dir:dataDir},'PUT');setWorkbench(current=>({...(current||{}),...value}));setDataDir(value.data_dir?.data_dir||dataDir);setWorkbenchNotice('数据目录已保存。重启工作台后生效。')}catch(e){setWorkbenchError(e.message)}finally{setWorkbenchBusy(false)}};
+ const saveReasonix=async()=>{setWorkbenchBusy(true);setWorkbenchError('');setWorkbenchNotice('');try{const agent=await api('/api/settings/workbench/reasonix',{path:reasonixPath},'PUT');setWorkbench(current=>({...(current||{}),agent}));setWorkbenchNotice(agent.available?'Reasonix 路径已保存，Agent 会话可用。':'已清除 Reasonix 路径。')}catch(e){setWorkbenchError(e.message)}finally{setWorkbenchBusy(false)}};
  return <main className="global-settings-page">
   <header className="home-heading"><h1>总设置</h1>
    {section&&<button onClick={()=>history.state?.from?history.back():onNavigate('settings')}>返回上一页</button>}</header>
@@ -77,6 +82,16 @@ export function GlobalSettings({api,modelSettings,onModels,section,onNavigate}){
    <label className="settings-field"><span className="field-label">API Key</span><input aria-label="Bright Data API Key" type="password" autoComplete="new-password" value={brightdataKey} onChange={e=>{setBrightdataKey(e.target.value);setBrightdataSaved(false)}} placeholder={brightdata.key_configured?'已配置；填写新 Key 可替换':'输入 Bright Data API Key'} autoCapitalize="off" spellCheck="false"/></label>
    {brightdataError&&<p role="alert" className="settings-error">{brightdataError}</p>}{brightdataSaved&&<p role="status" className="settings-saved">Bright Data Key 已加密保存</p>}
    <div className="button-row"><button className="primary" disabled={brightdataBusy||!brightdataKey.trim()} onClick={saveBrightdata}>{brightdataBusy?'保存中…':'保存 Bright Data Key'}</button><button disabled={brightdataBusy||!brightdata.key_configured} onClick={clearBrightdata}>清除 Bright Data Key</button></div>
+  </section>
+  <section hidden={!!section&&section!=='workbench'} className="home-card sellersprite-settings"><div className="home-card-head"><div><small>WORKBENCH &amp; AGENT</small><h3>工作台与 Agent</h3></div><span className={workbench?.agent?.available?'configured-pill':'missing-pill'}>{workbench?.agent?.available?'Agent 可用':'Agent 未安装'}</span></div>
+   <p>这里保存的设置会在下次启动工作台时生效。数据目录决定数据库、上传文件、缓存和凭据放在哪里；换机器时只需带走这一个目录。</p>
+   <label className="settings-field"><span className="field-label">数据目录</span><input aria-label="数据目录" type="text" value={dataDir} onChange={e=>setDataDir(e.target.value)} placeholder="例如 D:\\数据打标项目\\local-dev-data" autoCapitalize="off" spellCheck="false"/></label>
+   {workbench?.data_dir?.current_data_dir&&<small>当前进程正在使用：{workbench.data_dir.current_data_dir}{workbench.data_dir.restart_required?' · 重启后切换':''}</small>}
+   <div className="button-row"><button className="primary" disabled={workbenchBusy||!dataDir.trim()} onClick={saveDataDir}>{workbenchBusy?'保存中…':'保存数据目录'}</button></div>
+   <label className="settings-field"><span className="field-label">Reasonix 程序路径（可选）</span><input aria-label="Reasonix 程序路径" type="text" value={reasonixPath} onChange={e=>setReasonixPath(e.target.value)} placeholder="例如 D:\\数据打标项目\\storage\\build-tools\\reasonix.exe"/></label>
+   <p>只有「Agent 会话」和打标对话需要 Reasonix；其余功能不依赖它。留空表示自动查找或不可用。</p>
+   {workbenchError&&<p role="alert" className="settings-error">{workbenchError}</p>}{workbenchNotice&&<p role="status" className="settings-saved">{workbenchNotice}</p>}
+   <div className="button-row"><button className="primary" disabled={workbenchBusy} onClick={saveReasonix}>{workbenchBusy?'保存中…':'保存 Agent 设置'}</button></div>
   </section>
  </main>;
 }

@@ -18,9 +18,21 @@ def require_visual_tagging():
         raise ValueError(f'{VERSION} 当前部署已关闭自动视觉打标；请启用视觉模型后重试')
 
 
+def agent_conversation_available():
+    """Whether the optional Reasonix agent CLI is present. Everything else runs without it."""
+    try:
+        from . import harness
+        return harness.agent_available()
+    except Exception:
+        return False
+
+
 def public():
+    agent_available = agent_conversation_available()
     return {
         'visual_tagging': visual_tagging_enabled(),
         'visual_tagging_status': 'available' if visual_tagging_enabled() else 'disabled_by_deployment',
         'online_updates': True,
+        'agent_conversation': agent_available,
+        'agent_conversation_status': 'available' if agent_available else 'reasonix_not_found',
     }

@@ -1,7 +1,9 @@
-param([int]$Port = 8896, [string]$Storage = 'K:\GeWuDev\Data')
+﻿param([int]$Port = 8896, [string]$Storage = '')
+# Legacy backend-only helper. Daily development uses scripts/local-dev.ps1.
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'workbench-health.ps1')
 $projectRoot = Split-Path -Parent $PSScriptRoot
+if (-not $Storage) { $Storage = Join-Path $projectRoot 'local-dev-data' }
 $pythonPath = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $storagePath = [IO.Path]::GetFullPath($Storage)
 $baseUrl = "http://127.0.0.1:$Port"

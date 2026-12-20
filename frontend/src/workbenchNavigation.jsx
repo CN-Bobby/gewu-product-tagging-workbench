@@ -10,6 +10,8 @@ export const MAIN_NAV_ITEMS = [
   {id: 'amazon-reviews-voc', label: 'Amazon 评论 + VOC', path: 'amazon-reviews-voc'},
   {id: PAGE.AMAZON_SCRAPER, label: 'Amazon 图片采集', path: 'amazon-scraper'},
   {id: PAGE.XUNLONGJUE, label: '寻龙诀', path: 'xunlongjue'},
+  {id: 'selection-radar', label: '选品雷达', path: 'selection-radar'},
+  {id: 'rank-monitor', label: '榜单监控', path: 'rank-monitor'},
   {id: PAGE.SETTINGS, label: '总设置', path: 'settings'},
 ];
 

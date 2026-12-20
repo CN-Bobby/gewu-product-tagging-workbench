@@ -5,7 +5,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>GeWuDevControl</AssemblyName>
+    <AssemblyName>GeWuLocalDevConsole</AssemblyName>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="MainForm.cs;RunCenterClient.cs" />
+  </ItemGroup>
 </Project>

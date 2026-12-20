@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 选品工作台 · 老板极简审阅版 V4.4</title>
+<style>/*__WORKBENCH_CSS__*/</style>
+</head>
+<body>
+<header class="app-header" id="appHeader">
+  <div class="topbar-row row1">
+    <div class="brand-mini">
+      <span class="brand-logo">05</span>
+      <span class="brand-name">选品工作台</span>
+    </div>
+    <div class="site-seg" id="siteSeg" role="radiogroup" aria-label="站点切换">
+      <label data-site="ALL"><input type="radio" name="siteSeg" value="ALL" checked><span>全部</span></label>
+      <label data-site="US"><input type="radio" name="siteSeg" value="US"><span>🇺🇸美站</span></label>
+      <label data-site="DE"><input type="radio" name="siteSeg" value="DE"><span>🇩🇪德站</span></label>
+    </div>
+    <nav class="main-tabs" id="mainTabs" role="tablist">
+      <button type="button" class="main-tab active" data-tab="picks" role="tab">⭐ 精选推荐</button>
+      <button type="button" class="main-tab" data-tab="all" role="tab">📋 全部产品</button>
+      <button type="button" class="main-tab" data-tab="clusters" role="tab">🔥 赛道专题</button>
+      <button type="button" class="main-tab" data-tab="profit" role="tab">💰 利润沙盘</button>
+    </nav>
+    <div class="header-right">
+      <button type="button" class="hbtn" id="btnExportMenu" aria-haspopup="menu">📤 导出 ▾</button>
+      <div class="dropdown-menu" id="exportMenu" role="menu" hidden>
+        <div class="menu-item" role="menuitem" data-action="export-pack">导出今日拍板单 MD+CSV</div>
+        <div class="menu-item" role="menuitem" data-action="export-sync">导出决策同步 JSON</div>
+        <div class="menu-item" role="menuitem" data-action="import-decisions">导入决策 JSON</div>
+        <div class="menu-item" role="menuitem" data-action="print-pdf">打印 / PDF</div>
+      </div>
+      <button type="button" class="hbtn" id="btnOpenDrawer">⚙️ 后台与日志</button>
+      <input type="file" id="importDecisionsFile" hidden accept="application/json,.json">
+    </div>
+  </div>
+  <div class="topbar-row row2">
+    <input id="searchInput" class="search-input" type="search" placeholder="搜品名 / ASIN / 痛点" autocomplete="off">
+    <div class="quick-filters">
+    <div class="decision-seg" id="decisionSeg" role="group" aria-label="我的拍板">
+      <span class="ds-label">我的拍板</span>
+      <button type="button" class="dec-seg-btn active" data-dec-state="all" aria-pressed="true">全部 <span class="ds-count" data-ds-count="all">(0)</span></button>
+      <button type="button" class="dec-seg-btn" data-dec-state="pending" aria-pressed="false">⏳ 待审阅 <span class="ds-count" data-ds-count="pending">(0)</span></button>
+      <button type="button" class="dec-seg-btn" data-dec-state="go" aria-pressed="false">✅ 已立项 <span class="ds-count" data-ds-count="go">(0)</span></button>
+      <button type="button" class="dec-seg-btn" data-dec-state="watch" aria-pressed="false">🟡 观望中 <span class="ds-count" data-ds-count="watch">(0)</span></button>
+      <button type="button" class="dec-seg-btn" data-dec-state="kill" aria-pressed="false">❌ 已淘汰 <span class="ds-count" data-ds-count="kill">(0)</span></button>
+    </div>
+      <select id="intakeDateFilter" class="intake-select" title="按入池日期筛选每日新收获" aria-label="按入池日期筛选">
+        <option value="">📅 全部入池日期</option>
+      </select>
+      <div class="more-filter-wrap">
+        <button type="button" class="qpill" id="btnMoreFilters">更多筛选 ▾</button>
+        <div class="more-pop" id="moreFilters" hidden>
+          <div class="mp-row">
+            <span class="mp-label">价格</span>
+            <input id="priceMin" type="number" min="0" step="0.01" placeholder="最低">
+            <span>–</span>
+            <input id="priceMax" type="number" min="0" step="0.01" placeholder="最高">
+          </div>
+          <div class="mp-row">
+            <span class="mp-label">评分数 ≥</span>
+            <input id="reviewsMin" type="number" min="0" step="10" placeholder="如 500">
+            <span class="mp-label" style="margin-left:8px">评分 ≥</span>
+            <select id="ratingMin">
+              <option value="">不限</option><option value="3.5">3.5★</option><option value="4.0">4.0★</option>
+              <option value="4.3">4.3★</option><option value="4.5">4.5★</option><option value="4.6">4.6★</option>
+            </select>
+          </div>
+          <div class="mp-row">
+            <span class="mp-label">排序</span>
+            <select id="sortSelect">
+              <option value="recommended">推荐（Go 优先→商业分）</option>
+              <option value="intake_desc">入池日期新→旧</option>
+              <option value="price_asc">价格低→高</option>
+              <option value="price_desc">价格高→低</option>
+              <option value="rating_desc">评分高→低</option>
+              <option value="ratings_desc">评分数多→少</option>
+              <option value="sales_desc">月销高→低</option>
+              <option value="neg_desc">差评多→少</option>
+            </select>
+            <span class="mp-label" style="margin-left:8px">雷达</span>
+            <select id="radarMode">
+              <option value="none">不限</option>
+              <option value="target">🎯 目标旺季</option>
+              <option value="evergreen">🟢 四季常青</option>
+              <option value="momentum">📈 同比黑马</option>
+              <option value="pain">🔥 差评痛点</option>
+            </select>
+          </div>
+          <div class="mp-row mp-months">
+            <span class="mp-label">目标旺季月份</span>
+            <div class="mchips" id="monthChips"></div>
+          </div>
+          <div class="mp-row">
+            <span class="mp-label">AI 裁定</span>
+            <select id="aiFilter">
+              <option value="">🤖 AI不限（辅助过滤）</option>
+              <option value="Go">🤖 AI强推（自动裁定 Go）</option>
+              <option value="Watch">🤖 AI关注（自动裁定 Watch）</option>
+            </select>
+            <span class="mp-note">AI 自动推荐仅供参考，与「我的拍板」互不替代</span>
+          </div>
+          <div class="mp-row">
+            <label class="mp-check"><input type="checkbox" id="evergreenProofFilter"> 仅看 🟢 跨月常青自证（在榜 ≥3 月）</label>
+            <div class="link-btn" id="btnResetFilters" role="button" tabindex="0">重置全部筛选</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-inline" id="progressInline">已拍板 0 / 0</div>
+  </div>
+</header>
+
+<main class="app-main" id="appMain">
+  <aside class="sidebar" aria-label="产品列表">
+    <div class="product-list" id="productList"></div>
+  </aside>
+  <section class="workspace" id="workspace" aria-live="polite"></section>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="后台与日志抽屉">
+  <div class="drawer-head">
+    <div>
+      <div class="eyebrow">Backstage &amp; Logs</div>
+      <h2>⚙️ 后台与日志</h2>
+    </div>
+    <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="关闭抽屉">✕</button>
+  </div>
+  <div class="drawer-tabs" id="drawerTabs">
+    <button type="button" class="drawer-tab active" data-drawer-tab="audit">🛡️ 排雷审计</button>
+    <button type="button" class="drawer-tab" data-drawer-tab="cruise">⚙️ 永动机状态</button>
+    <button type="button" class="drawer-tab" data-drawer-tab="recursive">🔁 递归复盘</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal-overlay" id="sandboxModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sandboxTitle">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">Embedded T1 Sandbox · Offline</div>
+        <h2 id="sandboxTitle">利润与现金流沙盘</h2>
+        <div class="modal-sub" id="sandboxSub">已自动预填售价与费用估算；可在沙盘内修改参数、对比方案并导出 CSV / PDF。</div>
+      </div>
+      <button class="btn" id="btnCloseSandbox" type="button">关闭沙盘</button>
+    </div>
+    <iframe id="sandboxFrame" class="sandbox-frame" title="亚马逊单品利润与备货现金流沙盘"></iframe>
+  </div>
+</div>
+
+<div class="l2-lightbox" id="imageLightbox" hidden aria-label="证据图大图预览">
+  <div class="l2-lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
+    <button type="button" class="icon-btn l2-lightbox-close" id="btnCloseLightbox" aria-label="关闭大图">✕</button>
+    <img id="lightboxImage" src="" alt="">
+    <div class="l2-lightbox-caption" id="lightboxCaption"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="printSheet"></div>
+
+<script>window.__WORKBENCH_DATA__ = /*__DATA_SLOT__*/null;</script>
+<script>window.__T1_PATCHED_HTML__ = /*__T1_SLOT__*/"";</script>
+<script>/*__WORKBENCH_JS__*/</script>
+</body>
+</html>
