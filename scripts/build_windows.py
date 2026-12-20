@@ -5,6 +5,8 @@ release gate. ``--portable`` produces a frozen, manually reviewable portable can
 import argparse,hashlib,json,os,shutil,subprocess,sys,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+icon_path=ROOT/'assets/icons/shiba-05.ico'
+if not icon_path.is_file():raise SystemExit('Missing application icon: '+str(icon_path))
 parser=argparse.ArgumentParser();build_kind=parser.add_mutually_exclusive_group()
 build_kind.add_argument('--candidate',action='store_true')
 build_kind.add_argument('--dev',action='store_true',help='development build: skip the release gate and the installer, write to builds/')
@@ -122,7 +124,8 @@ windows_version='.'.join([match[1],match[2],match[3],str(build_number)])
 assembly=out/'AssemblyInfo.cs'
 assembly.write_text('using System.Reflection;\n[assembly:AssemblyTitle("GeWu Product Tagging Workbench")]\n[assembly:AssemblyFileVersion("'+windows_version+'") ]\n[assembly:AssemblyInformationalVersion("'+version['version']+'") ]',encoding='utf-8')
 subprocess.run([str(compiler),'/nologo','/target:winexe','/reference:System.Windows.Forms.dll',
-    '/reference:System.Web.Extensions.dll','/out:'+str(app/'Workbench.exe'),str(ROOT/'scripts/DesktopLauncher.cs'),str(assembly)],check=True)
+    '/reference:System.Web.Extensions.dll','/win32icon:'+str(icon_path),
+    '/out:'+str(app/'Workbench.exe'),str(ROOT/'scripts/DesktopLauncher.cs'),str(assembly)],check=True)
 sys.path.insert(0,str(ROOT));from backend.build_info import build_info
 from backend.tagging_rules import freeze
 if args.dev:build_mode,distribution='dev','development build, not for distribution'
@@ -183,6 +186,8 @@ VIAddVersionKey "FileVersion" "WINDOWSVERSION"
 VIAddVersionKey "FileDescription" "GeWu Workbench Installer"
 VIAddVersionKey "LegalCopyright" "GeWu Workbench"
 OutFile "OUTFILE"
+Icon "ICONPATH"
+UninstallIcon "ICONPATH"
 InstallDir "$LOCALAPPDATA\\GeWuWorkbench\\app"
 InstallDirRegKey HKCU "Software\\GeWuWorkbench" "InstallLocation"
 RequestExecutionLevel user
@@ -371,7 +376,7 @@ RMDir /r "$INSTDIR"
 DeleteRegKey HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\GeWuWorkbench"
 DeleteRegKey HKCU "Software\\GeWuWorkbench"
 SectionEnd
-'''.replace('WINDOWSVERSION',windows_version).replace('VERSION',version['version']).replace('COMMIT',commit).replace('OUTFILE',str(out/installer_name)).replace('APPDIR',str(app)).replace('DELETEFILES',delete_files).replace('DELETEDIRS',delete_dirs)
+'''.replace('WINDOWSVERSION',windows_version).replace('VERSION',version['version']).replace('COMMIT',commit).replace('OUTFILE',str(out/installer_name)).replace('ICONPATH',str(icon_path)).replace('APPDIR',str(app)).replace('DELETEFILES',delete_files).replace('DELETEDIRS',delete_dirs)
 (out/'installer.nsi').write_text(nsis,encoding='utf-8-sig')
 subprocess.run([str(tools/'nsis-3.12/makensis.exe'),'/WX',str(out/'installer.nsi')],check=True)
 with zipfile.ZipFile(out/'source.zip','w',zipfile.ZIP_DEFLATED) as archive:

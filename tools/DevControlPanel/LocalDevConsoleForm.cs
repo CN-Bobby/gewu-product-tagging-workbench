@@ -23,6 +23,7 @@ public sealed class LocalDevConsoleForm : Form
     private readonly Button _openLogs = MakeButton("查看运行日志", 128);
     private readonly NotifyIcon _tray;
     private readonly System.Windows.Forms.Timer _timer;
+    private readonly Icon _appIcon = LoadAppIcon();
     private bool _busy;
     private bool _exitRequested;
 
@@ -37,7 +38,7 @@ public sealed class LocalDevConsoleForm : Form
         MinimumSize = new Size(660, 570);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        Icon = SystemIcons.Application;
+        Icon = _appIcon;
 
         var page = new TableLayoutPanel
         {
@@ -123,7 +124,7 @@ public sealed class LocalDevConsoleForm : Form
         menu.Items.Add("退出控制台", null, (_, _) => ExitPanel());
         _tray = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _appIcon,
             Text = "格物本地工作台控制台",
             ContextMenuStrip = menu,
             Visible = true,
@@ -148,6 +149,12 @@ public sealed class LocalDevConsoleForm : Form
             _tray.Dispose();
             menu.Dispose();
         };
+    }
+
+    private static Icon LoadAppIcon()
+    {
+        using var stream = typeof(LocalDevConsoleForm).Assembly.GetManifestResourceStream("GeWuDevControl.app.ico");
+        return stream is null ? SystemIcons.Application : new Icon(stream);
     }
 
     private static Button MakeButton(string text, int width) => new()

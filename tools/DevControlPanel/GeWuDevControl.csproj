@@ -6,9 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GeWuLocalDevConsole</AssemblyName>
+    <ApplicationIcon>..\..\assets\icons\shiba-05.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="MainForm.cs;RunCenterClient.cs" />
+    <EmbeddedResource Include="..\..\assets\icons\shiba-05.ico" LogicalName="GeWuDevControl.app.ico" />
   </ItemGroup>
 </Project>
