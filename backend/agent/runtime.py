@@ -29,6 +29,23 @@ def timestamp():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _wait_for_reply(future, timeout):
+    """An early Windows timer wakeup must not bypass the turn's cancellation deadline."""
+    if timeout is None:
+        return future.result()
+    deadline = time.monotonic() + timeout
+    remaining = timeout
+    while True:
+        try:
+            return future.result(timeout=remaining)
+        except concurrent.futures.TimeoutError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            if future.done():
+                return future.result()
+
+
 class ACPRemoteError(RuntimeError):
     """A JSON-RPC error reply with the peer's machine-readable code retained."""
     def __init__(self,error):
@@ -297,7 +314,7 @@ class Runtime:
         self._emit('request_started',ident=ident,method=method,timeout=timeout)
         try:
             self.send(protocol.request(ident,method,params))
-            result=future.result(timeout=timeout)
+            result=_wait_for_reply(future, timeout)
             self._emit('request_completed',ident=ident,method=method,seconds=round(time.perf_counter()-started,3))
             return result
         except concurrent.futures.TimeoutError:

@@ -8,7 +8,8 @@ const DEFAULT_MODULES = [
   ['seasonality', '季节性'],
 ];
 
-const makeId = (prefix = 'overview') => `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`}`;
+const makeId = (prefix = 'overview') =>
+  `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`}`;
 
 // A draft from before the saved analysis remains accessible, but must not
 // displace the newer accepted report when the archive is opened again.
@@ -23,16 +24,21 @@ export function isCurrentPendingRun(run, savedRunId, savedRun) {
 }
 
 function asItems(value, fieldKey) {
-  if (Array.isArray(value)) return value.filter((item) => item && typeof item === 'object' && String(item.text || '').trim());
+  if (Array.isArray(value))
+    return value.filter((item) => item && typeof item === 'object' && String(item.text || '').trim());
   if (!String(value || '').trim()) return [];
   return [{ id: makeId(fieldKey), text: String(value), source_type: 'legacy_overview', source_ids: [] }];
 }
 
 export function workflowKeywordTerms(archive) {
   const integration = archive?.integrations?.keyword_research;
-  const completedRuns = new Set((integration?.sources || [])
-    .filter((source) => source && typeof source === 'object' && Number(source.keyword_count) > 0 && source.run_id)
-    .map((source) => String(source.run_id)));
+  const completedRuns = new Set(
+    (integration?.sources || [])
+      .filter(
+        (source) => source && typeof source === 'object' && Number(source.keyword_count) > 0 && source.run_id
+      )
+      .map((source) => String(source.run_id))
+  );
   const terms = integration?.representative_terms;
   if (!Array.isArray(terms)) return [];
   const seen = new Set();
@@ -49,18 +55,27 @@ export function workflowKeywordTerms(archive) {
 export function createDefaultOverviewModules(archive = {}) {
   const persisted = Array.isArray(archive.overview_modules) ? archive.overview_modules : null;
   if (persisted && (persisted.length > 0 || archive.overview_modules_initialized === true)) {
-    const modules = persisted.filter((module) => module.field_key !== 'workflow_keywords').map((module) => ({
-      ...module,
-      items: Array.isArray(module.items) ? module.items.map((item) => ({ ...item })) : [],
-    }));
+    const modules = persisted
+      .filter((module) => module.field_key !== 'workflow_keywords')
+      .map((module) => ({
+        ...module,
+        items: Array.isArray(module.items) ? module.items.map((item) => ({ ...item })) : [],
+      }));
     const terms = workflowKeywordTerms(archive);
-    if (terms.length) modules.push({
-      id: 'module-workflow-keywords', field_key: 'workflow_keywords', title: '业务关键词', read_only: true,
-      items: terms.map((term, index) => ({
-        id: `keyword-${term.source_run_id}-${index}`, text: String(term.keyword).trim(),
-        source_type: 'keyword_research', source_ids: [term.source_run_id], links: [],
-      })),
-    });
+    if (terms.length)
+      modules.push({
+        id: 'module-workflow-keywords',
+        field_key: 'workflow_keywords',
+        title: '业务关键词',
+        read_only: true,
+        items: terms.map((term, index) => ({
+          id: `keyword-${term.source_run_id}-${index}`,
+          text: String(term.keyword).trim(),
+          source_type: 'keyword_research',
+          source_ids: [term.source_run_id],
+          links: [],
+        })),
+      });
     return modules;
   }
 
@@ -72,19 +87,20 @@ export function createDefaultOverviewModules(archive = {}) {
     items: asItems(overview[field_key], field_key),
   }));
   const keywordTerms = workflowKeywordTerms(archive);
-  if (keywordTerms.length) modules.push({
-    id: 'module-workflow-keywords',
-    field_key: 'workflow_keywords',
-    title: '业务关键词',
-    read_only: true,
-    items: keywordTerms.map((term, index) => ({
-      id: `keyword-${term.source_run_id || term.task_id || index}-${index}`,
-      text: String(term.keyword).trim(),
-      source_type: 'keyword_research',
-      source_ids: [term.source_run_id || term.task_id].filter(Boolean),
-      links: [],
-    })),
-  });
+  if (keywordTerms.length)
+    modules.push({
+      id: 'module-workflow-keywords',
+      field_key: 'workflow_keywords',
+      title: '业务关键词',
+      read_only: true,
+      items: keywordTerms.map((term, index) => ({
+        id: `keyword-${term.source_run_id || term.task_id || index}-${index}`,
+        text: String(term.keyword).trim(),
+        source_type: 'keyword_research',
+        source_ids: [term.source_run_id || term.task_id].filter(Boolean),
+        links: [],
+      })),
+    });
   return modules;
 }
 
@@ -95,7 +111,8 @@ export function applyGeneratedAnalysis(currentModules, suggestions = {}) {
     items: Array.isArray(module.items) ? [...module.items] : [],
   }));
   for (const [fieldKey, entries] of Object.entries(suggestions || {})) {
-    if (fieldKey === 'representative_keywords' || fieldKey === 'workflow_keywords' || !Array.isArray(entries)) continue;
+    if (fieldKey === 'representative_keywords' || fieldKey === 'workflow_keywords' || !Array.isArray(entries))
+      continue;
     const module = modules.find((item) => item.field_key === fieldKey);
     if (!module || module.read_only) continue;
     const known = new Set(module.items.map((item) => item.id).filter(Boolean));
@@ -111,8 +128,12 @@ export function applyGeneratedAnalysis(currentModules, suggestions = {}) {
         evidence_refs: Array.isArray(entry.evidence_refs) ? [...entry.evidence_refs] : [],
         segment_id: entry.segment_id || null,
         segment_name: entry.segment_name || null,
-        segment_classification: entry.segment_classification === 'supported' ? 'supported'
-          : entry.segment_classification === 'hypothesis' ? 'hypothesis' : null,
+        segment_classification:
+          entry.segment_classification === 'supported'
+            ? 'supported'
+            : entry.segment_classification === 'hypothesis'
+              ? 'hypothesis'
+              : null,
         basis: entry.basis || 'observation',
         basis_note: entry.basis_note || '',
         limits: entry.limits || '',
@@ -132,27 +153,49 @@ export function removeOverviewModule(modules, id) {
 }
 
 export function addOverviewItem(modules, moduleId, item = {}) {
-  return (modules || []).map((module) => module.id === moduleId
-    ? { ...module, items: [...(module.items || []), { id: item.id || makeId('item'), text: item.text || '', source_type: 'manual', source_ids: [], links: [] }] }
-    : module);
+  return (modules || []).map((module) =>
+    module.id === moduleId
+      ? {
+          ...module,
+          items: [
+            ...(module.items || []),
+            {
+              id: item.id || makeId('item'),
+              text: item.text || '',
+              source_type: 'manual',
+              source_ids: [],
+              links: [],
+            },
+          ],
+        }
+      : module
+  );
 }
 
 export function updateOverviewModule(modules, moduleId, update) {
-  return (modules || []).map((module) => module.id === moduleId ? { ...module, ...update } : module);
+  return (modules || []).map((module) => (module.id === moduleId ? { ...module, ...update } : module));
 }
 
 export function updateOverviewItem(modules, moduleId, itemId, update) {
-  return (modules || []).map((module) => module.id !== moduleId ? module : {
-    ...module,
-    items: (module.items || []).map((item) => item.id === itemId ? { ...item, ...update } : item),
-  });
+  return (modules || []).map((module) =>
+    module.id !== moduleId
+      ? module
+      : {
+          ...module,
+          items: (module.items || []).map((item) => (item.id === itemId ? { ...item, ...update } : item)),
+        }
+  );
 }
 
 export function removeOverviewItem(modules, moduleId, itemId) {
-  return (modules || []).map((module) => module.id !== moduleId ? module : {
-    ...module,
-    items: (module.items || []).filter((item) => item.id !== itemId),
-  });
+  return (modules || []).map((module) =>
+    module.id !== moduleId
+      ? module
+      : {
+          ...module,
+          items: (module.items || []).filter((item) => item.id !== itemId),
+        }
+  );
 }
 
 export function moveOverviewModule(modules, moduleId, direction) {

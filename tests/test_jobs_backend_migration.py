@@ -104,6 +104,9 @@ def backends(monkeypatch):
             return True
         def stop(self):self.stopped=True
         def status(self):return {'provider':'reasonix','model':self.config.model,'alive':True}
+    # These adapters record launch arguments and never start the native CLI.
+    monkeypatch.setattr('backend.jobs.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr('backend.harness.executable', lambda: 'mock-reasonix')
     monkeypatch.setattr(reasonix,'ReasonixAdapter',FakeAdapter)
     monkeypatch.setattr(runtime_isolation,'environment',lambda *a,**k:{})
     monkeypatch.setattr(runtime_isolation,'credential_selection',lambda *a,**k:('test','cred-1'))
@@ -172,6 +175,10 @@ def test_the_agent_ui_composition_never_reaches_the_retired_client(backends,monk
     made=[]
     class Recorder:
         def __init__(self,config):self.config=config;made.append(self)
+    # These adapters record launch arguments and never start the native CLI.
+    monkeypatch.setattr('backend.jobs.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr('backend.harness.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr(agent_application, 'environment', lambda *args: {})
     monkeypatch.setattr(agent_application,'ReasonixAdapter',Recorder)
     adapter=agent_application.backend_factory('ds-agent','test/model')()
     assert legacy==[]

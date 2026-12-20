@@ -11,7 +11,7 @@ const panel=readFileSync(new URL('../src/agentPanel.jsx',import.meta.url),'utf8'
 const server=readFileSync(new URL('../../backend/agent/stream.py',import.meta.url),'utf8');
 
 function panelEventName(){
-  const match=panel.match(/const STREAM_EVENT='([^']+)'/);
+  const match=panel.match(/const STREAM_EVENT\s*=\s*'([^']+)'/);
   return match&&match[1];
 }
 

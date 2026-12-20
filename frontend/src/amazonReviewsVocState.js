@@ -10,7 +10,8 @@ export const AMAZON_REVIEWS_VOC_TRANSLATION_DEFAULT = true;
 const VALID_GOALS = new Set(Object.values(AMAZON_REVIEWS_VOC_GOALS));
 
 export function reviewsVocPath(goal, view = 'new', runId = '') {
-  const page = goal === 'reviews_only' ? 'amazon-reviews' : goal === 'voc_only' ? 'amazon-voc' : 'amazon-reviews-voc';
+  const page =
+    goal === 'reviews_only' ? 'amazon-reviews' : goal === 'voc_only' ? 'amazon-voc' : 'amazon-reviews-voc';
   if (view === 'run' && runId) return `${page}/run/${encodeURIComponent(runId)}`;
   return view === 'history' ? `${page}/history` : page;
 }
@@ -21,19 +22,25 @@ export function linkedAmazonWorkspace(item) {
 
 export function scopedAmazonItems(items, workspaceId) {
   if (!workspaceId || !Array.isArray(items)) return [];
-  return items.filter(item => linkedAmazonWorkspace(item) === String(workspaceId));
+  return items.filter((item) => linkedAmazonWorkspace(item) === String(workspaceId));
 }
 
 export function amazonHistoryItems(items, workspaceId) {
   if (!Array.isArray(items)) return [];
-  return items.filter(item => !linkedAmazonWorkspace(item) || linkedAmazonWorkspace(item) === String(workspaceId || ''));
+  return items.filter(
+    (item) => !linkedAmazonWorkspace(item) || linkedAmazonWorkspace(item) === String(workspaceId || '')
+  );
 }
 
 export function attachAmazonRunWorkspace(runs, projects) {
-  const byId = new Map((Array.isArray(projects) ? projects : []).map(project => [project.id, project]));
-  return (Array.isArray(runs) ? runs : []).map(run => {
+  const byId = new Map((Array.isArray(projects) ? projects : []).map((project) => [project.id, project]));
+  return (Array.isArray(runs) ? runs : []).map((run) => {
     const project = byId.get(run.project_id);
-    return {...run, workspace_id: run.workspace_id || project?.workspace_id || '', project_name: run.project_name || project?.name || ''};
+    return {
+      ...run,
+      workspace_id: run.workspace_id || project?.workspace_id || '',
+      project_name: run.project_name || project?.name || '',
+    };
   });
 }
 
@@ -42,7 +49,10 @@ export function normalizeAmazonReviewsVocGoal(value) {
 }
 
 export function parseAmazonReviewsVocRunId(hash) {
-  const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  const parts = String(hash || '')
+    .replace(/^#\/?/, '')
+    .split('/')
+    .filter(Boolean);
   if (parts[0] !== 'amazon-voc' || parts[1] !== 'run' || !parts[2]) return '';
   try {
     return decodeURIComponent(parts[2]);

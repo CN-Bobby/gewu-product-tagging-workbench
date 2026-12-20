@@ -37,7 +37,7 @@ test('password inputs are centralized in Total Settings components', () => {
   };
   visit(sourceRoot);
   passwordFiles.sort();
-  assert.deepEqual(passwordFiles, ['settingsTools.jsx', 'workbenchPages.jsx']);
+  assert.deepEqual(passwordFiles, ['settings/BrightDataSettings.jsx','settings/SellerSpriteSettings.jsx','settings/SorftimeSettings.jsx','settingsTools.jsx']);
 });
 
 test('business pages keep task model and credential references without Key entry controls', () => {

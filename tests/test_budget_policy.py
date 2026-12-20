@@ -46,6 +46,9 @@ def capture(monkeypatch):
         def cancel(self):return True
         def stop(self):pass
         def status(self):return {'alive':True}
+    # These adapters record launch arguments and never start the native CLI.
+    monkeypatch.setattr('backend.jobs.executable', lambda: 'mock-reasonix')
+    monkeypatch.setattr('backend.harness.executable', lambda: 'mock-reasonix')
     monkeypatch.setattr(reasonix,'ReasonixAdapter',Recorder)
     monkeypatch.setattr(runtime_isolation,'environment',lambda *a,**k:{})
     monkeypatch.setattr(runtime_isolation,'credential_selection',lambda *a,**k:('test','cred-1'))
@@ -56,6 +59,7 @@ def capture(monkeypatch):
 
 def test_T1_the_agent_ui_composition_injects_its_own_budget(capture,monkeypatch):
     built,state=capture
+    monkeypatch.setattr(agent_application, 'environment', lambda *args: {})
     monkeypatch.setattr(agent_application,'ReasonixAdapter',
                         lambda config:(built.append(type('R',(),{'config':config})()) or built[-1]))
     adapter=agent_application.backend_factory('ds-policy','provider/model')()

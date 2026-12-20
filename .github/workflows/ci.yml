@@ -44,6 +44,15 @@ jobs:
       - name: Run tests
         run: python -m pytest -q
 
+      - name: Check frontend formatting
+        run: npm --prefix frontend run format:check
+
+      - name: Lint frontend
+        run: npm --prefix frontend run lint
+
+      - name: Run frontend tests
+        run: npm --prefix frontend test
+
       - name: Build frontend
         run: npm --prefix frontend run build
 

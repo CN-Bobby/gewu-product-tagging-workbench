@@ -1,0 +1,1379 @@
+{
+  "components_sha256": "9e9e648776b75c6a6219a98f20120a9d59fe0f2bd0c00c8fd1d582cce7b3a6d7",
+  "paths": {
+    "/api/agent/sessions": {
+      "post": {
+        "operation_id": "create_session_api_agent_sessions_post",
+        "sha256": "e84c6cf983ccb0367ec5125fed388b5db704f66b9deddf0cb397d4df6f404718"
+      }
+    },
+    "/api/agent/sessions/{session_id}": {
+      "get": {
+        "operation_id": "session_status_api_agent_sessions__session_id__get",
+        "sha256": "4c349a3240c60f366fe6ae0d272be5cf473ac304cf6bf55545877bb1c70f78d1"
+      }
+    },
+    "/api/agent/sessions/{session_id}/cancel": {
+      "post": {
+        "operation_id": "cancel_session_api_agent_sessions__session_id__cancel_post",
+        "sha256": "ba664ea529010fd137f1be6b48a41fd406e990ab527e58465bf581cc466191d0"
+      }
+    },
+    "/api/agent/sessions/{session_id}/events": {
+      "get": {
+        "operation_id": "agent_events_api_agent_sessions__session_id__events_get",
+        "sha256": "48de0500fc81c57f3eab616134ae81b37ea2fc2a0673bd70207aae85ffc5c7ce"
+      }
+    },
+    "/api/agent/sessions/{session_id}/messages": {
+      "post": {
+        "operation_id": "send_message_api_agent_sessions__session_id__messages_post",
+        "sha256": "97236ac11e90ec0fcf5420c5dd3bbeec385463a495f5f9c4bed4dd5bd57b0580"
+      }
+    },
+    "/api/agent/sessions/{session_id}/permissions/{interaction_id}/answer": {
+      "post": {
+        "operation_id": "answer_permission_api_agent_sessions__session_id__permissions__interaction_id__answer_post",
+        "sha256": "340c33469a5a9281fc48f9607a8a6d916fc8776ee3f12137424de7b616a229f0"
+      }
+    },
+    "/api/agent/sessions/{session_id}/permissions/{interaction_id}/cancel": {
+      "post": {
+        "operation_id": "cancel_permission_api_agent_sessions__session_id__permissions__interaction_id__cancel_post",
+        "sha256": "30518c6b85d3f7f20c28a30df6d59fc7d903c8e0ea4addbd9f293bbd1e3860f0"
+      }
+    },
+    "/api/agent/sessions/{session_id}/questions/{interaction_id}/answer": {
+      "post": {
+        "operation_id": "answer_question_api_agent_sessions__session_id__questions__interaction_id__answer_post",
+        "sha256": "d1a661c414dc7f9c821ed6976840894d5994ce42a8f979b0026022253a3d11ce"
+      }
+    },
+    "/api/agent/sessions/{session_id}/questions/{interaction_id}/cancel": {
+      "post": {
+        "operation_id": "cancel_question_api_agent_sessions__session_id__questions__interaction_id__cancel_post",
+        "sha256": "2db34b3cc30ec5902695057e80e9e14dce3cceae362494d1cd65b5d0f5ba7457"
+      }
+    },
+    "/api/agent/sessions/{session_id}/start": {
+      "post": {
+        "operation_id": "start_session_api_agent_sessions__session_id__start_post",
+        "sha256": "50a62e958d068df3b7d95833e5f02d617320d2155cbeffebae873435fde42739"
+      }
+    },
+    "/api/agent/sessions/{session_id}/stop": {
+      "post": {
+        "operation_id": "stop_session_api_agent_sessions__session_id__stop_post",
+        "sha256": "6bb74a223ca52f7ff6557b86a054fc4fdfd5b4e46365edb89a64ce5e1530773f"
+      }
+    },
+    "/api/amazon-reviews/from-product-archive/{archive_id}": {
+      "post": {
+        "operation_id": "amazon_reviews_from_archive_api_amazon_reviews_from_product_archive__archive_id__post",
+        "sha256": "2fa5536f9e0f9b051b3319834840bfc338c2ff2f3015bd38b6d07c44f815bf3a"
+      }
+    },
+    "/api/amazon-reviews/jobs": {
+      "get": {
+        "operation_id": "amazon_reviews_jobs_api_amazon_reviews_jobs_get",
+        "sha256": "b3757a25a1f47af59563ebef2f37d9e927cf757f082edc944e8d600af39a67a0"
+      },
+      "post": {
+        "operation_id": "amazon_reviews_start_api_amazon_reviews_jobs_post",
+        "sha256": "578785865729e6c6d21ccdcfaa02e2a64b4627b99571f94c9138e3957c9a01cf"
+      }
+    },
+    "/api/amazon-reviews/jobs/{job_id}": {
+      "get": {
+        "operation_id": "amazon_reviews_job_api_amazon_reviews_jobs__job_id__get",
+        "sha256": "a7cf5a48b813709ff8c3585226b1f370cddb3cebe7ba954a13c121efce612e7b"
+      }
+    },
+    "/api/amazon-reviews/jobs/{job_id}/cancel": {
+      "post": {
+        "operation_id": "amazon_reviews_cancel_api_amazon_reviews_jobs__job_id__cancel_post",
+        "sha256": "83d61ef421cc14f553b5cd70404d6e39464a02a570d20bb5f45bf1a00c2c04b9"
+      }
+    },
+    "/api/amazon-reviews/jobs/{job_id}/download": {
+      "get": {
+        "operation_id": "amazon_reviews_download_api_amazon_reviews_jobs__job_id__download_get",
+        "sha256": "795dc990c8bc934349321710040c82c29af83fc40df7d13661615846decf9ee4"
+      }
+    },
+    "/api/amazon-reviews/jobs/{job_id}/raw": {
+      "get": {
+        "operation_id": "amazon_reviews_raw_api_amazon_reviews_jobs__job_id__raw_get",
+        "sha256": "32af0bd9dfc06850544edcc4f6b43d8a51d6ce78750e58098d4a87d14de672a1"
+      }
+    },
+    "/api/amazon-reviews/jobs/{job_id}/retry": {
+      "post": {
+        "operation_id": "amazon_reviews_retry_api_amazon_reviews_jobs__job_id__retry_post",
+        "sha256": "7c340e8a08a0c52f522c87910fb2eaa9c6a9d8d14d718567dab36e9583e8618a"
+      }
+    },
+    "/api/amazon-reviews/settings": {
+      "get": {
+        "operation_id": "amazon_reviews_settings_api_amazon_reviews_settings_get",
+        "sha256": "88a644ea11b107687be513f90c4cdaed77c2a35f8853d271e9798e3fe220c9fb"
+      }
+    },
+    "/api/amazon-scraper/jobs": {
+      "get": {
+        "operation_id": "amazon_scraper_jobs_api_amazon_scraper_jobs_get",
+        "sha256": "76e98e68acb0d46120b9d0274f11ef0b9b238d2b87babfb9d0bc1f21e1989aca"
+      },
+      "post": {
+        "operation_id": "amazon_scraper_start_api_amazon_scraper_jobs_post",
+        "sha256": "ed70ac0a96bf0ad69fa39de0860ca7e28f35b0524086e220bfaa24fcf0494bc1"
+      }
+    },
+    "/api/amazon-scraper/jobs/{job_id}": {
+      "get": {
+        "operation_id": "amazon_scraper_job_api_amazon_scraper_jobs__job_id__get",
+        "sha256": "0849ea89bd67eaa01646181a8dbfc15e11acdebd3d19d1baaf642fdce9a89c35"
+      }
+    },
+    "/api/amazon-scraper/jobs/{job_id}/cancel": {
+      "post": {
+        "operation_id": "amazon_scraper_cancel_api_amazon_scraper_jobs__job_id__cancel_post",
+        "sha256": "05f9ea62cdf170c3eab10a1e57676075bb065d37c5cbbd6bea1947aae27f2c1b"
+      }
+    },
+    "/api/amazon-scraper/jobs/{job_id}/download": {
+      "get": {
+        "operation_id": "amazon_scraper_download_api_amazon_scraper_jobs__job_id__download_get",
+        "sha256": "13ecd4900ec3e1d92f1c0487fea203598b89641b8691a2c18dc08ee4535f6b98"
+      }
+    },
+    "/api/amazon-scraper/jobs/{job_id}/retry": {
+      "post": {
+        "operation_id": "amazon_scraper_retry_api_amazon_scraper_jobs__job_id__retry_post",
+        "sha256": "ce0b8b6965e9bf9e481eb5c688b9d5ab72bb227752988b9af9f5d900772fe326"
+      }
+    },
+    "/api/amazon-scraper/preview": {
+      "post": {
+        "operation_id": "amazon_scraper_preview_api_amazon_scraper_preview_post",
+        "sha256": "64180f86a893e88bffd18d1f5f32b9956b76a33bdeab5c96e0d79306493a2362"
+      }
+    },
+    "/api/amazon-scraper/runtime": {
+      "get": {
+        "operation_id": "amazon_scraper_runtime_api_amazon_scraper_runtime_get",
+        "sha256": "58c3d477d11f3baee4f5c0063ea1d63bd0e35a4e8904d9192184f47dbc66caa0"
+      }
+    },
+    "/api/amazon-voc/from-amazon-reviews/{job_id}": {
+      "post": {
+        "operation_id": "create_run_from_amazon_reviews_api_amazon_voc_from_amazon_reviews__job_id__post",
+        "sha256": "f964700322742c02eeef4b88b5351ceea209a96c929566ec1f6cdc09e11ce362"
+      }
+    },
+    "/api/amazon-voc/projects": {
+      "get": {
+        "operation_id": "projects_api_amazon_voc_projects_get",
+        "sha256": "c7d2aa3e14f967839814249d69df361896933e648c52b2aa00b2eb466f683f9a"
+      },
+      "post": {
+        "operation_id": "create_project_api_amazon_voc_projects_post",
+        "sha256": "d692a9addc0854e87430e11c5330e6f0fbf4872f0abd9deccc5c64487616246e"
+      }
+    },
+    "/api/amazon-voc/projects/{project_id}/runs": {
+      "post": {
+        "operation_id": "create_run_api_amazon_voc_projects__project_id__runs_post",
+        "sha256": "03c1161b2b1cc315929685d818ee65ff3b515e9680537d8f3a709b8576719b70"
+      }
+    },
+    "/api/amazon-voc/runs": {
+      "get": {
+        "operation_id": "runs_api_amazon_voc_runs_get",
+        "sha256": "b431481b101cee7dcae131b81a9f4228daadf84c818caeff499ff3f0b5531cf7"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}": {
+      "get": {
+        "operation_id": "get_run_api_amazon_voc_runs__run_id__get",
+        "sha256": "89405b6ec9bac7f731f5b3279702ffd4ddad8f5402af0b3b56d72265a9d90952"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/artifacts/{kind}": {
+      "get": {
+        "operation_id": "artifact_api_amazon_voc_runs__run_id__artifacts__kind__get",
+        "sha256": "5aac5aba2c65275d7049bff937e5fc7afc3df28ddba60b2fbdf83c08bb5a9e97"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/cancel": {
+      "post": {
+        "operation_id": "cancel_api_amazon_voc_runs__run_id__cancel_post",
+        "sha256": "175b80b13585a9402fda636cfdef68e9c33a5e4839db2d0f07e4451d2293fae4"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/events": {
+      "get": {
+        "operation_id": "events_api_amazon_voc_runs__run_id__events_get",
+        "sha256": "88e7b29eaa05c37bd061e68f43a25737c0b69ae94ae629c81d1e8333aff7ba21"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/events/{event_id}": {
+      "patch": {
+        "operation_id": "correct_event_api_amazon_voc_runs__run_id__events__event_id__patch",
+        "sha256": "16865e57cf9a440608b4fea19dfc39a96425871ca3cb270cbf66ebb9aeb1887d"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/journey": {
+      "get": {
+        "operation_id": "journey_api_amazon_voc_runs__run_id__journey_get",
+        "sha256": "043ece7e45a89719eae42b89952328724d86d157041d20f2592a06fa0c867fde"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/retry": {
+      "post": {
+        "operation_id": "retry_api_amazon_voc_runs__run_id__retry_post",
+        "sha256": "8554cd54512747cd9048dac3843c3c5f1f01f76de60ae2886a7e80c00758b7dc"
+      }
+    },
+    "/api/amazon-voc/runs/{run_id}/segments": {
+      "get": {
+        "operation_id": "segments_api_amazon_voc_runs__run_id__segments_get",
+        "sha256": "6a24168069aa2c77ba39b7d74b4de6ebd144d2af25be23f3cf42d99ff7f49e38"
+      }
+    },
+    "/api/amazon-voc/settings": {
+      "get": {
+        "operation_id": "settings_api_amazon_voc_settings_get",
+        "sha256": "de511ce36dd27c0d5a413d4d60f4a4ac9dd325ac00c5e85d7f8049fe8da4a12a"
+      }
+    },
+    "/api/assets/{asset_id}": {
+      "get": {
+        "operation_id": "asset_api_assets__asset_id__get",
+        "sha256": "94038dd0934125c05948971c133f60d811fb6e3d2c659d9961e63b74d336107d"
+      }
+    },
+    "/api/datasets": {
+      "get": {
+        "operation_id": "datasets_api_datasets_get",
+        "sha256": "a64debd40163728c136bcfdc2653e5670b8b548250868a781eec13a09e23bdd5"
+      }
+    },
+    "/api/datasets/{dataset_id}": {
+      "get": {
+        "operation_id": "state_api_datasets__dataset_id__get",
+        "sha256": "b0fc2d48cfbb6191478bdc47da080da190678f4409b8f184e053e6a0c8ae87e8"
+      }
+    },
+    "/api/datasets/{dataset_id}/images": {
+      "post": {
+        "operation_id": "images_api_datasets__dataset_id__images_post",
+        "sha256": "ed2d9e1f8620f3dde876ed4d628d4c382a7c2d2f15282081429f85cf61aff873"
+      }
+    },
+    "/api/datasets/{dataset_id}/images/download": {
+      "post": {
+        "operation_id": "download_dataset_images_api_datasets__dataset_id__images_download_post",
+        "sha256": "673cb450e4905a2f4d9ade928758f44baf046e2785b42322b5d42589b48918f3"
+      }
+    },
+    "/api/datasets/{dataset_id}/products": {
+      "get": {
+        "operation_id": "products_api_datasets__dataset_id__products_get",
+        "sha256": "5ffb69480e56c71a274f97bc03337dd72e9276f2623eb69705507aaee3b3268b"
+      }
+    },
+    "/api/datasets/{dataset_id}/runs": {
+      "post": {
+        "operation_id": "start_run_api_datasets__dataset_id__runs_post",
+        "sha256": "48bed467381c8e45b350a8011775e62458a7abbd8ab1d69da4220d174f4480d5"
+      }
+    },
+    "/api/datasets/{dataset_id}/schemas": {
+      "post": {
+        "operation_id": "propose_api_datasets__dataset_id__schemas_post",
+        "sha256": "314bea3078fdf1eca61cf1ee499af5d307d3989cf1446d354a6258878e97dac7"
+      }
+    },
+    "/api/datasets/{did}/conversations": {
+      "get": {
+        "operation_id": "conversations_list_api_datasets__did__conversations_get",
+        "sha256": "588c78ca2e1f2bf8fcceac40faa62d412443869d1d9c35504169a16a6e11593a"
+      },
+      "post": {
+        "operation_id": "conversations_create_api_datasets__did__conversations_post",
+        "sha256": "f3ccabf4ac65bda9fbd16a653bc9d4d276263c09a94e0d4cf1aa849bb06694fc"
+      }
+    },
+    "/api/datasets/{did}/conversations/{cid}": {
+      "delete": {
+        "operation_id": "conversations_delete_api_datasets__did__conversations__cid__delete",
+        "sha256": "c923012fa7bb24c9e4ec090d5cccc109ea842f24dbe83ec7e096dbce0af5ca43"
+      },
+      "post": {
+        "operation_id": "conversations_update_api_datasets__did__conversations__cid__post",
+        "sha256": "70822cf0df3e202b04f3368dc5aa3a58dc74236293c64d1c5878bcf77176add8"
+      }
+    },
+    "/api/datasets/{did}/conversations/{cid}/attachments": {
+      "post": {
+        "operation_id": "conversation_attachments_api_datasets__did__conversations__cid__attachments_post",
+        "sha256": "6e2b18ce5049ffdf20e3dbc92867f4975dd74bc1f57e530a130b696161bbf368"
+      }
+    },
+    "/api/datasets/{did}/conversations/{cid}/attachments/{aid}": {
+      "get": {
+        "operation_id": "conversation_attachment_api_datasets__did__conversations__cid__attachments__aid__get",
+        "sha256": "584f2896eb32a6165bfb9d8963dedc28663a5d9fb35107f8b609df5db0abb705"
+      }
+    },
+    "/api/datasets/{did}/conversations/{cid}/attachments/{aid}/bind": {
+      "post": {
+        "operation_id": "conversation_attachment_bind_api_datasets__did__conversations__cid__attachments__aid__bind_post",
+        "sha256": "20526ae5459cf32f5e1c4f854f99deeb19d520eafe78954cc91a3ba449e3a88d"
+      }
+    },
+    "/api/drafts/{did}": {
+      "get": {
+        "operation_id": "draft_state_api_drafts__did__get",
+        "sha256": "f14a6bdce55ef41a15477fe3a379d198df1678a0d8aa0337b804259cf779a9f3"
+      }
+    },
+    "/api/drafts/{did}/cells/{product_id}/{column_id}": {
+      "patch": {
+        "operation_id": "draft_correct_api_drafts__did__cells__product_id___column_id__patch",
+        "sha256": "1847b66f0e0c5cdaf9827f387f4da2ce33ef74319c975b846b9ab93f03b4fa72"
+      }
+    },
+    "/api/drafts/{did}/compare": {
+      "get": {
+        "operation_id": "draft_compare_api_drafts__did__compare_get",
+        "sha256": "672749613fdd8064d6bd00dfe8510972237fcb1bac858c497aced798410f14f6"
+      }
+    },
+    "/api/drafts/{did}/events": {
+      "get": {
+        "operation_id": "draft_events_api_drafts__did__events_get",
+        "sha256": "3d844c021ddb842c7307b042a0e7382d64e32a8f9ba96f5f39c47da5ac12b276"
+      }
+    },
+    "/api/drafts/{did}/export": {
+      "post": {
+        "operation_id": "draft_download_api_drafts__did__export_post",
+        "sha256": "c0dd36604772114dfda5a246568b3b1cfd01fab918a37dda7c72cdc08dbd7e65"
+      }
+    },
+    "/api/drafts/{did}/fields": {
+      "get": {
+        "operation_id": "fields_read_api_drafts__did__fields_get",
+        "sha256": "f11030f23a53bbae04cc4458ba1ed780e7732c364ad96330b2d019cda14e3f5c"
+      }
+    },
+    "/api/drafts/{did}/fields/confirm": {
+      "post": {
+        "operation_id": "fields_confirm_api_drafts__did__fields_confirm_post",
+        "sha256": "d669c8abfdb5a5b5792123fc50e0c2565c192bbb977e3473c0cf2625cfad3cd2"
+      }
+    },
+    "/api/drafts/{did}/fields/suggest": {
+      "post": {
+        "operation_id": "fields_suggest_api_drafts__did__fields_suggest_post",
+        "sha256": "f91aa3bb258baaacad93fe520bbf803aeb208f53f81eff916d9b3339e82d8415"
+      }
+    },
+    "/api/drafts/{did}/jobs/{jid}/disposition": {
+      "post": {
+        "operation_id": "job_disposition_api_drafts__did__jobs__jid__disposition_post",
+        "sha256": "f282b74cd5c0e78d07ce3f11f305a46b2d81d9c04c65c21c715c0d5ce40e3628"
+      }
+    },
+    "/api/drafts/{did}/jobs/{jid}/repair": {
+      "post": {
+        "operation_id": "job_repair_api_drafts__did__jobs__jid__repair_post",
+        "sha256": "f8c4c5f19a557b4b60eb66639ede11660b57497c203c4f4c09438483e92cdf0e"
+      }
+    },
+    "/api/drafts/{did}/knowledge": {
+      "get": {
+        "operation_id": "knowledge_read_api_drafts__did__knowledge_get",
+        "sha256": "21933831c9009d68bf52c765d1570a47876e4435bd3e25fc890c7d8bb1585946"
+      },
+      "post": {
+        "operation_id": "knowledge_research_api_drafts__did__knowledge_post",
+        "sha256": "de3abbd6193ec720b1d4b84386d6a179c9919a688f40c43dd8bd5aa3de4c4731"
+      }
+    },
+    "/api/drafts/{did}/knowledge/{ident}": {
+      "patch": {
+        "operation_id": "knowledge_review_api_drafts__did__knowledge__ident__patch",
+        "sha256": "5eff343f04043b7dbd9f405d8387a2f665b0bdf5525ad8f4655eaa08c1ef170e"
+      }
+    },
+    "/api/drafts/{did}/profile": {
+      "get": {
+        "operation_id": "data_profile_api_drafts__did__profile_get",
+        "sha256": "cd39e5f2ab093f1fa129e0581c5290a328e7103bf0b0948ff33dfb2d8df08101"
+      }
+    },
+    "/api/drafts/{did}/profile/observe": {
+      "post": {
+        "operation_id": "data_observe_api_drafts__did__profile_observe_post",
+        "sha256": "6a9068463ad5ee9406763d94079e198c0bdb28f7d871323189eb7d0e47d9a6b2"
+      }
+    },
+    "/api/drafts/{did}/proposals": {
+      "post": {
+        "operation_id": "draft_propose_api_drafts__did__proposals_post",
+        "sha256": "66101fe29164b1ba01c888058ba12b770c0c8cc927d440dcb5183b41357fcfe5"
+      }
+    },
+    "/api/drafts/{did}/proposals/{pid}/confirm": {
+      "post": {
+        "operation_id": "draft_confirm_api_drafts__did__proposals__pid__confirm_post",
+        "sha256": "5f36b4141a7d7bdee9d712fd7b7bdbdc76c0427f4b7831a9f61ee642857e3007"
+      }
+    },
+    "/api/drafts/{did}/proposals/{pid}/reject": {
+      "post": {
+        "operation_id": "draft_reject_api_drafts__did__proposals__pid__reject_post",
+        "sha256": "6b2496f83094cc9b05aeaa7fd3525f9345fde1d12bd26c8cf76204fe53d14882"
+      }
+    },
+    "/api/drafts/{did}/query": {
+      "post": {
+        "operation_id": "query_rows_api_drafts__did__query_post",
+        "sha256": "dff373af13c3a6a18c951ea2e7801394abe9e5eceec9d0f83cfe8d5b9a36b85f"
+      }
+    },
+    "/api/drafts/{did}/repair-scopes": {
+      "post": {
+        "operation_id": "repair_scope_create_api_drafts__did__repair_scopes_post",
+        "sha256": "3412c6732820d7b99602308232e5b0e38a34957c011496a0615b942da8c59d60"
+      }
+    },
+    "/api/drafts/{did}/repair-scopes/{rid}": {
+      "get": {
+        "operation_id": "repair_scope_read_api_drafts__did__repair_scopes__rid__get",
+        "sha256": "4f398bfcffecef455231b0e91a3c63b0c11bcb1a087ee23b9d14b10e8933b313"
+      }
+    },
+    "/api/drafts/{did}/repair-scopes/{rid}/propose": {
+      "post": {
+        "operation_id": "repair_scope_propose_api_drafts__did__repair_scopes__rid__propose_post",
+        "sha256": "0f389329b25b0a9459fd84d2805b04e1416a31dd75365bd54f15b557d594209a"
+      }
+    },
+    "/api/drafts/{did}/sheet": {
+      "get": {
+        "operation_id": "draft_sheet_api_drafts__did__sheet_get",
+        "sha256": "1581be21d75052bd6e5049c0faec37a892dbba9efd2535164463372484f67763"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts": {
+      "get": {
+        "operation_id": "source_label_drafts_api_drafts__did__source_label_drafts_get",
+        "sha256": "8aa2788c7374e62123313d9281e24e1dead5811dd778f553e9b3c032381a8998"
+      },
+      "post": {
+        "operation_id": "source_label_draft_create_api_drafts__did__source_label_drafts_post",
+        "sha256": "8dd6ab87cc66d0e0143beef9e0e7569b7c4a785cdf6edc38665512e4ae3c23e5"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}": {
+      "get": {
+        "operation_id": "source_label_draft_read_api_drafts__did__source_label_drafts__ident__get",
+        "sha256": "86fe7588240ee093a3b7d611a952b8462121e0d54e1a785276ca2d2f468aba5c"
+      },
+      "patch": {
+        "operation_id": "source_label_draft_update_api_drafts__did__source_label_drafts__ident__patch",
+        "sha256": "e498abd8725d4dcdc5abfcff0be16db811aa935afaf5cff2d5d0c3aa4d5da078"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/analyze": {
+      "post": {
+        "operation_id": "source_label_draft_analyze_api_drafts__did__source_label_drafts__ident__analyze_post",
+        "sha256": "2bf2e06b6154161b1102d09778bdf44a59284cbd98f6ff61a2375925ff8f1d93"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/answers": {
+      "post": {
+        "operation_id": "source_label_draft_answers_api_drafts__did__source_label_drafts__ident__answers_post",
+        "sha256": "e1e315df1e687f4f198e0434a6cfab6ebd99c7bd7f7bfd594ccea7470c0e26ce"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/baseline": {
+      "post": {
+        "operation_id": "source_label_draft_baseline_api_drafts__did__source_label_drafts__ident__baseline_post",
+        "sha256": "fa8e7f38f73f881776282f94fa97863e36fb7de26efe3b0eda3aab8736ff781b"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/confirm": {
+      "post": {
+        "operation_id": "source_label_draft_confirm_api_drafts__did__source_label_drafts__ident__confirm_post",
+        "sha256": "b29e7c9869a3d5b0b1275ca1022af8b4f9891a492eec581f0dbe245e5f519221"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/expand": {
+      "post": {
+        "operation_id": "source_label_draft_expand_api_drafts__did__source_label_drafts__ident__expand_post",
+        "sha256": "af27ce9614ea5e6faf38d4db916a7f54762576b389f98346b35a509b6ac92c15"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/expansion-estimate": {
+      "get": {
+        "operation_id": "source_label_draft_expansion_estimate_api_drafts__did__source_label_drafts__ident__expansion_estimate_get",
+        "sha256": "66186910aab3bbe30dda1451a1d83cce7f650d9cdf3643cf28ff2902b29147b3"
+      }
+    },
+    "/api/drafts/{did}/source-label-drafts/{ident}/recovery": {
+      "post": {
+        "operation_id": "source_label_draft_recovery_api_drafts__did__source_label_drafts__ident__recovery_post",
+        "sha256": "149f05a7bf3df804d600a6fa89c6607822f0ad331e61252364e4e531eb537ddd"
+      }
+    },
+    "/api/drafts/{did}/source-label-profile": {
+      "get": {
+        "operation_id": "source_label_profile_api_drafts__did__source_label_profile_get",
+        "sha256": "fb71985781f2d86c5d8cbeae3a0b1b5be81c45e85242a9b0c2cebfe321e54d30"
+      }
+    },
+    "/api/drafts/{did}/source-labels": {
+      "post": {
+        "operation_id": "adopt_source_label_api_drafts__did__source_labels_post",
+        "sha256": "e818ef5b82c8d95268c39fa2b5a2aff6a2505ede63ecbb51a4b940f041df09ad"
+      }
+    },
+    "/api/drafts/{did}/source-labels/{column_id}": {
+      "post": {
+        "operation_id": "source_label_status_api_drafts__did__source_labels__column_id__post",
+        "sha256": "bc70e9281ee42c6d1509aca52316c452e89064a7e7d15e9ffeeb873db1999906"
+      }
+    },
+    "/api/drafts/{did}/templates": {
+      "post": {
+        "operation_id": "template_save_api_drafts__did__templates_post",
+        "sha256": "83604962aab7f49fb8840630eb29c756b541f547a9266557d7cf8501b6c88177"
+      }
+    },
+    "/api/drafts/{did}/templates/copy": {
+      "post": {
+        "operation_id": "template_copy_api_drafts__did__templates_copy_post",
+        "sha256": "ef815752ecaa6c5c21bc790f97cba0aaff205102cc331d5670e0fda1c7fdb89e"
+      }
+    },
+    "/api/drafts/{did}/text-records": {
+      "get": {
+        "operation_id": "text_records_api_drafts__did__text_records_get",
+        "sha256": "618736b126f682ec5b8f4537f01b332dac306e907c8170e20816ab1d0cc66127"
+      }
+    },
+    "/api/drafts/{did}/text-records/extract": {
+      "post": {
+        "operation_id": "text_extract_api_drafts__did__text_records_extract_post",
+        "sha256": "5bef17e2c26a21de0dafdb99da173c1839235af6f4d1f7a9b46a8c58009d5337"
+      }
+    },
+    "/api/drafts/{did}/versions": {
+      "post": {
+        "operation_id": "draft_version_api_drafts__did__versions_post",
+        "sha256": "04f27e23127d86a350876800dac09b1da34231d808cbede7a4e66906a67aeeaa"
+      }
+    },
+    "/api/experiences": {
+      "get": {
+        "operation_id": "experiences_api_experiences_get",
+        "sha256": "1a10c6ef38f7962591b9df5b6c68950af16b82501b24488c51c8df7ae3f7f046"
+      }
+    },
+    "/api/harness": {
+      "get": {
+        "operation_id": "harness_status_api_harness_get",
+        "sha256": "6527a9e0b3c5cc5737891c1325ec3e73fb08dfef8d2651c2186de607f9452f88"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operation_id": "health_api_health_get",
+        "sha256": "b6097a0943ad7f8217ed619e9412a47640975cd3d50432c73e261f9ccec03fe0"
+      }
+    },
+    "/api/home/summary": {
+      "get": {
+        "operation_id": "home_summary_api_home_summary_get",
+        "sha256": "14719dc63b50abb560495b049b1e27bf2909409733008a08b8e7af6527b570d3"
+      }
+    },
+    "/api/import": {
+      "post": {
+        "operation_id": "import_data_api_import_post",
+        "sha256": "c46d3c5032a3eb1b465ffd444ca9677ecb99afd62e235b2425cdd0a4bac5db05"
+      }
+    },
+    "/api/import/inspect": {
+      "post": {
+        "operation_id": "inspect_api_import_inspect_post",
+        "sha256": "8312362e6687057a4990e96fbf523f0da3c237f1e7e83cf9f1bbe44e8462a1c7"
+      }
+    },
+    "/api/jobs/{jid}": {
+      "get": {
+        "operation_id": "job_detail_api_jobs__jid__get",
+        "sha256": "e42279d79096457633070daf8beabbf0b3891d162f25c908d57e0ef1375e9dd1"
+      }
+    },
+    "/api/jobs/{jid}/cancel": {
+      "post": {
+        "operation_id": "batch_cancel_api_jobs__jid__cancel_post",
+        "sha256": "c732fa958d9b14e6c572a61ea597b2c5c1978beaa3b0a9d64d69dac81a225af3"
+      }
+    },
+    "/api/jobs/{jid}/resume": {
+      "post": {
+        "operation_id": "batch_resume_api_jobs__jid__resume_post",
+        "sha256": "c785bf12a81ca35fff7240e788e7abdcfc59224565b26977e92b9ec1d77811df"
+      }
+    },
+    "/api/jobs/{jid}/stop": {
+      "post": {
+        "operation_id": "batch_stop_api_jobs__jid__stop_post",
+        "sha256": "264780c50fc236d5f8b6eede2cfc980366f602fca6475007f0bd64b79501e9b1"
+      }
+    },
+    "/api/keyword-research/credentials": {
+      "delete": {
+        "operation_id": "credential_clear_api_keyword_research_credentials_delete",
+        "sha256": "ff32db00ff6157e2da0aeaf730613ee980f43c7616047e0aecdc088553857629"
+      },
+      "get": {
+        "operation_id": "credential_status_api_keyword_research_credentials_get",
+        "sha256": "3ff0bd01a0b1202b3bbbbd9bc1954a4eef2e13698ea570908fb756430a524deb"
+      },
+      "post": {
+        "operation_id": "credential_save_api_keyword_research_credentials_post",
+        "sha256": "4dbb44403d3ad59229eb935cac0b25a9df03784854b50e1da732c3c1073d2171"
+      }
+    },
+    "/api/keyword-research/from-product-archive/{archive_id}/runs": {
+      "post": {
+        "operation_id": "create_archive_runs_api_keyword_research_from_product_archive__archive_id__runs_post",
+        "sha256": "d1119e8624063f01c65d88a8cb3acd1cf83d0f0026be5f7085af299ecb8edaf5"
+      }
+    },
+    "/api/keyword-research/meta": {
+      "get": {
+        "operation_id": "meta_api_keyword_research_meta_get",
+        "sha256": "017ac2be00e2d72145d16d219bcf49a9f858c37423fad11e02791951ef8d8788"
+      }
+    },
+    "/api/keyword-research/plan": {
+      "post": {
+        "operation_id": "plan_api_keyword_research_plan_post",
+        "sha256": "25983fe8c824267cc75c35963340d3c9d9d34d60b9f2227bd31680dd88505875"
+      }
+    },
+    "/api/keyword-research/queue": {
+      "get": {
+        "operation_id": "queue_get_api_keyword_research_queue_get",
+        "sha256": "ed01cf11ac211aba7e5598545800aebec8c6cf1271d54541108a5029da118b1b"
+      },
+      "post": {
+        "operation_id": "queue_post_api_keyword_research_queue_post",
+        "sha256": "26f0542eaedda2ed0545e6655b7c472575893903886276dd0d8100daa06d4cb0"
+      }
+    },
+    "/api/keyword-research/queue/continue": {
+      "post": {
+        "operation_id": "queue_continue_api_keyword_research_queue_continue_post",
+        "sha256": "a39ed621c403e38d283fa32edf20bf137f26dfe8925e2c059fb2f567c591ff92"
+      }
+    },
+    "/api/keyword-research/queue/order": {
+      "put": {
+        "operation_id": "queue_order_api_keyword_research_queue_order_put",
+        "sha256": "acd9bd4f439221310a3fa59a0c31c0669dd868014e7038cf28ec536dbc64237b"
+      }
+    },
+    "/api/keyword-research/queue/stop": {
+      "post": {
+        "operation_id": "queue_stop_api_keyword_research_queue_stop_post",
+        "sha256": "fe4c6928fac7f9126eae85ed691162672a32d9c2e29c0e4fd3db25543549c03a"
+      }
+    },
+    "/api/keyword-research/runs": {
+      "get": {
+        "operation_id": "list_runs_api_keyword_research_runs_get",
+        "sha256": "67232e7b0f17d404743c8b78b65dc87c1f10f6420d91d921b133dd2cb43763df"
+      },
+      "post": {
+        "operation_id": "create_run_api_keyword_research_runs_post",
+        "sha256": "d0dd1edff86555e68691142de645450ff32fe05dbc7b041591df2b7b783248e7"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}": {
+      "delete": {
+        "operation_id": "run_recycle_api_keyword_research_runs__run_id__delete",
+        "sha256": "ced72fa7fff7c07195d5fa4535c8420257f39977fdd313f7f42eba0bdcf9bbd2"
+      },
+      "get": {
+        "operation_id": "run_detail_api_keyword_research_runs__run_id__get",
+        "sha256": "25a75babbedc5a4b59c44daf47a931a1bad94387a7b52cb029cb45eb208bf144"
+      },
+      "patch": {
+        "operation_id": "run_rename_api_keyword_research_runs__run_id__patch",
+        "sha256": "82d28601f6d3d2966ab09f2ae00a065cf43950cd6d25422c26d6a752e27845c1"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/artifacts/{name}": {
+      "get": {
+        "operation_id": "artifact_api_keyword_research_runs__run_id__artifacts__name__get",
+        "sha256": "c212309cf2dc83abbe596a0936940c6989c6fe4d71489fa693c0e41a178fadf8"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/cancel": {
+      "post": {
+        "operation_id": "cancel_run_api_keyword_research_runs__run_id__cancel_post",
+        "sha256": "83255a77cee6edd33fe1a248aee905b6398a500a1b13961c4efd2386e1a21cb9"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/events": {
+      "get": {
+        "operation_id": "run_events_api_keyword_research_runs__run_id__events_get",
+        "sha256": "782be173982595c2ef0b385291f2b4acdf4096455d22fba3de2e865599883407"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/hide": {
+      "post": {
+        "operation_id": "run_hide_api_keyword_research_runs__run_id__hide_post",
+        "sha256": "dd618803938a9f48fee5c8ff6d498938d8a26b8417eb0643e72b21662743c80a"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/open-directory": {
+      "post": {
+        "operation_id": "run_open_directory_api_keyword_research_runs__run_id__open_directory_post",
+        "sha256": "af115cc6e6808ada716ecf68f4882267af68a0fdf3a0f6dbfb5db7693f09dfeb"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/project": {
+      "patch": {
+        "operation_id": "run_project_link_api_keyword_research_runs__run_id__project_patch",
+        "sha256": "5cdfd0aa24eb093a6d691d9468b90da2abb32ba8ae92e0f4b95ab53f9f7ee805"
+      }
+    },
+    "/api/keyword-research/runs/{run_id}/unhide": {
+      "post": {
+        "operation_id": "run_unhide_api_keyword_research_runs__run_id__unhide_post",
+        "sha256": "77dd5e422e8eafadb72a440ad8d81c292d0c723be2d3388c4fee8b24dd42c249"
+      }
+    },
+    "/api/product-archive/archives": {
+      "get": {
+        "operation_id": "archives_api_product_archive_archives_get",
+        "sha256": "3c24c4f54b35e099c3ea699e39c6e27d29d20ac6f74a3eec2189103bb3f0ba37"
+      },
+      "post": {
+        "operation_id": "create_archive_api_product_archive_archives_post",
+        "sha256": "815d048a51876436c2e31350e2eb8bf8a2b7275f2d6bbbf8fe4e53566414d20b"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}": {
+      "get": {
+        "operation_id": "archive_api_product_archive_archives__archive_id__get",
+        "sha256": "f156d82ad6a02c6cadc845445bb8630657ccf4aa3650b71becec01c6f8df3119"
+      },
+      "patch": {
+        "operation_id": "update_archive_api_product_archive_archives__archive_id__patch",
+        "sha256": "e44af54397d6999400b036aba0438e99446e623f36830da35ad8a1b3f717e65f"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/dataset": {
+      "post": {
+        "operation_id": "bind_dataset_api_product_archive_archives__archive_id__dataset_post",
+        "sha256": "0f78787942b46f776aac53a72b2e2ccc539bd54e7a612e63e80ab6a01707d842"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/filter": {
+      "post": {
+        "operation_id": "archive_filter_api_product_archive_archives__archive_id__filter_post",
+        "sha256": "f8735563c44d7add4911e646dd84491db3233cbe6a62b60e2e2bd63b47d46bbe"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/import": {
+      "post": {
+        "operation_id": "replace_sample_api_product_archive_archives__archive_id__import_post",
+        "sha256": "0b5c19338125ec38838a26abe782283912ce8d4e5a46e302ee06a482e44fa325"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/keyword-seasonality": {
+      "get": {
+        "operation_id": "keyword_seasonality_chart_api_product_archive_archives__archive_id__keyword_seasonality_get",
+        "sha256": "0efa3b4c97eaaa952452b76da2a0a57e975d6928d371e9f5a666c6055636c128"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/mapping": {
+      "put": {
+        "operation_id": "confirm_mapping_api_product_archive_archives__archive_id__mapping_put",
+        "sha256": "247faef4de8aabb033a62ed0f50b2e3e88e5b3308e201decca935d7dadfda625"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts": {
+      "post": {
+        "operation_id": "create_overview_draft_api_product_archive_archives__archive_id__overview_drafts_post",
+        "sha256": "15f213ab088aadd2e16fcb738c03af66224f0a4f598e256fa888fbbbca9c896b"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts/latest-open": {
+      "get": {
+        "operation_id": "latest_open_overview_draft_api_product_archive_archives__archive_id__overview_drafts_latest_open_get",
+        "sha256": "799c4635ecd21199e01d5e6bbebb687aa82d794de67398475b7590841f9bcecd"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts/preflight": {
+      "get": {
+        "operation_id": "overview_draft_preflight_api_product_archive_archives__archive_id__overview_drafts_preflight_get",
+        "sha256": "ffc7275937743fe7491fe35e4b1b5bf00fe6689fade6e47f98c5b8392894d8f5"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts/{run_id}": {
+      "get": {
+        "operation_id": "get_overview_draft_api_product_archive_archives__archive_id__overview_drafts__run_id__get",
+        "sha256": "2e131b09f4b72d06f321ce6675232ad7431ef2be58a7892260437cade2c5866f"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts/{run_id}/recover": {
+      "post": {
+        "operation_id": "recover_overview_draft_api_product_archive_archives__archive_id__overview_drafts__run_id__recover_post",
+        "sha256": "ea576a3c5c689567898ec1ae866e2c47e48ab825dff02fb83b903d07e1f20158"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-drafts/{run_id}/review": {
+      "post": {
+        "operation_id": "review_overview_draft_api_product_archive_archives__archive_id__overview_drafts__run_id__review_post",
+        "sha256": "f57f59bd11b8cb70d57690888bdcdfea4907bd633bce72465d07fbfc79999ca6"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/overview-sources": {
+      "get": {
+        "operation_id": "overview_sources_api_product_archive_archives__archive_id__overview_sources_get",
+        "sha256": "8f42c80e4a3ee184ff6d3cd9b5c92b750ccd124e6a2a49e1d67f0598eb9839c0"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/review-jobs": {
+      "get": {
+        "operation_id": "review_jobs_api_product_archive_archives__archive_id__review_jobs_get",
+        "sha256": "337b9ac94a93435d45a13111d449348ba07f0750b9b6fc050418da5917cdc305"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/reviews": {
+      "get": {
+        "operation_id": "review_workbook_api_product_archive_archives__archive_id__reviews_get",
+        "sha256": "45bc360e77aed2492a8f38d66129c8316af17a16e625e7d75793e75976f87aa9"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/samples": {
+      "get": {
+        "operation_id": "samples_api_product_archive_archives__archive_id__samples_get",
+        "sha256": "d1cf20412aaba598114735b4435261065ab4e41b71f2a3e5628d27347527e589"
+      }
+    },
+    "/api/product-archive/archives/{archive_id}/voc-runs": {
+      "get": {
+        "operation_id": "voc_runs_api_product_archive_archives__archive_id__voc_runs_get",
+        "sha256": "3723ffb2accf448183c5e54032bd21f86265a2ef6a40128b99bffb9cd82583e0"
+      }
+    },
+    "/api/product-archive/datasets": {
+      "get": {
+        "operation_id": "datasets_api_product_archive_datasets_get",
+        "sha256": "1e6d0ced95b7fc861e5d0c3daf1d158400fcdfe380fc720e3249a27187fefbb0"
+      }
+    },
+    "/api/product-archive/datasets/{dataset_id}/ensure-archive": {
+      "post": {
+        "operation_id": "ensure_dataset_archive_api_product_archive_datasets__dataset_id__ensure_archive_post",
+        "sha256": "c3f3efaf9538b2514e943825db0991c0ec2b387b70dba97441cce8c4201ff973"
+      }
+    },
+    "/api/product-archive/import": {
+      "post": {
+        "operation_id": "import_sample_api_product_archive_import_post",
+        "sha256": "ceda9b0d5ba1cb4e265b6d1243648fac914f61182a8411de95697671f639e540"
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "operation_id": "project_list_api_projects_get",
+        "sha256": "e788a3f782739240aff2efb5f51439b6764694f7026f1187e751652f6aff71a4"
+      },
+      "post": {
+        "operation_id": "project_create_api_projects_post",
+        "sha256": "ef33fb1ed69dfb3f2cef8b5dc5ce8800ec5ad655364b650444b6f4352f962f95"
+      }
+    },
+    "/api/projects/trash": {
+      "get": {
+        "operation_id": "project_trash_list_api_projects_trash_get",
+        "sha256": "a16c9ae22d015d911e07dfe8d1e2d030f7c2a27844ac447797b32e11669018fc"
+      }
+    },
+    "/api/projects/{wid}": {
+      "delete": {
+        "operation_id": "project_trash_api_projects__wid__delete",
+        "sha256": "1a65f9283a31ae8543ef3d7f254646dc1b817953958afb6d606f10d271cac964"
+      },
+      "patch": {
+        "operation_id": "project_rename_api_projects__wid__patch",
+        "sha256": "1db820b2628fbf6b7e8edaa22c64ae99ac9ad6e3de436745dab688275142364b"
+      }
+    },
+    "/api/projects/{wid}/artifacts": {
+      "get": {
+        "operation_id": "project_artifacts_api_projects__wid__artifacts_get",
+        "sha256": "f6cbef8ba9e42b041cc582b9cf96554fc8b74311ab035387003c28fa3e142147"
+      }
+    },
+    "/api/projects/{wid}/artifacts/{artifact_id}/download": {
+      "get": {
+        "operation_id": "project_artifact_download_api_projects__wid__artifacts__artifact_id__download_get",
+        "sha256": "58f284a80c9a896c856b1de2efeb7852ff03a2a2379ba8bc0fe791ba8731fffb"
+      }
+    },
+    "/api/projects/{wid}/files": {
+      "get": {
+        "operation_id": "project_files_index_api_projects__wid__files_get",
+        "sha256": "4596472dcfa46f3be7f0633a78b8cb4ac0b1a2012358030a2b141bc666512f93"
+      }
+    },
+    "/api/projects/{wid}/library": {
+      "get": {
+        "operation_id": "project_library_index_api_projects__wid__library_get",
+        "sha256": "616dd7d9f0e98480bdcd4ab56cf676dcb1dd2fa3353e576baea855a82254f605"
+      }
+    },
+    "/api/projects/{wid}/library/upload": {
+      "post": {
+        "operation_id": "project_library_upload_api_projects__wid__library_upload_post",
+        "sha256": "7c3bf0be812c176a52dc99fc0ecf9fa3145efd2265f01f5143f178485dcfd9c8"
+      }
+    },
+    "/api/projects/{wid}/library/{artifact_id}": {
+      "delete": {
+        "operation_id": "project_library_recycle_api_projects__wid__library__artifact_id__delete",
+        "sha256": "1d51990911576b606763dd7e5ac145ea7c6f2d470df69bc67886cb8056629d93"
+      },
+      "patch": {
+        "operation_id": "project_library_update_api_projects__wid__library__artifact_id__patch",
+        "sha256": "ab02b1211f6162b2d0dd6edea37756e4c37b09f2227fbd3cbe74d68fa53bcb2f"
+      }
+    },
+    "/api/projects/{wid}/library/{artifact_id}/html": {
+      "get": {
+        "operation_id": "project_library_html_api_projects__wid__library__artifact_id__html_get",
+        "sha256": "65971d865a05dc0f354f470bbd954a9653dec18275236f63c962b9e31239922e"
+      }
+    },
+    "/api/projects/{wid}/library/{artifact_id}/images/{image_id}": {
+      "get": {
+        "operation_id": "project_library_image_api_projects__wid__library__artifact_id__images__image_id__get",
+        "sha256": "29804a03bdfd9bd9bd069459f17ab58ae9deaee367f1c8e848bb676403d9dd9b"
+      }
+    },
+    "/api/projects/{wid}/library/{artifact_id}/workbook": {
+      "get": {
+        "operation_id": "project_library_workbook_api_projects__wid__library__artifact_id__workbook_get",
+        "sha256": "0718f28c52cfe24bbea3f2a9e94195fe7929792ae6fbcafffdbf8df267bebe37"
+      }
+    },
+    "/api/projects/{wid}/restore": {
+      "post": {
+        "operation_id": "project_restore_api_projects__wid__restore_post",
+        "sha256": "2d656fd5fa216ed0bd2fb450aa6f91e68a2c6ce7e7162a52642059fc9b4b54b9"
+      }
+    },
+    "/api/projects/{wid}/templates": {
+      "get": {
+        "operation_id": "template_list_api_projects__wid__templates_get",
+        "sha256": "c77f3d302e530d3dbc83e10187cf4a5be66de9be1c58751f91ab6ba47385313f"
+      }
+    },
+    "/api/projects/{wid}/trash": {
+      "get": {
+        "operation_id": "project_trash_api_projects__wid__trash_get",
+        "sha256": "5a6ca75820b2b93f9e86a74bcb475b3cb7c0f69217572dbebed19fa3612689c7"
+      }
+    },
+    "/api/projects/{wid}/trash/{artifact_id}/restore": {
+      "post": {
+        "operation_id": "project_trash_restore_api_projects__wid__trash__artifact_id__restore_post",
+        "sha256": "b4c1c917b7f7c0ae90490c664e7edbf03713e9e3d755b629f69210c8cfda3e8c"
+      }
+    },
+    "/api/rank-monitor/assets/{name}": {
+      "get": {
+        "operation_id": "get_asset_api_rank_monitor_assets__name__get",
+        "sha256": "f466b65cd8f0d060f3d5a23c0c7d6bedd2b59b10cd2ebddfae1b035e90768507"
+      }
+    },
+    "/api/rank-monitor/boards/add": {
+      "post": {
+        "operation_id": "post_boards_add_api_rank_monitor_boards_add_post",
+        "sha256": "dd00da35bfca3c5699849f585dbea7d0cdf620de1a25e85026efe2f62d7cca76"
+      }
+    },
+    "/api/rank-monitor/boards/collect": {
+      "post": {
+        "operation_id": "post_boards_collect_api_rank_monitor_boards_collect_post",
+        "sha256": "fe2e9763ffc31f2b6d56eb97710750da0c216abb3904ae2b4b579604e0d12f8f"
+      }
+    },
+    "/api/rank-monitor/boards/end": {
+      "post": {
+        "operation_id": "post_boards_end_api_rank_monitor_boards_end_post",
+        "sha256": "8b1aa4c8f7280248e31d92b62f5985d15a14b9868b81b595f8d8b20d17e8fd04"
+      }
+    },
+    "/api/rank-monitor/favorite": {
+      "post": {
+        "operation_id": "post_favorite_api_rank_monitor_favorite_post",
+        "sha256": "10f2174cbd6225023332c4b3ea9fc0da75ab8bf4d90af6598fa09f06dd25de48"
+      }
+    },
+    "/api/rank-monitor/media/{asset}": {
+      "get": {
+        "operation_id": "get_media_api_rank_monitor_media__asset__get",
+        "sha256": "629888fa312771cb88d90589b30e07ef2d36a6c00a54b718e54e4919009bb672"
+      }
+    },
+    "/api/rank-monitor/page": {
+      "get": {
+        "operation_id": "get_page_api_rank_monitor_page_get",
+        "sha256": "c940df192c96439c28ae77fc9300405c6d1f273dc611cf4bddac33c4a1fd727c"
+      }
+    },
+    "/api/rank-monitor/profile": {
+      "post": {
+        "operation_id": "post_profile_api_rank_monitor_profile_post",
+        "sha256": "15a9dcedc651feccfcc87209afaeeede92c37bfaac80300a6177c4e7e4b1305f"
+      }
+    },
+    "/api/rank-monitor/status": {
+      "get": {
+        "operation_id": "get_status_api_rank_monitor_status_get",
+        "sha256": "d781f0457d9f9e142eca48663706dd8098e88eca118a49a677067b23551849cc"
+      }
+    },
+    "/api/runs/{run_id}/approve": {
+      "post": {
+        "operation_id": "approve_sample_api_runs__run_id__approve_post",
+        "sha256": "500f7b5d605ee0258ab1e90b6cefb4fa7650e967302d51c09b2b78e0f76f94a7"
+      }
+    },
+    "/api/runs/{run_id}/distribution": {
+      "get": {
+        "operation_id": "distribution_api_runs__run_id__distribution_get",
+        "sha256": "d6ac98775c2c15bb934599a5e087950bc5f999d85ac0cea6d565dcfc03b28774"
+      }
+    },
+    "/api/runs/{run_id}/export": {
+      "get": {
+        "operation_id": "export_api_runs__run_id__export_get",
+        "sha256": "a4543ea0880736b19f3ebf07cb2f678877817822e3af766eaa7d827602927eaf"
+      }
+    },
+    "/api/runs/{run_id}/results": {
+      "get": {
+        "operation_id": "results_api_runs__run_id__results_get",
+        "sha256": "db653c2cdd90d8e4521747f9397f72ee219945b8bda3c0877da79770286f6fde"
+      }
+    },
+    "/api/runs/{run_id}/resume": {
+      "post": {
+        "operation_id": "resume_api_runs__run_id__resume_post",
+        "sha256": "aea4283f3e548a636d5d5c51e12a57761d0c977dc5ca88c16ea03202d8823dff"
+      }
+    },
+    "/api/runs/{run_id}/stop": {
+      "post": {
+        "operation_id": "stop_api_runs__run_id__stop_post",
+        "sha256": "20de600d04a646cab0043aed3fe1bded66abb6085eddf5fa5c4104eb11bcc896"
+      }
+    },
+    "/api/runs/{run_id}/transforms": {
+      "post": {
+        "operation_id": "transform_api_runs__run_id__transforms_post",
+        "sha256": "e05fc92f73dabf70cbb0891e640558f9b9baeb7b132ea1883c922fff9f42854a"
+      }
+    },
+    "/api/runtime/exit": {
+      "post": {
+        "operation_id": "exit_workbench_api_runtime_exit_post",
+        "sha256": "9dcacc80fc6d3f2c5115f3cc008d767566d19dc0d43d84352a1f1122ed6ee008"
+      }
+    },
+    "/api/runtime/status": {
+      "get": {
+        "operation_id": "runtime_status_api_runtime_status_get",
+        "sha256": "9d55c630b3565144264860ce9b708df07e64a56ff156d5d603592a4f224c2d1b"
+      }
+    },
+    "/api/schemas/{schema_id}/approve": {
+      "post": {
+        "operation_id": "approve_api_schemas__schema_id__approve_post",
+        "sha256": "fd7247011ba2134d30129f7ed57e91c6618ed7fe4deb3464c73f7a1576a63d43"
+      }
+    },
+    "/api/selection-radar/category-blacklist": {
+      "put": {
+        "operation_id": "put_category_blacklist_api_selection_radar_category_blacklist_put",
+        "sha256": "810225bdd8b634899099a5de6f3038c74bf361db02be7a8b0c7d9df8785bfe00"
+      }
+    },
+    "/api/selection-radar/cruise/run/{mode}": {
+      "post": {
+        "operation_id": "post_cruise_run_api_selection_radar_cruise_run__mode__post",
+        "sha256": "4b7fc5f6bbab993efd293713c3a99e137dcd158bd2893c5a6bd75db8bf1aeb29"
+      }
+    },
+    "/api/selection-radar/cruise/status": {
+      "get": {
+        "operation_id": "get_cruise_status_api_selection_radar_cruise_status_get",
+        "sha256": "74ebd17a6f5554e49c820358fa02dd870ce2a4539b6f8360f8ec9059d32aa690"
+      }
+    },
+    "/api/selection-radar/decisions": {
+      "get": {
+        "operation_id": "get_decisions_api_selection_radar_decisions_get",
+        "sha256": "d2e61063387889d398ba43caf8470bf3a7aa9b774c3301ce40461d81fa2279e0"
+      },
+      "put": {
+        "operation_id": "put_decisions_api_selection_radar_decisions_put",
+        "sha256": "0cf551437414d7dc5339fdd1b0ee19bb9996cba9e52a87dea850e9d77c45c704"
+      }
+    },
+    "/api/selection-radar/decisions/{asin}": {
+      "delete": {
+        "operation_id": "delete_decision_api_selection_radar_decisions__asin__delete",
+        "sha256": "7fd3e3f50f7638842b3154fdef591ecdc6da8097174b825c52e9616a5d70f8e7"
+      },
+      "put": {
+        "operation_id": "put_decision_api_selection_radar_decisions__asin__put",
+        "sha256": "b7a33b3291716f0bd0dcc9191fb2405742b799a6747c9b501c665926b64db27c"
+      }
+    },
+    "/api/selection-radar/rebuild": {
+      "post": {
+        "operation_id": "post_rebuild_api_selection_radar_rebuild_post",
+        "sha256": "7c4b553331845360bb3906fb6ac72d5940b12fee447236e674837ed7cff0ada4"
+      }
+    },
+    "/api/selection-radar/report": {
+      "get": {
+        "operation_id": "get_report_api_selection_radar_report_get",
+        "sha256": "65e05f68c440250a0102dc609613bbeeb11dc4b348545d9f6cbd015ba05c6f9c"
+      }
+    },
+    "/api/selection-radar/status": {
+      "get": {
+        "operation_id": "get_status_api_selection_radar_status_get",
+        "sha256": "9088ca24198e45eff8de7a6875f00b068cb1b9e36c57aea88141f0303a8043bc"
+      }
+    },
+    "/api/server/stop": {
+      "post": {
+        "operation_id": "stop_server_api_server_stop_post",
+        "sha256": "94a0815bb19e4dc8c72d41a6bc050451dedb2b76f46562b3a1f483342c82fa5b"
+      }
+    },
+    "/api/settings/brightdata": {
+      "delete": {
+        "operation_id": "settings_brightdata_clear_api_settings_brightdata_delete",
+        "sha256": "709b360c3ab1a463358c6cc8ba18dd26fee08fe044148de0594abf6171deaa31"
+      },
+      "get": {
+        "operation_id": "settings_brightdata_api_settings_brightdata_get",
+        "sha256": "94805018ed6fba53e9e76139a8d475ea86e29b5625b483c17f35ed26cb8cbdfb"
+      },
+      "put": {
+        "operation_id": "settings_brightdata_save_api_settings_brightdata_put",
+        "sha256": "6055ef671db967063ee6fbcb5bf72d5cf58b090f0d963276e641ca1514d42629"
+      }
+    },
+    "/api/settings/models": {
+      "get": {
+        "operation_id": "settings_models_api_settings_models_get",
+        "sha256": "acc56426afb0846ad937d1313ac2588f357752c0e6319db1cdf0055976e6196b"
+      },
+      "post": {
+        "operation_id": "settings_models_save_api_settings_models_post",
+        "sha256": "a043a0315966b68d6538822e48675ac4aa5b411e3130eb436e2258392ea3142a"
+      }
+    },
+    "/api/settings/models/{provider}/credentials/{credential_id}/{action}": {
+      "post": {
+        "operation_id": "settings_credential_action_api_settings_models__provider__credentials__credential_id___action__post",
+        "sha256": "62a5871b535d52b5141c9c51b33180a66ee987c2d2805019926f29a3f4496c78"
+      }
+    },
+    "/api/settings/sorftime": {
+      "delete": {
+        "operation_id": "settings_sorftime_clear_api_settings_sorftime_delete",
+        "sha256": "2a8593d1795aa94e7271aa701a7022ccb5a3cdc23f9b863f9a841bb6803358a0"
+      },
+      "get": {
+        "operation_id": "settings_sorftime_api_settings_sorftime_get",
+        "sha256": "9d4609f96656503b9a01908035af76e424db9fe07b4f70aacc2353c5e7e875af"
+      },
+      "put": {
+        "operation_id": "settings_sorftime_save_api_settings_sorftime_put",
+        "sha256": "f2d4264a9ad9eb03716280a2deb00298d73af29545d959f8a00d2e94121715d5"
+      }
+    },
+    "/api/settings/workbench": {
+      "get": {
+        "operation_id": "settings_workbench_api_settings_workbench_get",
+        "sha256": "0542ea4caa080dae5b47faa70c835a959e81a7bacac548525345cbcf2edefab8"
+      }
+    },
+    "/api/settings/workbench/data-dir": {
+      "put": {
+        "operation_id": "settings_workbench_data_dir_api_settings_workbench_data_dir_put",
+        "sha256": "b840af9485b33c7759a8a467495b884a9e1aaa1fcdbd333faef26c8f86de9642"
+      }
+    },
+    "/api/settings/workbench/reasonix": {
+      "put": {
+        "operation_id": "settings_workbench_reasonix_api_settings_workbench_reasonix_put",
+        "sha256": "761d40545ba7a9b179be7851c122484e30e28491ebff9c9836503bf98488a0cf"
+      }
+    },
+    "/api/storage": {
+      "get": {
+        "operation_id": "storage_usage_api_storage_get",
+        "sha256": "a7ffad984459520f7e9671f3a2d4435031d569b4f2b4c1fb1f14f353fc0af545"
+      }
+    },
+    "/api/storage/clear-cache": {
+      "post": {
+        "operation_id": "cache_clear_api_storage_clear_cache_post",
+        "sha256": "92ddda1b1515119a06d3f890b042f717a3051bd57fec673b8b572ecbc961ab34"
+      }
+    },
+    "/api/tags/{tag_id}/review": {
+      "post": {
+        "operation_id": "review_api_tags__tag_id__review_post",
+        "sha256": "923e83b52c3d0dc704433cfda4756c5040ea0667dcc14dfe8b30c7ee41580e5a"
+      }
+    },
+    "/api/transforms/{ident}/approve": {
+      "post": {
+        "operation_id": "approve_transform_api_transforms__ident__approve_post",
+        "sha256": "0cd3b1932e38f82e268c70c79a5d1d3ca42cff2560a9c72f3625194033e91ca0"
+      }
+    },
+    "/api/updates/check": {
+      "get": {
+        "operation_id": "check_for_updates_api_updates_check_get",
+        "sha256": "d5bfa06db4ca2e08359237e39cdc7f6d9ae5b0256384844ec134a22109ceb66c"
+      }
+    },
+    "/api/usage/events": {
+      "get": {
+        "operation_id": "usage_events_api_usage_events_get",
+        "sha256": "d6ab143e11ad9cd8f90d80de21b6fa7df5c188db0e65c79c63144c9a11e5a474"
+      }
+    },
+    "/api/usage/summary": {
+      "get": {
+        "operation_id": "usage_summary_api_usage_summary_get",
+        "sha256": "01fe58298e365ee539f35a9b858ee8397ec21c97e3e32ecb2c4164718f23beb9"
+      }
+    },
+    "/api/usage/tasks/{module}/{task_id}/project": {
+      "put": {
+        "operation_id": "usage_task_project_api_usage_tasks__module___task_id__project_put",
+        "sha256": "4a23f49c87a84aaaaad0e4eb6f1254f5efe05f8a6075e7740c656ffb61ad0763"
+      }
+    },
+    "/api/xunlongjue/presets": {
+      "get": {
+        "operation_id": "get_presets_api_xunlongjue_presets_get",
+        "sha256": "e21b3789e2af64c0c7f0ce5c1cd93c2becc615e3d19285feb4e45bf357cf6500"
+      },
+      "post": {
+        "operation_id": "post_preset_api_xunlongjue_presets_post",
+        "sha256": "49d79a2d32dc5e4a8173fbc9019660b6a01311f0ed4ccc0d91b599a126fe74bc"
+      }
+    },
+    "/api/xunlongjue/presets/{preset_id}": {
+      "delete": {
+        "operation_id": "delete_preset_api_xunlongjue_presets__preset_id__delete",
+        "sha256": "9c7318a41084fa7e1ac9dc1ea4d138460c5cc1c9f716ffa435bf14b0910adf6b"
+      },
+      "put": {
+        "operation_id": "put_preset_api_xunlongjue_presets__preset_id__put",
+        "sha256": "be4e5fa7c2c968ea930238480e3955d73c2a1f9e0ac95204a4664cca0a9bc6bd"
+      }
+    },
+    "/api/xunlongjue/runs": {
+      "get": {
+        "operation_id": "get_runs_api_xunlongjue_runs_get",
+        "sha256": "180be73093bc8d7700b10bee12ef497e008075756664b6d5742b30e04e705108"
+      },
+      "post": {
+        "operation_id": "post_run_api_xunlongjue_runs_post",
+        "sha256": "7ee97c4e379e8648e08f58f7b29f6332d65cdd3fb5cbce05b40ad8b67a30d3c8"
+      }
+    },
+    "/api/xunlongjue/runs/bulk": {
+      "post": {
+        "operation_id": "bulk_runs_api_xunlongjue_runs_bulk_post",
+        "sha256": "72ea736b5818e21e60a9b23ac7e62fb55d1345da7fc7787e039cf63d50b7fbb0"
+      }
+    },
+    "/api/xunlongjue/runs/{run_id}": {
+      "get": {
+        "operation_id": "run_detail_api_xunlongjue_runs__run_id__get",
+        "sha256": "94fefe6b208d5622038092302dd352a077004840f7c2ea38130ab09a5b618ab2"
+      }
+    },
+    "/api/xunlongjue/runs/{run_id}/metadata": {
+      "post": {
+        "operation_id": "run_metadata_api_xunlongjue_runs__run_id__metadata_post",
+        "sha256": "753b01d1cfe75db723e1dbfe645c2065736ef0d590a0ae52a5c939b6a528012e"
+      }
+    },
+    "/api/xunlongjue/runs/{run_id}/pause": {
+      "post": {
+        "operation_id": "pause_run_api_xunlongjue_runs__run_id__pause_post",
+        "sha256": "1ef4d68ec0ae27ec9206dae4ed4511d0a0438ee04b311d8dc491d76c8040bb7d"
+      }
+    },
+    "/api/xunlongjue/runs/{run_id}/report": {
+      "get": {
+        "operation_id": "run_report_api_xunlongjue_runs__run_id__report_get",
+        "sha256": "d8f33cdcac2ea15fb3704c39c5a69c9127e0ef9f035b3011e30bb785cef795e0"
+      }
+    },
+    "/api/xunlongjue/runs/{run_id}/resume": {
+      "post": {
+        "operation_id": "resume_run_api_xunlongjue_runs__run_id__resume_post",
+        "sha256": "6eb9d0de68ad44ac6c81f4485968690357bfa50a27467942e28830c07b491be2"
+      }
+    },
+    "/api/xunlongjue/settings": {
+      "get": {
+        "operation_id": "get_settings_api_xunlongjue_settings_get",
+        "sha256": "caa2fa92f19a460b7b2a069d5834f45f959e5ccbd427605ffbed9e29e9f7e3ac"
+      },
+      "put": {
+        "operation_id": "put_settings_api_xunlongjue_settings_put",
+        "sha256": "6919ece24384fd68c4284b9d65b505c5295c4e8daa957546af9bb952dd616707"
+      }
+    },
+    "/api/xunlongjue/settings/key": {
+      "delete": {
+        "operation_id": "delete_settings_key_api_xunlongjue_settings_key_delete",
+        "sha256": "a8a8e1a4a507c7d94962fe020b02765b530197938206bfda8bef680a473eead5"
+      }
+    }
+  }
+}

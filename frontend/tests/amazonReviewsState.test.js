@@ -58,10 +58,10 @@ test('ordinary VOC route has no pinned run and other routes are not captured',()
 
 test('Woot review links become ASIN targets while invalid or foreign links are rejected',()=>{
   const url='https://electronics.woot.com/review/B012345678?itemid=WTTEST123A&offerid=00000000-0000-0000-0000-000000000001';
-  const parsed=parseAmazonReviewInput(`B098765432\n${url}\nhttps://example.com/review/B001234567`,{allowWootReviewLinks:true});
+  const parsed=parseAmazonReviewInput(`B087654321\n${url}\nhttps://example.com/review/B000000005`,{allowWootReviewLinks:true});
 
-  assert.deepEqual(parsed.asins,['B098765432','B012345678']);
+  assert.deepEqual(parsed.asins,['B087654321','B012345678']);
   assert.deepEqual(parsed.wootReviewUrls,{'B012345678':url});
-  assert.deepEqual(parsed.invalid,['https://example.com/review/B001234567']);
+  assert.deepEqual(parsed.invalid,['https://example.com/review/B000000005']);
   assert.deepEqual(parseAmazonReviewInput(url),{asins:[],wootReviewUrls:{},invalid:[url]});
 });

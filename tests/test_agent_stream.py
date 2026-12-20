@@ -184,7 +184,7 @@ def test_25_disconnect_stops_reading_the_store(monkeypatch):
 
 def test_26_the_draft_stream_is_still_registered_next_to_the_agent_stream():
     from backend.app import app
-    paths={getattr(route,'path','') for route in app.routes}
+    paths=app.openapi()['paths']
     assert '/api/drafts/{did}/events' in paths
     assert '/api/agent/sessions/{session_id}/events' in paths
 

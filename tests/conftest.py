@@ -79,7 +79,8 @@ def loopback_network_only(monkeypatch):
 
 def pytest_configure(config):
     # Keep pytest's tmp_path/tmpdir fixtures on D: as well as TAG_STORAGE.
-    config.option.basetemp = str(TEST_TEMP_ROOT / 'pytest')
+    if config.option.basetemp is None:
+        config.option.basetemp = str(TEST_TEMP_ROOT / f'pytest-{os.getpid()}')
 
 @pytest.fixture(autouse=True)
 def database():

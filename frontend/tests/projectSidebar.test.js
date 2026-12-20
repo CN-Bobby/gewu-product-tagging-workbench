@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {load, render} from './renderComponent.js';
 
-const sidebar = readFileSync(new URL('../src/projectSidebar.jsx', import.meta.url), 'utf8');
-const styles = readFileSync(new URL('../src/projectSidebar.css', import.meta.url), 'utf8');
-
-test('collapsed project tree keeps a keyboard accessible project library shortcut separate from expand', () => {
-  assert.match(sidebar, /!open && <button[^>]*className=\{`ps-collapsed-library/);
-  assert.match(sidebar, /ps-collapsed-library \$\{route\?\.page === 'projects' \? 'active' : ''\}/);
-  assert.match(sidebar, /aria-label="项目资料"[^>]*title="项目资料" onClick=\{\(\) => navigate\('projects'\)\}/);
-  assert.match(sidebar, /aria-current=\{route\?\.page === 'projects' \? 'page' : undefined\}/);
-  assert.match(sidebar, /aria-label=\{open \? '折叠项目树' : '展开项目树'\} onClick=\{toggleOpen\}/);
-  assert.ok(sidebar.includes('<button type="button" className={`ps-all'));
-  assert.ok(sidebar.includes("onClick={() => navigate('projects')}><FolderOpen size={15}/>项目资料</button>"));
-  assert.match(styles, /\.ps-collapsed-library\{width:100%;height:32px;display:grid;place-items:center/);
-  assert.match(styles, /\.ps-collapsed-library:focus-visible\{/);
+test('collapsed library shortcut stays accessible separately from the expand button',async()=>{
+  const {ProjectSidebar}=await load('projectSidebar');
+  const props={route:{page:'projects'}};
+  const collapsed=render(ProjectSidebar,props);
+  assert.match(collapsed,/aria-label="展开项目树"/);
+  assert.match(collapsed,/<button[^>]+class="ps-collapsed-library active"[^>]+aria-label="项目资料"[^>]+aria-current="page"/);
+  globalThis.window={matchMedia:()=>({matches:false})};
+  globalThis.localStorage.getItem=()=> 'true';
+  const expanded=render(ProjectSidebar,props);
+  assert.match(expanded,/aria-label="折叠项目树"/);
+  assert.match(expanded,/<button[^>]+class="ps-all active"/);
+  assert.doesNotMatch(expanded,/ps-collapsed-library/);
 });

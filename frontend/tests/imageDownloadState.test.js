@@ -15,7 +15,7 @@ test('image status counts only URL assets and preserves local image progress',()
 });
 
 test('tagging page exposes a dedicated missing-image button',()=>{
-  const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+  const main=readFileSync(new URL('../src/tagging/useTaggingWorkspace.jsx',import.meta.url),'utf8');
   assert.match(main,/下载缺失图片/);
   assert.match(main,/\/api\/datasets\/\$\{did\}\/images\/download/);
   assert.match(main,/imageDownloadSummary\(/);

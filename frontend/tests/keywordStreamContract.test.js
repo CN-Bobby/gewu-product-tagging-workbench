@@ -93,7 +93,7 @@ test('every path the page can call is a route the server declares',()=>{
 });
 
 test('the stream is opened on the declared path with the cursor the page resumed from',()=>{
-  assert.ok(page.includes('new EventSource(ENDPOINTS.runEvents(state.runId'),
+  assert.ok(/new EventSource\(\s*ENDPOINTS.runEvents\(state.runId/.test(page),
     'the run stream is opened from the shared endpoint table');
   assert.ok(ENDPOINTS.runEvents('r1',7).endsWith('?after_sequence=7'),'the cursor travels in the query');
   assert.ok(page.includes('ENDPOINTS.run('),'the first paint and every reconnect read the snapshot');
