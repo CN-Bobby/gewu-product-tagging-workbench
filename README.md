@@ -73,7 +73,7 @@ Amazon 商品页图片采集位于主导航“Amazon 图片采集”：粘贴 AS
 
 首次迁移前通过 SQLite backup API 生成一致备份；本次备份位于 `storage/backups/before-draft-20260906-202016.db`。迁移新增草稿、列、单元格、提案、任务、版本、会话和事件表，不删除旧表。原两轮 7+1 个标签已合并为 8 列；英文原值留在证据中，已知选项标准显示中文，未覆盖词汇标记待确认。同名不同定义不会合并。旧 Reasonix 历史会话没有删除。
 
-恢复操作是显式工具，不自动执行：先在界面暂停任务，再运行 `scripts/stop.ps1` 停止本项目服务，然后：
+恢复操作是显式工具，不自动执行：先在界面暂停任务，再运行 `scripts/local-dev.ps1 -Action Stop` 停止本项目服务（旧的 `scripts/stop.ps1` 仍可用），然后：
 
 ```powershell
 .venv\Scripts\python.exe scripts/restore_database.py storage/backups/before-draft-20260906-202016.db

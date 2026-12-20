@@ -16,7 +16,7 @@ python scripts/build_windows.py --candidate
 
 ## 开发测试构建（不安装）
 
-日常迭代不走安装包。固定测试入口是桌面“格物工作台（测试版）”。`开发测试工作台.cmd`也会从`builds/current.json`读取固定指针并启动`K:\GeWuTest\Current`。`构建测试版本.cmd`（`scripts\build-test.ps1`）只构建干净工作区的候选到`builds\应用版本+commit前12位\`；它不改current指针、不启动候选，也不自动替换固定测试版。候选必须按下文的升级步骤核验、备份和部署。
+日常迭代不走安装包，唯一日常入口是桌面“格物工作台”。旧的根目录 `启动工作台.cmd`、`停止工作台.cmd`、`开发测试工作台.cmd`、`构建测试版本.cmd` 已随单入口合并移除；需要构建候选时直接运行 `python scripts\build_windows.py --dev`（或 `--portable`/`--candidate`）。
 
 开发构建跳过发布门禁与NSIS，不产出安装包、源码ZIP或校验文件；已存在的构建目录一律拒绝覆盖：拒绝只发生在工作区状态与上次构建完全相同时，提示会说明该目录已存在、删掉才能重建。
 
